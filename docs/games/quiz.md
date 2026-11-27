@@ -13,6 +13,11 @@ Everyone sees the question and answers at the same time. Correct answers score p
 | Answers | Four options, final once submitted | Default |
 | Length | 10 questions, 15 seconds each; a question ends early once everyone has answered | Default |
 | Minimum players | 2 | Default |
+| Prepare | Each question is announced by number for 3 seconds before it appears; with text-only questions there is nothing to load | Default |
+| Reveal | 5 seconds, then the system moves on | Default |
+| Question pool | Each match draws 10 questions at random from the built-in pool and shuffles each question's options | Default |
+| Ranking | The top 5 plus the viewer; equal scores share a place | Default |
+| End | The final ranking stays until the owner starts the next match | Default |
 
 ## Flow
 

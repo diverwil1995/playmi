@@ -2,7 +2,11 @@
 
 ## Open questions
 
-None right now.
+- [ ] Custom questions, wanted for a company year-end party where the owner writes jokes about the hosts. Roadmap
+  step 4 has them with PostgreSQL; decide whether a lighter version comes first, for example the owner uploading a
+  question file when opening a room, kept in memory with the room. Settled already: the owner then moderates and
+  does not compete (quiz rulebook). To decide: the file format and limits, whether a match mixes in built-in
+  questions, and keeping such questions out of logs and out of this public repository
 
 Settled: no license for now (all rights reserved); the rest are recorded in CLAUDE.md decisions 9 to 11 and the rulebooks.
 
@@ -24,4 +28,5 @@ Settled: no license for now (all rights reserved); the rest are recorded in CLAU
 
 ## Later
 
-Redis, multiple machines, a big screen page, hidden role games
+Redis, multiple machines, a big screen page, hidden role games. Quiz waits for every phone to load question
+images (decision 3) once questions have images
