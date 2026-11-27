@@ -1,0 +1,6 @@
+# The output path is passed with -o: go generate in internal/httpapi writes openapi.gen.go there, and
+# scripts/check.sh writes a temporary copy to compare.
+package: httpapi
+generate:
+  chi-server: true
+  models: true

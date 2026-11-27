@@ -1,0 +1,140 @@
+openapi: 3.0.3
+info:
+  title: playmi
+  version: 0.1.0
+  description: >
+    Rooms are created and joined over HTTP. Everything in game uses the WebSocket at /rooms/{code}/ws.
+    Error bodies carry a code, never a sentence: the page looks up the text in its translation files
+    (decision 11).
+paths:
+  /livez:
+    get:
+      operationId: getLivez
+      summary: Report that the process is up
+      responses:
+        "200":
+          description: The process is up
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Status"
+  /rooms:
+    post:
+      operationId: createRoom
+      summary: Open a room
+      description: The creator then joins it like everyone else; the first member to join is the owner.
+      responses:
+        "201":
+          description: The room is open
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Room"
+        "503":
+          description: Every room code is in use (no_free_code)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /rooms/{code}/players:
+    parameters:
+      - $ref: "#/components/parameters/Code"
+    post:
+      operationId: joinRoom
+      summary: Join a room
+      description: >
+        Sets an HttpOnly cookie named token, scoped to /rooms/{code}/, that identifies the member from now
+        on, including after a disconnect.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JoinRequest"
+      responses:
+        "204":
+          description: Joined
+          headers:
+            Set-Cookie:
+              description: token=...; Path=/rooms/{code}/; HttpOnly; SameSite=Lax
+              schema:
+                type: string
+        "400":
+          description: The body is not a join request (bad_request) or the nickname is not allowed (bad_name)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: No open room has the code (room_not_found)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: Another member uses the nickname (name_taken) or the room is full (room_full)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /rooms/{code}/ws:
+    parameters:
+      - $ref: "#/components/parameters/Code"
+    get:
+      operationId: connectRoom
+      summary: Connect to a room over WebSocket
+      description: >
+        The upgrade always succeeds; problems are reported as close codes, because a browser cannot read the
+        status of a failed upgrade. 4000: the member connected in another tab, do not reconnect. 4001: the
+        token is not a member, show the join form. 4004: no open room has the code. 1009: a message was
+        over 4 KiB.
+      parameters:
+        - name: token
+          in: cookie
+          required: false
+          description: Set by joinRoom. Missing or unknown tokens are closed with 4001.
+          schema:
+            type: string
+      responses:
+        "101":
+          description: Switched to the WebSocket protocol
+components:
+  parameters:
+    Code:
+      name: code
+      in: path
+      required: true
+      description: The four-digit room code
+      schema:
+        type: string
+  schemas:
+    Status:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [ok]
+    Room:
+      type: object
+      required: [code]
+      properties:
+        code:
+          type: string
+          description: The four-digit room code
+    JoinRequest:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          description: >
+            The nickname: 1 to 12 characters after trimming surrounding spaces, unique within the room
+            ignoring case. The room checks it; this description is for readers.
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+          enum: [bad_request, bad_name, name_taken, room_full, room_not_found, no_free_code]

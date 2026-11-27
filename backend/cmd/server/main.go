@@ -12,7 +12,11 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/diverwil1995/playmi/internal/content"
+	"github.com/diverwil1995/playmi/internal/game/quiz"
 	"github.com/diverwil1995/playmi/internal/httpapi"
+	"github.com/diverwil1995/playmi/internal/realtime"
+	"github.com/diverwil1995/playmi/internal/room"
 )
 
 func main() {
@@ -26,9 +30,21 @@ func run() error {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 
+	pool, err := quiz.LoadQuestions(content.Quiz)
+	if err != nil {
+		return err
+	}
+	rooms := room.NewRegistry(room.DefaultConfig, quiz.Game{Pool: pool})
+	api := httpapi.Config{
+		// Phones on a local network reach a development server over plain HTTP, where a Secure cookie is
+		// never sent back.
+		SecureCookies: os.Getenv("INSECURE_COOKIES") != "1",
+		Realtime:      realtime.DefaultConfig,
+	}
+
 	srv := &http.Server{
 		Addr:              ":" + cmp.Or(os.Getenv("PORT"), "8080"),
-		Handler:           httpapi.NewRouter(),
+		Handler:           httpapi.NewRouter(rooms, api),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 

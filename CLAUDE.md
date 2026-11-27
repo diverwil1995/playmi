@@ -99,7 +99,7 @@ The interface is settled while building quiz and checked again with flag memory.
 
 | Part | Choice | Status |
 |---|---|---|
-| Backend | Go, chi, OpenAPI with oapi-codegen, WebSocket (coder/websocket) | Go and coder/websocket in place, the rest planned |
+| Backend | Go, chi, OpenAPI with oapi-codegen, WebSocket (coder/websocket) | In place |
 | Frontend | Next.js static export, React, Tailwind CSS, shadcn/ui | Planned |
 | Database | PostgreSQL, pgx, sqlc, goose | Planned, after the MVP |
 | Hosting | Fly.io, GitHub Actions | Planned |
@@ -112,7 +112,7 @@ The interface is settled while building quiz and checked again with flag memory.
 backend/
   cmd/server/             server entry point
   cmd/bot/                simulated players for load tests (planned)
-  api/                    openapi.yaml and WebSocket message schema (planned)
+  api/                    openapi.yaml (HTTP routes and types); WebSocket message schema (planned)
   internal/httpapi/       routes, create and join, the player cookie
   internal/realtime/      WebSocket upgrade, read and write loops, heartbeat, close codes
   internal/room/          room goroutine, players, owner, timers, coalescing; no networking
@@ -138,11 +138,16 @@ Adding a game touches only its rulebook, `backend/internal/game/<name>`, `fronte
 
 ```bash
 cd backend
-go run ./cmd/server     # :8080, GET /livez
+go run ./cmd/server                       # :8080; POST /rooms, POST /rooms/{code}/players, GET /rooms/{code}/ws
+INSECURE_COOKIES=1 go run ./cmd/server    # phones on the local network use plain HTTP
+go generate ./internal/httpapi            # after editing api/openapi.yaml
 go test -race ./...
 ```
 
-`scripts/check.sh` runs everything CI runs: pinned actions, `go mod tidy`, golangci-lint (gofumpt and vet included),
+`api/openapi.yaml` is the single definition of the HTTP API; `internal/httpapi/openapi.gen.go` is generated from
+it and never edited by hand.
+
+`scripts/check.sh` runs everything CI runs: pinned actions, `go mod tidy`, generated code up to date, golangci-lint (gofumpt and vet included),
 tests with the race detector in random order, govulncheck and gitleaks. Run it before asking for a commit. Each tool
 is pinned in its own modfile under `backend/tools/`; run one directly with `go tool -modfile=tools/<name>.mod <name>`.
 

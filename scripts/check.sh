@@ -23,6 +23,15 @@ fi
 step "go mod tidy"
 go mod tidy -diff
 
+step "generated code matches api/openapi.yaml"
+generated="$(mktemp)"
+trap 'rm -f "$generated"' EXIT
+tool oapi-codegen -config api/oapi-codegen.yaml -o "$generated" api/openapi.yaml
+if ! diff -q "$generated" internal/httpapi/openapi.gen.go >/dev/null; then
+  echo "internal/httpapi/openapi.gen.go is out of date; run go generate ./internal/httpapi"
+  exit 1
+fi
+
 step "golangci-lint (includes gofumpt and go vet)"
 tool golangci-lint run ./...
 
