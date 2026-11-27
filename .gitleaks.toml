@@ -1,0 +1,8 @@
+# Go checksum files hold module hashes, never secrets; a module path containing "api" followed by a hash looks
+# like an API key to the generic rule. Everything else keeps the default rules.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Go module checksums"
+paths = ['''(^|/)[^/]+\.sum$''']
