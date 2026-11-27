@@ -99,7 +99,7 @@ The interface is settled while building quiz and checked again with flag memory.
 
 | Part | Choice | Status |
 |---|---|---|
-| Backend | Go, chi, OpenAPI with oapi-codegen, WebSocket (coder/websocket) | Go in place, the rest planned |
+| Backend | Go, chi, OpenAPI with oapi-codegen, WebSocket (coder/websocket) | Go and coder/websocket in place, the rest planned |
 | Frontend | Next.js static export, React, Tailwind CSS, shadcn/ui | Planned |
 | Database | PostgreSQL, pgx, sqlc, goose | Planned, after the MVP |
 | Hosting | Fly.io, GitHub Actions | Planned |
