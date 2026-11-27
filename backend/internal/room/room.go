@@ -13,6 +13,7 @@ type Config struct {
 	MaxMembers  int           // players and spectators together
 	IdleTimeout time.Duration // close the room after nobody has been online this long
 	FlushEvery  time.Duration // push views at most this often; 0 pushes on every change
+	OwnerGrace  time.Duration // how long the owner may be offline before the role is handed over
 }
 
 // DefaultConfig is what production uses.
@@ -20,6 +21,7 @@ var DefaultConfig = Config{
 	MaxMembers:  50,
 	IdleTimeout: 10 * time.Minute,
 	FlushEvery:  100 * time.Millisecond,
+	OwnerGrace:  60 * time.Second,
 }
 
 var (
@@ -163,6 +165,10 @@ func (rm *Room) run(st *state, cfg Config, onClose func()) {
 	defer flush.Stop()
 	dirty := false
 
+	handover := time.NewTimer(0) // when an offline owner's grace period ends (decision 12)
+	handover.Stop()
+	defer handover.Stop()
+
 	for {
 		wasOnline := st.onlineCount()
 		changed := false
@@ -171,6 +177,8 @@ func (rm *Room) run(st *state, cfg Config, onClose func()) {
 			changed = st.apply(ev, time.Now())
 		case now := <-deadline.C:
 			changed = st.applyToMatch(game.TimeUp{}, now)
+		case now := <-handover.C:
+			changed = st.checkOwner(now)
 		case now := <-flush.C:
 			st.pushViews(now)
 			dirty = false
@@ -202,6 +210,12 @@ func (rm *Room) run(st *state, cfg Config, onClose func()) {
 			deadline.Reset(d.Sub(now))
 		} else {
 			deadline.Stop()
+		}
+
+		if d, ok := st.handoverDeadline(); ok {
+			handover.Reset(d.Sub(now))
+		} else {
+			handover.Stop()
 		}
 	}
 }

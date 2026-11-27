@@ -15,8 +15,10 @@ import (
 // dangerous order down instead of hoping a real run produces it.
 
 func newTestState() *state {
-	return newState("1234", fakeGame{}, Config{MaxMembers: 50})
+	return newState("1234", fakeGame{}, Config{MaxMembers: 50, OwnerGrace: grace})
 }
+
+const grace = time.Minute
 
 func join(t *testing.T, st *state, name string) string {
 	t.Helper()
@@ -31,9 +33,14 @@ func join(t *testing.T, st *state, name string) string {
 
 func connect(t *testing.T, st *state, token string) *Session {
 	t.Helper()
+	return connectAt(t, st, token, time.Now())
+}
+
+func connectAt(t *testing.T, st *state, token string, now time.Time) *Session {
+	t.Helper()
 	s := &Session{token: token, views: make(chan View, 1), replaced: make(chan struct{})}
 	reply := make(chan bool, 1)
-	st.apply(connectReq{session: s, reply: reply}, time.Now())
+	st.apply(connectReq{session: s, reply: reply}, now)
 	if !<-reply {
 		t.Fatalf("connect: unknown token")
 	}

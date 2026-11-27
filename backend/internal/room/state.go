@@ -31,19 +31,24 @@ type state struct {
 	members    []*member // join order: the member list is stable and the earliest joiner is first
 	byToken    map[string]*member
 	nextID     int
-	owner      *member    // the first member to join; nil until then
+	ownerGrace time.Duration
+	owner      *member    // nil until the first member joins
+	ownerAway  time.Time  // when the owner went offline; zero while the owner is online
 	match      game.State // nil until the first start
 }
 
 func newState(code string, g game.Game, cfg Config) *state {
-	return &state{code: code, game: g, maxMembers: cfg.MaxMembers, byToken: map[string]*member{}}
+	return &state{
+		code: code, game: g, maxMembers: cfg.MaxMembers, ownerGrace: cfg.OwnerGrace,
+		byToken: map[string]*member{},
+	}
 }
 
 // apply handles one event and reports whether anyone's view may have changed.
 func (st *state) apply(ev any, now time.Time) bool {
 	switch ev := ev.(type) {
 	case joinReq:
-		token, err := st.join(ev.name)
+		token, err := st.join(ev.name, now)
 		ev.reply <- joinReply{token: token, err: err}
 		return err == nil // the member list changed for everyone online
 
@@ -61,6 +66,10 @@ func (st *state) apply(ev any, now time.Time) bool {
 		if !wasOnline {
 			st.applyToMatch(game.Presence{Player: m.id, Online: true}, now)
 		}
+		if m == st.owner {
+			st.ownerAway = time.Time{}
+		}
+		st.checkOwner(now) // with nobody else online, an overdue handover goes to whoever comes back first
 		return true
 
 	case closeReq:
@@ -70,6 +79,9 @@ func (st *state) apply(ev any, now time.Time) bool {
 		}
 		m.session = nil
 		st.applyToMatch(game.Presence{Player: m.id, Online: false}, now)
+		if m == st.owner {
+			st.ownerAway = now // the countdown starts now, even during a match
+		}
 		return true
 
 	case messageReq:
@@ -85,7 +97,7 @@ func (st *state) apply(ev any, now time.Time) bool {
 	return false
 }
 
-func (st *state) join(rawName string) (string, error) {
+func (st *state) join(rawName string, now time.Time) (string, error) {
 	name, err := cleanName(rawName)
 	if err != nil {
 		return "", err
@@ -105,8 +117,35 @@ func (st *state) join(rawName string) (string, error) {
 	st.byToken[token] = m
 	if st.owner == nil {
 		st.owner = m
+		st.ownerAway = now // joined, but not online until the first connect
 	}
 	return token, nil
+}
+
+// handoverDeadline is when an offline owner's grace period ends. There is none while nobody is online,
+// because nobody could take over; whoever comes back first then gets the role in checkOwner.
+func (st *state) handoverDeadline() (time.Time, bool) {
+	if st.ownerAway.IsZero() || st.onlineCount() == 0 {
+		return time.Time{}, false
+	}
+	return st.ownerAway.Add(st.ownerGrace), true
+}
+
+// checkOwner hands the owner role to the earliest-joined member who is online, spectators included, once
+// the owner has been offline for the grace period (decision 12). The new owner keeps the role when the old
+// one returns. It reports whether the owner changed.
+func (st *state) checkOwner(now time.Time) bool {
+	if st.ownerAway.IsZero() || now.Sub(st.ownerAway) < st.ownerGrace {
+		return false
+	}
+	for _, m := range st.members {
+		if m.session != nil {
+			st.owner = m
+			st.ownerAway = time.Time{}
+			return true
+		}
+	}
+	return false
 }
 
 // cleanName trims the nickname and checks it: 1 to maxNameLen printable characters.

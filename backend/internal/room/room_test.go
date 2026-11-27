@@ -101,3 +101,27 @@ func TestDeadlinesDoNotKeepEmptyRoomOpen(t *testing.T) {
 	bob.Close()
 	waitClosed(t, rm, 10*idleForTest)
 }
+
+// The room goroutine must wake itself up when the grace period ends; no event arrives to trigger it.
+func TestHandoverTimerFires(t *testing.T) {
+	rg := NewRegistry(Config{MaxMembers: 50, IdleTimeout: time.Minute, OwnerGrace: idleForTest}, fakeGame{})
+	rm, err := rg.Create()
+	if err != nil {
+		t.Fatal(err)
+	}
+	alice := joinAndConnect(t, rm, "alice")
+	bob := joinAndConnect(t, rm, "bob")
+	alice.Close()
+
+	timeout := time.After(time.Second)
+	for {
+		select {
+		case v := <-bob.Views():
+			if v.Owner == "p2" {
+				return
+			}
+		case <-timeout:
+			t.Fatal("bob never became the owner")
+		}
+	}
+}
