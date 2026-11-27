@@ -23,11 +23,11 @@ fi
 step "go mod tidy"
 go mod tidy -diff
 
-step "golangci-lint (includes gofmt and go vet)"
+step "golangci-lint (includes gofumpt and go vet)"
 tool golangci-lint run ./...
 
-step "go test -race"
-go test -race ./...
+step "go test -race -shuffle=on"
+go test -race -shuffle=on ./...
 
 step "govulncheck"
 tool govulncheck ./...

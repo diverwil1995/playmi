@@ -1,8 +1,63 @@
 version: "2"
 
+# Rules that are specific to playmi's layering live in internal/archtest; this file holds the general ones.
+# Each forbidden pattern explains what to do instead, so that the fix addresses the cause.
+
 linters:
   default: standard
+  enable:
+    - bodyclose
+    - errorlint
+    - exhaustive
+    - forbidigo
+    - forcetypeassert
+    - gochecksumtype
+    - gocritic
+    - godox
+    - misspell
+    - nilerr
+    - noctx
+    - nolintlint
+    - sloglint
+    - unparam
+    - usestdlibvars
+  settings:
+    forbidigo:
+      analyze-types: true
+      forbid:
+        - pattern: ^fmt\.Print.*$
+          msg: log with log/slog; in tests use t.Log
+        - pattern: ^log\..*$
+          pkg: ^log$
+          msg: log with log/slog
+        - pattern: ^panic$
+          msg: a panic in one room ends every room on the server; return an error instead
+        - pattern: ^time\.Sleep$
+          msg: do not block a goroutine; wait with the room's deadline or a timer
+        - pattern: ^os\.Getenv$
+          msg: read configuration in cmd/ and pass it in as an argument
+        - pattern: ^context\.(Background|TODO)$
+          msg: pass the caller's context down instead of starting a new one
+    godox:
+      keywords: [TODO, FIXME, XXX, HACK]
+    nolintlint:
+      require-explanation: true
+      require-specific: true
+    sloglint:
+      kv-only: true
+      static-msg: true
+      key-naming-case: snake
+  exclusions:
+    rules:
+      # Entry points read configuration and own the root context.
+      - path: (^|/)cmd/
+        linters: [forbidigo]
+        text: use of `(os\.Getenv|context\.(Background|TODO)|panic)`
+      # Tests may panic in helpers, wait for real time and start from a fresh context.
+      - path: _test\.go$
+        linters: [forbidigo]
+        text: use of `(panic|time\.Sleep|context\.(Background|TODO))`
 
 formatters:
   enable:
-    - gofmt
+    - gofumpt

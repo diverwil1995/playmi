@@ -142,9 +142,9 @@ go run ./cmd/server     # :8080, GET /livez
 go test -race ./...
 ```
 
-`scripts/check.sh` runs everything CI runs: pinned actions, `go mod tidy`, golangci-lint (gofmt and vet included),
-tests with the race detector, govulncheck and gitleaks. Run it before asking for a commit. Each tool is pinned in its
-own modfile under `backend/tools/`; run one directly with `go tool -modfile=tools/<name>.mod <name>`.
+`scripts/check.sh` runs everything CI runs: pinned actions, `go mod tidy`, golangci-lint (gofumpt and vet included),
+tests with the race detector in random order, govulncheck and gitleaks. Run it before asking for a commit. Each tool
+is pinned in its own modfile under `backend/tools/`; run one directly with `go tool -modfile=tools/<name>.mod <name>`.
 
 After cloning, enable the pre-commit hook that blocks secrets: `git config core.hooksPath .githooks`.
 
@@ -157,6 +157,10 @@ After cloning, enable the pre-commit hook that blocks secrets: `git config core.
 - No emoji or decorative symbols in files; write statuses as text
 - Discuss details before implementing, and work in small steps
 - Prefer a test or an automated check over a rule that exists only in a document
+- When a mistake recurs, turn the correction into a check: playmi's own rules go in `backend/internal/archtest`,
+  general Go rules in `backend/.golangci.yml`, each with a message that says what to do instead
+- Comments explain why, never justify a workaround: code that needs one should change instead. No TODO comments;
+  record open work in `docs/todo.md`
 - Commit and push only when the maintainer asks
 
 ---

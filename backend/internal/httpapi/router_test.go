@@ -12,7 +12,7 @@ func TestLivez(t *testing.T) {
 		http.MethodPost: http.StatusMethodNotAllowed,
 	} {
 		rec := httptest.NewRecorder()
-		NewRouter().ServeHTTP(rec, httptest.NewRequest(method, "/livez", nil))
+		NewRouter().ServeHTTP(rec, httptest.NewRequestWithContext(t.Context(), method, "/livez", nil))
 		if rec.Code != want {
 			t.Errorf("%s /livez = %d, want %d", method, rec.Code, want)
 		}
