@@ -2,11 +2,12 @@
 
 ## Open questions
 
-- [ ] Custom questions, wanted for a company year-end party where the owner writes jokes about the hosts. Roadmap
-  step 4 has them with PostgreSQL; decide whether a lighter version comes first, for example the owner uploading a
-  question file when opening a room, kept in memory with the room. Settled already: the owner then moderates and
-  does not compete (quiz rulebook). To decide: the file format and limits, whether a match mixes in built-in
-  questions, and keeping such questions out of logs and out of this public repository
+- [ ] Question banks: when starting a quiz, the owner picks one of several banks, such as the built-in general
+  knowledge one or a bank made for one event (a company year-end party with jokes about the hosts). Roadmap step 4
+  has custom questions with PostgreSQL; decide whether event banks come earlier, for example as a file the owner
+  uploads, kept in memory with the room. Also open: the file format and limits, how a bank is named and listed,
+  and whether whoever wrote a bank must moderate it (decision 6: whoever knows the answers cannot compete). Event
+  banks never go into logs or this public repository
 
 Settled: no license for now (all rights reserved); the rest are recorded in CLAUDE.md decisions 9 to 11 and the rulebooks.
 
