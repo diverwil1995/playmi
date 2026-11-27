@@ -2,7 +2,7 @@
 
 ## Open questions
 
-- [ ] Nicknames. Proposal: 1 to 12 characters, unique within a room
+None right now.
 
 Settled: no license for now (all rights reserved); the rest are recorded in CLAUDE.md decisions 9 to 11 and the rulebooks.
 

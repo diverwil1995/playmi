@@ -16,7 +16,7 @@ Rulebook statuses: **Decided** is settled; **Default** is the value to build wit
 | Setting | Friends in the same place, one phone each; no big screen required |
 | Players | Up to 50 per room; each game defines its own minimum |
 | Concurrent games | One at a time in the MVP (a config value, not hard-coded) |
-| Identity | No login; players enter a nickname and can return as the same player after a disconnect |
+| Identity | No login; players enter a nickname (1 to 12 characters, unique within the room ignoring case) and can return as the same player after a disconnect |
 | Games | Every game is an independent module; quiz first, then flag memory |
 | Originality | Common mechanics are fine; never reuse an existing game's name, artwork or music |
 

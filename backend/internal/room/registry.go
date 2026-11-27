@@ -1,0 +1,73 @@
+package room
+
+import (
+	"errors"
+	"math/rand/v2"
+	"strconv"
+	"sync"
+
+	"github.com/diverwil1995/playmi/internal/game"
+)
+
+// ErrNoCodes means every room code is in use.
+var ErrNoCodes = errors.New("no free room code")
+
+// Four-digit codes are quick to type on a phone; 9000 rooms is far more than one machine will hold.
+const (
+	minCode = 1000
+	maxCode = 9999
+)
+
+// Registry maps room codes to rooms. Unlike a room it is guarded by a mutex instead of owning a goroutine:
+// every operation is a quick map lookup, insert or delete, and nothing inside the lock waits on anything.
+type Registry struct {
+	cfg  Config
+	game game.Game // every room plays this game until rooms can pick one
+
+	mu    sync.Mutex
+	rooms map[string]*Room
+}
+
+// NewRegistry returns an empty registry whose rooms use cfg and play g.
+func NewRegistry(cfg Config, g game.Game) *Registry {
+	return &Registry{cfg: cfg, game: g, rooms: map[string]*Room{}}
+}
+
+// Create opens a room with an unused code and starts its goroutine.
+func (rg *Registry) Create() (*Room, error) {
+	rg.mu.Lock()
+	defer rg.mu.Unlock()
+
+	if len(rg.rooms) > maxCode-minCode {
+		return nil, ErrNoCodes
+	}
+	var code string
+	for {
+		code = strconv.Itoa(minCode + rand.IntN(maxCode-minCode+1))
+		if _, taken := rg.rooms[code]; !taken {
+			break
+		}
+	}
+
+	rm := &Room{code: code, inbox: make(chan any), done: make(chan struct{})}
+	rg.rooms[code] = rm
+	go rm.run(newState(code, rg.game, rg.cfg), rg.cfg, func() { rg.remove(code, rm) })
+	return rm, nil
+}
+
+// Get returns the open room with code, if any.
+func (rg *Registry) Get(code string) (*Room, bool) {
+	rg.mu.Lock()
+	defer rg.mu.Unlock()
+	rm, ok := rg.rooms[code]
+	return rm, ok
+}
+
+// remove deletes the room, but only if the code still points to that room.
+func (rg *Registry) remove(code string, rm *Room) {
+	rg.mu.Lock()
+	defer rg.mu.Unlock()
+	if rg.rooms[code] == rm {
+		delete(rg.rooms, code)
+	}
+}
