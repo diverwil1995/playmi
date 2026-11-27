@@ -26,9 +26,10 @@ var layers = map[string]bool{
 // forbiddenImports lists, per directory, the import paths (including everything below them)
 // that its non-test files must not use.
 var forbiddenImports = map[string][]string{
-	// Games are pure logic: no network, files, database, concurrency or encoding.
+	// Games are pure logic: no network, files, database or concurrency. They may use encoding/json to decode
+	// their own action payloads.
 	"game": {
-		"net", "os", "database/sql", "sync", "encoding/json", "crypto/rand",
+		"net", "os", "database/sql", "sync", "crypto/rand",
 		internal + "httpapi", internal + "realtime", internal + "room",
 	},
 	// Views leave room as structs; the write loop in realtime encodes them.
