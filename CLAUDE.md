@@ -140,8 +140,13 @@ Adding a game touches only its rulebook, `backend/internal/game/<name>`, `fronte
 cd backend
 go run ./cmd/server     # :8080, GET /livez
 go test -race ./...
-go vet ./...
 ```
+
+`scripts/check.sh` runs everything CI runs: pinned actions, `go mod tidy`, golangci-lint (gofmt and vet included),
+tests with the race detector, govulncheck and gitleaks. Run it before asking for a commit. Each tool is pinned in its
+own modfile under `backend/tools/`; run one directly with `go tool -modfile=tools/<name>.mod <name>`.
+
+After cloning, enable the pre-commit hook that blocks secrets: `git config core.hooksPath .githooks`.
 
 ---
 

@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Blocks a commit that contains a secret. Enable once per clone: git config core.hooksPath .githooks
+set -euo pipefail
+
+root="$(git rev-parse --show-toplevel)"
+cd "$root/backend"
+go tool -modfile=tools/gitleaks.mod gitleaks git --no-banner --redact --log-level warn --staged "$root"

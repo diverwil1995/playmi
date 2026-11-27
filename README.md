@@ -27,3 +27,6 @@ cd backend
 go run ./cmd/server     # http://localhost:8080/livez
 go test -race ./...
 ```
+
+Run `scripts/check.sh` for every check that CI runs, and `git config core.hooksPath .githooks` once to block secrets
+before they are committed.
