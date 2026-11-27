@@ -10,13 +10,13 @@ Memorise 5 flags, then find them among 25. The lowest ranked are eliminated each
 | Ranking | By number correct; ties go to the faster player | Decided |
 | Exact tie | Players tied on both, at the elimination line, all advance | Decided |
 | Final | Played when 2 players remain | Decided |
-| Elimination size | 8 players or fewer: 1 per round. More than 8: 30% per round, rounded down | Open |
-| Pick time | 20 seconds; the current selection is submitted when time runs out | Open |
-| No selection | Always ranked last and excluded from the exact tie rule, so a room of disconnected players can end | Open |
-| Nobody selects | The round is void, the game ends and the remaining players share the win | Open |
-| Tied final | Replay up to 3 rounds, then share the win | Open |
-| Difficulty | Distractor flags become more similar in later rounds | Open |
-| Minimum players | 3 | Open |
+| Elimination size | 8 players or fewer: 1 per round. More than 8: 30% per round, rounded down | Decided |
+| Pick time | 20 seconds; the current selection is submitted when time runs out | Default |
+| No selection | Always ranked last and excluded from the exact tie rule, so a room of disconnected players can end | Default |
+| Nobody selects | The round is void, the game ends and the remaining players share the win | Default |
+| Tied final | Replay up to 3 rounds, then share the win | Default |
+| Difficulty | Distractor flags become more similar in later rounds | Default |
+| Minimum players | 3 | Default |
 
 ## Why not eliminate one player per round with 50 players
 

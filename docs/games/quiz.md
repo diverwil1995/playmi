@@ -6,13 +6,13 @@ Everyone sees the question and answers at the same time. Correct answers score p
 |---|---|---|
 | Elimination | None; ranking by score only | Decided |
 | Moderator | When the owner supplies the questions, the owner moderates and does not compete | Decided |
-| Moderator | With built-in questions there is no moderator; the system advances and the owner may play | Open |
-| MVP content | Built-in questions only; custom questions come after the database | Open |
-| Answering race | Everyone may answer and faster answers score more (not first buzzer only) | Open |
-| Scoring | Correct: 500 + 500 x fraction of time left. Wrong or no answer: 0 | Open |
-| Answers | Four options, final once submitted | Open |
-| Length | 10 questions, 15 seconds each; a question ends early once everyone has answered | Open |
-| Minimum players | 2 | Open |
+| Moderator | With built-in questions there is no moderator; the system advances and the owner may play | Decided |
+| MVP content | Built-in questions only; custom questions come after the database | Decided |
+| Answering race | Everyone may answer and faster answers score more (not first buzzer only) | Decided |
+| Scoring | Correct: 500 + 500 x fraction of time left. Wrong or no answer: 0 | Default |
+| Answers | Four options, final once submitted | Default |
+| Length | 10 questions, 15 seconds each; a question ends early once everyone has answered | Default |
+| Minimum players | 2 | Default |
 
 ## Flow
 

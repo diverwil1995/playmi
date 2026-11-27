@@ -2,7 +2,10 @@
 
 A mobile party game platform for friends: scan a QR code, join a room, and play quiz, memory and other mini games together.
 
-Status: initial skeleton. Items marked "Open" in any document are not decided; do not implement them as if they were.
+Status: initial skeleton.
+
+Rulebook statuses: **Decided** is settled; **Default** is the value to build with and will be tuned after playtesting;
+**Open** is undecided, so do not implement it as if it were settled.
 
 ---
 
@@ -36,6 +39,16 @@ Other documents refer to these numbers. Append new ones; never renumber.
    system runs the game and the owner may play. Rule of thumb: whoever knows the answers in advance cannot compete
 7. **No connection limits per IP**: 50 phones at a party may share one Wi-Fi and appear as a single IP
 8. Game rules live in `docs/games/`; a rulebook is the single source of truth for its game
+9. **The owner disconnecting does not stop the game**. In a game with a moderator, the room waits 60 seconds, then the
+   player who joined earliest becomes the owner and moderator
+10. **Joining after a game has started is allowed as a spectator**; the newcomer competes from the next game
+11. **Code is in English; user-facing text is not hard-coded**. UI strings live in translation files and questions in
+   content files, and only those two may contain other languages. The first language shipped is Traditional Chinese
+12. **The owner role is handed over in every game**, with or without a moderator. Once the owner has been offline for
+   60 seconds (Default), the online member who joined earliest, spectators included, becomes the owner and keeps the
+   role when the previous owner returns. The countdown starts when the owner goes offline, even during a match. With
+   nobody online there is no handover; the first member to come back takes the role if the countdown has run out.
+   Decision 9 still covers handing over the moderator role
 
 ---
 
@@ -61,10 +74,24 @@ PostgreSQL (question sets, results, event log)
 
 ### Game modules
 
-A game declares its minimum player count, whether it needs a moderator and which assets it needs, and provides two pure functions:
+A game declares its minimum player count and starts a match from the roster, the current time and a random seed.
+A match state never changes once created and provides:
 
-- `Apply(state, event, now)`: computes the next state
-- `View(state, viewer)`: computes what one viewer (player, moderator or spectator) sees
+- `Apply(event, now)`: returns the next state
+- `View(viewer)`: what one viewer (player or spectator) sees
+- `Deadline()`: when the room should wake the game next, if ever. The room sends the remaining time with each view,
+  so `View` does not take `now`
+- `Finished()`: whether the match is over, so the room knows a new one may start
+
+Events are `Action` (a message from a player), `TimeUp` (a deadline may have passed; the game compares `now` with its
+own deadline) and `Presence` (a player went online or offline). Presence lets a game decide who "everyone" is, for
+example when ending a question early or waiting for assets.
+
+Preparing assets (decision 3) is a phase inside the game, not in the room: the view lists what to preload, a `loaded`
+action reports it, and the maximum wait is a deadline.
+
+Moderators are not in the interface yet: no MVP game needs one, and whether quiz needs one depends on who supplies the
+questions, so it will be part of the match setup when custom questions arrive.
 
 The interface is settled while building quiz and checked again with flag memory. Avoid abstractions nothing uses yet.
 
@@ -72,7 +99,7 @@ The interface is settled while building quiz and checked again with flag memory.
 
 | Part | Choice | Status |
 |---|---|---|
-| Backend | Go, chi, OpenAPI with oapi-codegen, WebSocket | Go in place, the rest planned |
+| Backend | Go, chi, OpenAPI with oapi-codegen, WebSocket (coder/websocket) | Go in place, the rest planned |
 | Frontend | Next.js static export, React, Tailwind CSS, shadcn/ui | Planned |
 | Database | PostgreSQL, pgx, sqlc, goose | Planned, after the MVP |
 | Hosting | Fly.io, GitHub Actions | Planned |
@@ -86,9 +113,9 @@ backend/
   cmd/server/             server entry point
   cmd/bot/                simulated players for load tests (planned)
   api/                    openapi.yaml and WebSocket message schema (planned)
-  internal/httpapi/       HTTP handlers
-  internal/realtime/      connections, heartbeat, reconnect
-  internal/room/          room goroutine, players, timers
+  internal/httpapi/       routes, create and join, the player cookie
+  internal/realtime/      WebSocket upgrade, read and write loops, heartbeat, close codes
+  internal/room/          room goroutine, players, owner, timers, coalescing; no networking
   internal/game/          game interface, shared scoring and elimination
     quiz/  flagmemory/
   internal/content/       embedded questions and flag data
@@ -99,7 +126,10 @@ docs/
   todo.md                 open questions and roadmap
 ```
 
-Dependencies point one way: `httpapi, realtime -> room -> game`.
+Dependencies point one way: `httpapi -> realtime -> room -> game`, and `httpapi` also uses `room` to create and join
+rooms. `httpapi` alone handles the cookie and passes the token on. `room` hands each connection a session (a view
+outbox, a replaced signal, send and close) and never sees the WebSocket, so a ping timeout reaches it as an ordinary
+close. Views leave `room` as structs; the write loop in `realtime` encodes them.
 Adding a game touches only its rulebook, `backend/internal/game/<name>`, `frontend/games/<name>` and one registration line.
 
 ---

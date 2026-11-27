@@ -2,17 +2,14 @@
 
 ## Open questions
 
-- [ ] Items marked "Open" in the rulebooks (`docs/games/`)
-- [ ] Owner disconnects. Proposal: the game continues; games with a moderator wait 60 seconds, then the earliest player to join takes over
-- [ ] Joining mid-game. Proposal: allowed as a spectator, competing from the next game
 - [ ] Nicknames. Proposal: 1 to 12 characters, unique within a room
-- [ ] License for this repository
-- [ ] How localized UI text is stored, given that the repository is in English
+
+Settled: no license for now (all rights reserved); the rest are recorded in CLAUDE.md decisions 9 to 11 and the rulebooks.
 
 ## Roadmap
 
 - [x] 0a. Name, product rules, layout, initial skeleton
-- [ ] 0b. Settle the rulebooks
+- [x] 0b. Settle the rulebooks
 - [ ] 1. Rooms, WebSocket, reconnect, quiz (no database, no login).
   Done when 5 real phones finish a game and a locked phone recovers mid-game
 - [ ] 2. CI, deployment, monitoring, load test with 50 bots. Done when a group of friends has played it

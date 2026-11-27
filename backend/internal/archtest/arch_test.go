@@ -19,6 +19,8 @@ const internal = "github.com/diverwil1995/playmi/internal/"
 var forbiddenImports = map[string][]string{
 	"game": {"net", "os", "database/sql", internal + "httpapi", internal + "realtime", internal + "room"},
 	"room": {"net", "database/sql", internal + "httpapi", internal + "realtime"},
+	// httpapi -> realtime; the reverse would make a cycle and spread the cookie over two places.
+	"realtime": {internal + "httpapi"},
 }
 
 // clockFuncs read or wait on the system clock. Games receive the time as an argument instead.
