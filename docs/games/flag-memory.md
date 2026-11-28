@@ -1,33 +1,33 @@
 # Flag memory
 
-Memorise 5 flags, then find them among 25. The lowest ranked are eliminated each round; the last player standing wins.
+Memorise 5 flags, then find them among 25. The lower half is eliminated each round; the last player standing wins.
 
 | Topic | Rule | Status |
 |---|---|---|
 | Moderator | Not needed; the system sets the questions and the owner may play | Decided |
-| Memorise | 5 flags for 10 seconds | Decided |
-| Pick | Choose 5 out of 25 flags | Decided |
-| Ranking | By number correct; ties go to the faster player | Decided |
+| Memorise | The 5 flags take turns on screen, 2 seconds each, looping from the fifth back to the first | Decided |
+| Memorise names | No country names; they appear in the reveal | Decided |
+| Memorise order | Every player sees the flags in the same order from the same start; dots show which of the 5 is on screen | Decided |
+| Pick | Choose 5 out of 25 flags; tapping a chosen flag again unselects it | Decided |
+| Submit | A submit button appears once 5 are chosen and locks the choice; when time runs out the current selection is submitted | Decided |
+| Durations | The owner sets the memorise and pick times before starting | Decided |
+| Memorise time | 30 seconds, so each flag is seen 3 times; the owner picks from 10, 20, 30 or 40 | Default |
+| Pick time | 30 seconds; the owner picks from 15, 20, 30, 45 or 60 | Default |
+| Ranking | By number correct; ties go to the player who submitted first | Decided |
 | Exact tie | Players tied on both, at the elimination line, all advance | Decided |
-| Final | Played when 2 players remain | Decided |
-| Elimination size | 8 players or fewer: 1 per round. More than 8: 30% per round, rounded down | Decided |
-| Pick time | 20 seconds; the current selection is submitted when time runs out | Default |
+| Elimination size | Half the remaining players each round, rounded down: 3 players lose 1, 2 players are the final | Decided |
+| Flag set | Every flag in flag-icons (MIT licence), regions included; country names live in a content file | Decided |
+| Distractors | Drawn at random, except that nearly identical flags never appear together | Decided |
 | No selection | Always ranked last and excluded from the exact tie rule, so a room of disconnected players can end | Default |
 | Nobody selects | The round is void, the game ends and the remaining players share the win | Default |
 | Tied final | Replay up to 3 rounds, then share the win | Default |
-| Difficulty | Distractor flags become more similar in later rounds | Default |
-| Minimum players | 3 | Default |
+| Minimum players | 2 | Default |
 
-## Why not eliminate one player per round with 50 players
+## Length
 
-Assuming about 40 seconds per round and nobody advancing through a tie:
-
-| Approach | Rounds for 50 players, including the final | Approximate time |
-|---|---|---|
-| 1 per round | 49 | 33 minutes |
-| 30% per round above 8 players | 12 | 8 minutes |
-
-With 30%: 50 -> 35 -> 25 -> 18 -> 13 -> 10 -> 7, then one per round down to 2.
+Halving each round, 50 players take 6 rounds: 50 -> 25 -> 13 -> 7 -> 4 -> 2 -> 1. With the default times a round
+is about 70 seconds (loading, 30 to memorise, up to 30 to pick, the reveal), so a full room plays for about 7
+minutes.
 
 ## Flow
 
@@ -38,8 +38,12 @@ prepare (preload images) -> memorise -> pick -> reveal (score, ranking, eliminat
 ## Fairness and hidden information
 
 - Everyone gets the same flags, but the 25 are arranged differently for each player to prevent copying a neighbour
-- All 25 images are preloaded without revealing which 5 are the question; the question is not sent again in the pick phase
+- All 25 images are preloaded without revealing which 5 are the question: the preload list is sorted, never in
+  question order, and the question is not sent again in the pick phase
+- Spectators, eliminated players included, do not receive the 5 flags until the reveal, so they cannot prompt the
+  players around them
 - The countdown starts after images are loaded (CLAUDE.md, decision 3)
-- Nearly identical flags never appear together (such as Romania and Chad, or Indonesia and Monaco); this needs an exclusion list
-- Answer time is the time the server receives the answer
+- Nearly identical flags never appear together (such as Romania and Chad, or Indonesia and Monaco); this needs an
+  exclusion list
+- Answer time is the time the server receives the submission
 - Screenshots during the memorise phase cannot be prevented; acceptable among friends
