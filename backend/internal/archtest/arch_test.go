@@ -51,8 +51,7 @@ var randAllowed = map[string]bool{
 }
 
 // textAllowed lists the paths, relative to the repository root, that may contain non-ASCII text.
-// Add the frontend translation directory here once it exists.
-var textAllowed = []string{"backend/internal/content/"}
+var textAllowed = []string{"backend/internal/content/", "frontend/messages/"}
 
 func TestPackagesBelongToALayer(t *testing.T) {
 	entries, err := os.ReadDir("..")

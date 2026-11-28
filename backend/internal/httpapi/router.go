@@ -31,6 +31,8 @@ type Config struct {
 	// SecureCookies marks the cookie HTTPS-only. Off only for phones on a local network over plain HTTP.
 	SecureCookies bool
 	Realtime      realtime.Config
+	// Frontend serves every path that is not an API route: the pages. Nil answers 404.
+	Frontend http.Handler
 }
 
 type server struct {
@@ -40,8 +42,12 @@ type server struct {
 
 // NewRouter returns the handler for every route in api/openapi.yaml.
 func NewRouter(rooms *room.Registry, cfg Config) http.Handler {
+	r := chi.NewRouter()
+	if cfg.Frontend != nil {
+		r.NotFound(cfg.Frontend.ServeHTTP)
+	}
 	return HandlerWithOptions(&server{rooms: rooms, cfg: cfg}, ChiServerOptions{
-		BaseRouter: chi.NewRouter(),
+		BaseRouter: r,
 		ErrorHandlerFunc: func(w http.ResponseWriter, _ *http.Request, err error) {
 			slog.Debug("bad request", "err", err)
 			writeError(w, http.StatusBadRequest, BadRequest)

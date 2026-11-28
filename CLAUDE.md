@@ -100,7 +100,7 @@ The interface is settled while building quiz and checked again with flag memory.
 | Part | Choice | Status |
 |---|---|---|
 | Backend | Go, chi, OpenAPI with oapi-codegen, WebSocket (coder/websocket) | In place |
-| Frontend | Next.js static export, React, Tailwind CSS, shadcn/ui | Planned |
+| Frontend | Next.js static export, React, Tailwind CSS, Playwright; shadcn/ui when a component needs it | In place, served only in development |
 | Database | PostgreSQL, pgx, sqlc, goose | Planned, after the MVP |
 | Hosting | Fly.io, GitHub Actions | Planned |
 
@@ -120,7 +120,7 @@ backend/
     quiz/  flagmemory/
   internal/content/       embedded questions and flag data
   internal/archtest/      layering checks
-frontend/                 Next.js app, one folder per game under games/ (planned)
+frontend/                 Next.js app: app/ pages, games/<name>/, lib/, messages/ (all UI text), e2e/
 docs/
   games/                  rulebooks
   todo.md                 open questions and roadmap
@@ -137,19 +137,31 @@ Adding a game touches only its rulebook, `backend/internal/game/<name>`, `fronte
 ## 4. Development
 
 ```bash
-cd backend
-go run ./cmd/server                       # :8080; POST /rooms, POST /rooms/{code}/players, GET /rooms/{code}/ws
-INSECURE_COOKIES=1 go run ./cmd/server    # phones on the local network use plain HTTP
-go generate ./internal/httpapi            # after editing api/openapi.yaml
-go test -race ./...
+cd frontend && npm ci && npm run dev                                  # next dev on :3000
+cd backend && FRONTEND_DEV_URL=http://localhost:3000 INSECURE_COOKIES=1 go run ./cmd/server
 ```
 
-`api/openapi.yaml` is the single definition of the HTTP API; `internal/httpapi/openapi.gen.go` is generated from
-it and never edited by hand.
+Open http://localhost:8080, or http://<this machine's LAN address>:8080 on a phone on the same Wi-Fi. The Go
+server answers the API and the WebSocket and proxies every other path to `next dev`, so pages, cookies and the
+WebSocket origin check behave as in production. `INSECURE_COOKIES=1` is needed because the local network is plain
+HTTP. Without `FRONTEND_DEV_URL` the server answers only the API.
 
-`scripts/check.sh` runs everything CI runs: pinned actions, `go mod tidy`, generated code up to date, golangci-lint (gofumpt and vet included),
-tests with the race detector in random order, govulncheck and gitleaks. Run it before asking for a commit. Each tool
-is pinned in its own modfile under `backend/tools/`; run one directly with `go tool -modfile=tools/<name>.mod <name>`.
+```bash
+cd backend && go test -race ./...
+cd backend && go generate ./internal/httpapi     # after editing api/openapi.yaml
+cd frontend && npm run api-types                 # after editing api/openapi.yaml
+scripts/e2e.sh --project=android                 # browser tests; first run: npx playwright install chromium webkit
+```
+
+`backend/api/openapi.yaml` is the single definition of the HTTP API; `internal/httpapi/openapi.gen.go` and
+`frontend/lib/api.gen.ts` are generated from it and never edited by hand. WebSocket views have no schema yet:
+`frontend/lib/views.ts` and `frontend/games/<name>/views.ts` mirror the Go structs by hand.
+
+`scripts/check.sh` runs everything CI runs except the browser tests: pinned actions, `go mod tidy`, generated code
+up to date, golangci-lint (gofumpt and vet included), tests with the race detector in random order, govulncheck,
+the frontend typecheck, static build and npm audit, and gitleaks. Run it before asking for a commit. CI also runs
+`scripts/e2e.sh`. Each Go tool is pinned in its own modfile under `backend/tools/`; run one directly with
+`go tool -modfile=tools/<name>.mod <name>`. Frontend packages are pinned to exact versions.
 
 After cloning, enable the pre-commit hook that blocks secrets: `git config core.hooksPath .githooks`.
 

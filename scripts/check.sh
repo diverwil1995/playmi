@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs every check that CI runs. Run it before asking for a commit.
+# Runs every check that CI runs except the browser tests (scripts/e2e.sh). Run it before asking for a commit.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -40,6 +40,24 @@ go test -race -shuffle=on ./...
 
 step "govulncheck"
 tool govulncheck ./...
+
+step "frontend: npm ci"
+(cd "$root/frontend" && npm ci --no-audit --no-fund --loglevel=error)
+
+step "frontend: API types match api/openapi.yaml"
+api_types="$(mktemp)"
+trap 'rm -f "$generated" "$api_types"' EXIT
+(cd "$root/frontend" && npx openapi-typescript ../backend/api/openapi.yaml -o "$api_types" --silent)
+if ! diff -q "$api_types" "$root/frontend/lib/api.gen.ts" >/dev/null; then
+  echo "frontend/lib/api.gen.ts is out of date; run npm run api-types in frontend"
+  exit 1
+fi
+
+step "frontend: typecheck and static build"
+(cd "$root/frontend" && npx tsc --noEmit && npx next build >/dev/null)
+
+step "frontend: npm audit"
+(cd "$root/frontend" && npm audit --audit-level=moderate)
 
 step "gitleaks (commit history and uncommitted changes)"
 tool gitleaks git --no-banner --redact --log-level warn "$root"

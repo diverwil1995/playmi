@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+/* A party game on a phone held in one hand: one column, large tap targets, one warm accent for actions and four
+   distinct answer tones. */
+@theme {
+  --color-paper: #faf8f4;
+  --color-card: #ffffff;
+  --color-ink: #1d1b24;
+  --color-muted: #6b6775;
+  --color-line: #e6e1d8;
+  --color-accent: #e8492b;
+  --color-accent-ink: #ffffff;
+  --color-good: #18794e;
+  --color-bad: #b42318;
+  --color-option-a: #0f766e;
+  --color-option-b: #b45309;
+  --color-option-c: #be185d;
+  --color-option-d: #4338ca;
+  --font-sans: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-paper: #15141a;
+    --color-card: #201e27;
+    --color-ink: #f2f0f5;
+    --color-muted: #a7a2b3;
+    --color-line: #34313d;
+    --color-accent: #ff6b4a;
+    --color-accent-ink: #1d1b24;
+    --color-good: #4ade80;
+    --color-bad: #f87171;
+  }
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  -webkit-tap-highlight-color: transparent;
+}

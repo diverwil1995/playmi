@@ -5,8 +5,11 @@ import (
 	"cmp"
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
+	"net/http/httputil"
+	"net/url"
 	"os"
 	"os/signal"
 	"syscall"
@@ -40,6 +43,18 @@ func run() error {
 		// never sent back.
 		SecureCookies: os.Getenv("INSECURE_COOKIES") != "1",
 		Realtime:      realtime.DefaultConfig,
+	}
+	// In development the pages come from the Next.js dev server behind this one, so the phone sees a single
+	// origin: the cookie, the WebSocket origin check and the URLs are the same as in production.
+	if dev := os.Getenv("FRONTEND_DEV_URL"); dev != "" {
+		target, err := url.Parse(dev)
+		if err != nil {
+			return fmt.Errorf("FRONTEND_DEV_URL: %w", err)
+		}
+		api.Frontend = &httputil.ReverseProxy{Rewrite: func(r *httputil.ProxyRequest) {
+			r.SetURL(target)
+			r.Out.Host = r.In.Host
+		}}
 	}
 
 	srv := &http.Server{

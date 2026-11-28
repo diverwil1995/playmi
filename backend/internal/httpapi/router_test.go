@@ -228,3 +228,18 @@ func dialWS(t *testing.T, client *http.Client, srv *httptest.Server, code string
 	t.Cleanup(func() { _ = conn.CloseNow() })
 	return conn
 }
+
+func TestUnknownPathsGoToTheFrontend(t *testing.T) {
+	frontend := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = io.WriteString(w, "page "+r.URL.Path)
+	})
+	srv := httptest.NewServer(NewRouter(room.NewRegistry(testRoomConfig, testGame{}), Config{Frontend: frontend}))
+	t.Cleanup(srv.Close)
+
+	if res := do(t, srv.Client(), http.MethodGet, srv.URL+"/play", ""); string(res.body) != "page /play" {
+		t.Fatalf("GET /play = %d %q, want the frontend page", res.status, res.body)
+	}
+	if res := do(t, srv.Client(), http.MethodGet, srv.URL+"/livez", ""); strings.HasPrefix(string(res.body), "page") {
+		t.Fatal("an API route went to the frontend")
+	}
+}

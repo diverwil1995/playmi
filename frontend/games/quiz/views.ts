@@ -1,0 +1,19 @@
+// Mirrors quiz.View in backend/internal/game/quiz/view.go.
+
+export type Phase = "prepare" | "answer" | "reveal" | "finished";
+
+export type Rank = { player: string; name: string; score: number; place: number };
+
+export type QuizView = {
+  phase: Phase;
+  number: number;
+  total: number;
+  question: { text: string; options: string[] } | null;
+  answered: number;
+  online: number;
+  spectator: boolean;
+  yourChoice: number | null;
+  correct: number | null;
+  yourPoints: number | null;
+  leaderboard: Rank[] | null;
+};
