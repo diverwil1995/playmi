@@ -19,7 +19,7 @@ Settled: no license for now (all rights reserved); the rest are recorded in CLAU
   Done when 5 real phones finish a game and a locked phone recovers mid-game
 - [ ] 2. CI, deployment, monitoring, load test with 50 bots. Done when a group of friends has played it.
   Deployment includes embedding the frontend's static export in the Go binary (today it is served only through
-  `next dev`)
+  `next dev`) and adding the hosting provider and region to the privacy policy
 - [ ] 3. Flag memory, as a check of the game interface. Done when it needs no change in `room`
 - [ ] 4. Login, custom questions, moderator mode, results (PostgreSQL)
 - [ ] 5. Event log, replay, crash recovery

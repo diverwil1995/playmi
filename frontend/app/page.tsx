@@ -2,12 +2,12 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ApiFailure, createRoom, joinRoom } from "@/lib/api";
+import { ApiFailure, createRoom } from "@/lib/api";
 import { t } from "@/lib/i18n";
-import { Button, Card, Field, Notice } from "./ui";
+import { Button, Card, Field, Footer, Notice, SecondaryButton } from "./ui";
 
-const NAME_KEY = "playmi.name";
-
+// The home page only gets the phone into a room; the nickname and avatar are asked for in the room itself, so
+// a scanned QR code and a typed room code lead to the same place.
 export default function Home() {
   return (
     <Suspense>
@@ -18,50 +18,25 @@ export default function Home() {
 
 function HomeForms() {
   const router = useRouter();
-  const invitedTo = useSearchParams().get("code") ?? ""; // set by the QR code a room shows
-  const [name, setName] = useState("");
-  const [code, setCode] = useState(invitedTo);
+  const legacyCode = useSearchParams().get("code"); // links from before the QR code pointed at /play
+  const [code, setCode] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    try {
-      setName(localStorage.getItem(NAME_KEY) ?? "");
-    } catch {
-      // Private browsing may refuse storage; the field simply starts empty.
-    }
-  }, []);
+    if (legacyCode) router.replace(`/play?code=${encodeURIComponent(legacyCode)}`);
+  }, [legacyCode, router]);
 
-  async function enter(getCode: () => Promise<string>) {
+  async function create() {
     setBusy(true);
     setError("");
     try {
-      const room = await getCode();
-      await joinRoom(room, name);
-      try {
-        localStorage.setItem(NAME_KEY, name.trim());
-      } catch {
-        // Remembering the name is only a convenience.
-      }
-      router.push(`/play?code=${room}`);
+      router.push(`/play?code=${await createRoom()}`);
     } catch (e) {
       setError(e instanceof ApiFailure ? e.message : t("error.network"));
       setBusy(false);
     }
   }
-
-  const nameField = (
-    <Field
-      label={t("home.name")}
-      placeholder={t("home.name.placeholder")}
-      value={name}
-      onChange={(e) => setName(e.target.value)}
-      maxLength={24}
-      autoComplete="nickname"
-      autoFocus={invitedTo !== ""}
-      data-testid="name"
-    />
-  );
 
   return (
     <>
@@ -70,15 +45,13 @@ function HomeForms() {
         <p className="text-muted">{t("app.tagline")}</p>
       </header>
 
-      {nameField}
-
       <Card className="flex flex-col gap-4">
         <h2 className="text-xl font-bold">{t("home.join.title")}</h2>
         <form
           className="flex flex-col gap-4"
           onSubmit={(e) => {
             e.preventDefault();
-            void enter(async () => code.trim());
+            router.push(`/play?code=${code}`);
           }}
         >
           <Field
@@ -90,22 +63,21 @@ function HomeForms() {
             maxLength={4}
             data-testid="code"
           />
-          <Button type="submit" disabled={busy || code.length !== 4 || !name.trim()} data-testid="join">
+          <Button type="submit" disabled={code.length !== 4} data-testid="enter">
             {t("home.join.button")}
           </Button>
         </form>
       </Card>
 
-      {invitedTo === "" && (
-        <Card className="flex flex-col gap-4">
-          <h2 className="text-xl font-bold">{t("home.create.title")}</h2>
-          <Button disabled={busy || !name.trim()} onClick={() => void enter(createRoom)} data-testid="create">
-            {t("home.create.button")}
-          </Button>
-        </Card>
-      )}
+      <Card className="flex flex-col gap-4">
+        <h2 className="text-xl font-bold">{t("home.create.title")}</h2>
+        <SecondaryButton disabled={busy} onClick={() => void create()} data-testid="create">
+          {t("home.create.button")}
+        </SecondaryButton>
+      </Card>
 
       {error && <Notice tone="bad">{error}</Notice>}
+      <Footer />
     </>
   );
 }

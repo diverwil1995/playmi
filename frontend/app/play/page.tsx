@@ -2,15 +2,17 @@
 
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { QRCodeSVG } from "qrcode.react";
 import { Quiz } from "@/games/quiz/Quiz";
 import type { QuizView } from "@/games/quiz/views";
 import { ApiFailure, joinRoom } from "@/lib/api";
 import { t } from "@/lib/i18n";
-import { useRoom } from "@/lib/useRoom";
+import { loadProfile, saveProfile } from "@/lib/profile";
+import { useRoom, type Room } from "@/lib/useRoom";
 import type { RoomView } from "@/lib/views";
-import { Button, Card, Field, Notice } from "../ui";
+import { AVATARS, Avatar, DEFAULT_AVATAR, avatarLabel } from "../avatar";
+import { Button, Card, ConfirmButton, Field, Footer, Notice, SecondaryButton } from "../ui";
 
 export default function PlayPage() {
   return (
@@ -21,13 +23,29 @@ export default function PlayPage() {
 }
 
 function Play() {
+  const router = useRouter();
   const code = useSearchParams().get("code") ?? "";
   const room = useRoom(code);
   const { connection, view } = room;
 
-  if (connection.state === "replaced") return <Ended message={t("conn.replaced")} />;
-  if (connection.state === "notFound") return <Ended message={t("conn.notFound")} />;
-  if (connection.state === "unknownPlayer") return <Rejoin code={code} onJoined={room.reconnect} />;
+  useEffect(() => {
+    if (connection.state === "left") router.replace("/");
+  }, [connection.state, router]);
+
+  switch (connection.state) {
+    case "replaced":
+      return <Ended message={t("conn.replaced")} />;
+    case "notFound":
+      return <Ended message={t("conn.notFound")} />;
+    case "removed":
+      return <Ended message={t("conn.removed")} />;
+    case "closed":
+      return <Ended message={t("conn.closed")} />;
+    case "left":
+      return null;
+    case "unknownPlayer":
+      return <JoinForm code={code} onJoined={room.reconnect} />;
+  }
   if (!view) return <Notice>{t("conn.connecting")}</Notice>;
 
   return (
@@ -37,31 +55,136 @@ function Play() {
           {t("conn.reconnecting")}
         </div>
       )}
-      {view.game === null ? (
-        <Lobby view={view} start={() => room.send({ type: "start" })} />
-      ) : (
-        <Game view={view as RoomView<QuizView>} room={room} />
-      )}
+      {view.game === null ? <Lobby view={view} room={room} /> : <Game view={view as RoomView<QuizView>} room={room} />}
     </>
   );
 }
 
-function Game({ view, room }: { view: RoomView<QuizView>; room: ReturnType<typeof useRoom> }) {
+/** JoinForm appears when this phone is not a member yet: after scanning the QR code, typing the room code, or
+ * when the server no longer knows it, for example after a deploy (decision 5). */
+function JoinForm({ code, onJoined }: { code: string; onJoined: () => void }) {
+  const [name, setName] = useState("");
+  const [avatar, setAvatar] = useState(DEFAULT_AVATAR);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    const saved = loadProfile();
+    if (saved) {
+      setName(saved.name);
+      if (AVATARS.includes(saved.avatar)) setAvatar(saved.avatar);
+    }
+  }, []);
+
+  return (
+    <>
+      <Card>
+        <form
+          className="flex flex-col gap-5"
+          onSubmit={(e) => {
+            e.preventDefault();
+            setBusy(true);
+            setError("");
+            joinRoom(code, name, avatar).then(
+              () => {
+                saveProfile({ name: name.trim(), avatar });
+                onJoined();
+              },
+              (err: unknown) => {
+                setError(err instanceof ApiFailure ? err.message : t("error.network"));
+                setBusy(false);
+              },
+            );
+          }}
+        >
+          <h1 className="text-2xl font-black" data-testid="join-title">
+            {t("join.title", { code })}
+          </h1>
+          <Field
+            label={t("join.name")}
+            placeholder={t("join.name.placeholder")}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            maxLength={24}
+            autoComplete="nickname"
+            data-testid="name"
+          />
+          <fieldset className="flex flex-col gap-2">
+            <legend className="mb-1.5 text-sm font-medium text-muted">{t("join.avatar")}</legend>
+            <div className="grid grid-cols-4 gap-3">
+              {AVATARS.map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setAvatar(id)}
+                  aria-pressed={avatar === id}
+                  aria-label={avatarLabel(id)}
+                  data-testid={`avatar-${id}`}
+                  className={`grid aspect-square place-items-center rounded-2xl border-2 transition ${
+                    avatar === id ? "border-accent bg-accent/10" : "border-transparent"
+                  }`}
+                >
+                  <Avatar id={id} size={48} />
+                </button>
+              ))}
+            </div>
+          </fieldset>
+          <Button type="submit" disabled={busy || !name.trim()} data-testid="join">
+            {t("join.button")}
+          </Button>
+          {error && <Notice tone="bad">{error}</Notice>}
+        </form>
+      </Card>
+      <Footer />
+    </>
+  );
+}
+
+function Game({ view, room }: { view: RoomView<QuizView>; room: Room }) {
   const game = view.game;
   if (!game) return null;
+  const avatars = Object.fromEntries(view.members.map((m) => [m.id, m.avatar]));
+  const isOwner = view.you === view.owner;
   return (
     <>
       {game.spectator && <Notice>{t("room.spectator")}</Notice>}
-      <Quiz view={game} you={view.you} deadline={room.deadline} answer={(choice) => room.send({ type: "answer", choice })} />
-      {game.phase === "finished" && <StartOrWait view={view} start={() => room.send({ type: "start" })} again />}
+      <Quiz
+        view={game}
+        you={view.you}
+        avatars={avatars}
+        deadline={room.deadline}
+        answer={(choice) => room.send({ type: "answer", choice })}
+      />
+      {game.phase === "finished" && (
+        <div className="flex flex-col gap-3">
+          {view.canStart && (
+            <Button onClick={() => room.send({ type: "start" })} data-testid="start">
+              {t("room.again")}
+            </Button>
+          )}
+          {isOwner && (
+            <SecondaryButton onClick={() => room.send({ type: "lobby" })} data-testid="lobby">
+              {t("room.backToLobby")}
+            </SecondaryButton>
+          )}
+          {!isOwner && <Notice>{t("room.waitOwner")}</Notice>}
+        </div>
+      )}
+      <RoomActions view={view} room={room} />
     </>
   );
 }
 
-function Lobby({ view, start }: { view: RoomView; start: () => void }) {
+function Lobby({ view, room }: { view: RoomView; room: Room }) {
   const [joinUrl, setJoinUrl] = useState("");
-  useEffect(() => setJoinUrl(`${location.origin}/?code=${view.room}`), [view.room]);
+  const [localOnly, setLocalOnly] = useState(false);
+  useEffect(() => {
+    setJoinUrl(`${location.origin}/play?code=${view.room}`);
+    // localhost in a QR code means the scanning phone itself, so the code cannot work.
+    setLocalOnly(["localhost", "127.0.0.1", "[::1]"].includes(location.hostname));
+  }, [view.room]);
   const online = view.members.filter((m) => m.online).length;
+  const isOwner = view.you === view.owner;
 
   return (
     <>
@@ -72,8 +195,13 @@ function Lobby({ view, start }: { view: RoomView; start: () => void }) {
         </p>
         {joinUrl && (
           <>
-            <QRCodeSVG value={joinUrl} size={176} marginSize={2} className="rounded-lg bg-white" />
+            <QRCodeSVG value={joinUrl} size={176} marginSize={2} className="rounded-lg bg-white" data-testid="qr" />
             <p className="text-sm text-muted">{t("room.scan")}</p>
+            {localOnly && (
+              <p className="text-sm text-bad" data-testid="localhost-warning">
+                {t("room.scanLocalhost")}
+              </p>
+            )}
           </>
         )}
       </Card>
@@ -82,34 +210,52 @@ function Lobby({ view, start }: { view: RoomView; start: () => void }) {
         <h2 className="font-bold">{t("room.members", { online })}</h2>
         <ul className="flex flex-col gap-2" data-testid="members">
           {view.members.map((m) => (
-            <li key={m.id} className="flex items-center gap-3 rounded-xl border border-line bg-card px-4 py-3">
-              <span className={`size-2.5 rounded-full ${m.online ? "bg-good" : "bg-line"}`} />
+            <li key={m.id} className="flex items-center gap-3 rounded-xl border border-line bg-card px-3 py-2.5">
+              <span className={m.online ? "" : "opacity-40"}>
+                <Avatar id={m.avatar} />
+              </span>
               <span className={`min-w-0 flex-1 truncate ${m.online ? "" : "text-muted"}`}>{m.name}</span>
               {m.id === view.you && <Tag>{t("room.you")}</Tag>}
               {m.id === view.owner && <Tag>{t("room.owner")}</Tag>}
               {!m.online && <span className="text-sm text-muted">{t("room.offline")}</span>}
+              {isOwner && m.id !== view.you && (
+                <ConfirmButton small onConfirm={() => room.send({ type: "kick", player: m.id })} data-testid={`kick-${m.name}`}>
+                  {t("room.kick")}
+                </ConfirmButton>
+              )}
             </li>
           ))}
         </ul>
       </section>
 
-      <StartOrWait view={view} start={start} />
+      {view.canStart ? (
+        <Button onClick={() => room.send({ type: "start" })} data-testid="start">
+          {t("room.start")}
+        </Button>
+      ) : (
+        <Notice>
+          {isOwner && online < view.minPlayers ? t("room.needPlayers", { min: view.minPlayers }) : t("room.waitOwner")}
+        </Notice>
+      )}
+      <RoomActions view={view} room={room} />
+      <Footer />
     </>
   );
 }
 
-function StartOrWait({ view, start, again = false }: { view: RoomView; start: () => void; again?: boolean }) {
-  if (view.canStart) {
-    return (
-      <Button onClick={start} data-testid="start">
-        {again ? t("room.again") : t("room.start")}
-      </Button>
-    );
-  }
-  const online = view.members.filter((m) => m.online).length;
-  const isOwner = view.you === view.owner;
+/** RoomActions lets anyone leave and the owner close the room. Both ask for a second tap. */
+function RoomActions({ view, room }: { view: RoomView; room: Room }) {
   return (
-    <Notice>{isOwner && online < view.minPlayers ? t("room.needPlayers", { min: view.minPlayers }) : t("room.waitOwner")}</Notice>
+    <div className="mt-4 flex gap-3 border-t border-line pt-4">
+      <ConfirmButton onConfirm={() => room.send({ type: "leave" })} data-testid="leave">
+        {t("room.leaveRoom")}
+      </ConfirmButton>
+      {view.you === view.owner && (
+        <ConfirmButton onConfirm={() => room.send({ type: "close" })} data-testid="close-room">
+          {t("room.closeRoom")}
+        </ConfirmButton>
+      )}
+    </div>
   );
 }
 
@@ -126,32 +272,6 @@ function Ended({ message }: { message: string }) {
       <Link href="/" className="font-semibold text-accent">
         {t("room.leave")}
       </Link>
-    </Card>
-  );
-}
-
-/** Rejoin appears when the server no longer knows this phone, for example after a deploy (decision 5). */
-function Rejoin({ code, onJoined }: { code: string; onJoined: () => void }) {
-  const [name, setName] = useState("");
-  const [error, setError] = useState("");
-  return (
-    <Card>
-      <form
-        className="flex flex-col gap-4"
-        onSubmit={(e) => {
-          e.preventDefault();
-          joinRoom(code, name).then(onJoined, (err: unknown) =>
-            setError(err instanceof ApiFailure ? err.message : t("error.network")),
-          );
-        }}
-      >
-        <p data-testid="rejoin">{t("conn.rejoin")}</p>
-        <Field label={t("home.name")} value={name} onChange={(e) => setName(e.target.value)} data-testid="name" />
-        <Button type="submit" disabled={!name.trim()} data-testid="join">
-          {t("home.join.button")}
-        </Button>
-        {error && <Notice tone="bad">{error}</Notice>}
-      </form>
     </Card>
   );
 }

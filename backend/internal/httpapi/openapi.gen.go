@@ -13,6 +13,7 @@ import (
 
 // Defines values for ErrorError.
 const (
+	BadAvatar    ErrorError = "bad_avatar"
 	BadName      ErrorError = "bad_name"
 	BadRequest   ErrorError = "bad_request"
 	NameTaken    ErrorError = "name_taken"
@@ -24,6 +25,8 @@ const (
 // Valid indicates whether the value is a known member of the ErrorError enum.
 func (e ErrorError) Valid() bool {
 	switch e {
+	case BadAvatar:
+		return true
 	case BadName:
 		return true
 	case BadRequest:
@@ -66,6 +69,9 @@ type ErrorError string
 
 // JoinRequest defines model for JoinRequest.
 type JoinRequest struct {
+	// Avatar The name of one of the page's avatar pictures, such as shape-3: 1 to 32 lowercase letters, digits and hyphens. The server checks only the form, so new pictures need no server change.
+	Avatar string `json:"avatar"`
+
 	// Name The nickname: 1 to 12 characters after trimming surrounding spaces, unique within the room ignoring case. The room checks it; this description is for readers.
 	Name string `json:"name"`
 }

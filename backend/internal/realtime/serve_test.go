@@ -74,7 +74,7 @@ func testContext(t *testing.T) context.Context {
 
 func join(t *testing.T, rm *room.Room, name string) string {
 	t.Helper()
-	token, err := rm.Join(name)
+	token, err := rm.Join(name, "shape-1")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -260,4 +260,27 @@ func TestUnansweredPingTakesMemberOffline(t *testing.T) {
 
 	waitFor(t, ctx, alice, online("bob", true))
 	waitFor(t, ctx, alice, online("bob", false))
+}
+
+// Each way the room ends a session reaches the page as its own close code.
+func TestEndedSessionsGetTheirCloseCode(t *testing.T) {
+	srv, rm := newTestServer(t, slowPings)
+	ctx := testContext(t)
+	alice := dial(t, ctx, srv, rm.Code(), join(t, rm, "alice"))
+	bob := dial(t, ctx, srv, rm.Code(), join(t, rm, "bob"))
+	carol := dial(t, ctx, srv, rm.Code(), join(t, rm, "carol"))
+	waitFor(t, ctx, alice, online("carol", true))
+
+	send(t, ctx, bob, websocket.MessageText, `{"type":"leave"}`)
+	if got := closeCode(t, ctx, bob); got != StatusLeft {
+		t.Fatalf("leaving: close code %v, want %v", got, StatusLeft)
+	}
+	send(t, ctx, alice, websocket.MessageText, `{"type":"kick","player":"p3"}`)
+	if got := closeCode(t, ctx, carol); got != StatusRemoved {
+		t.Fatalf("removed: close code %v, want %v", got, StatusRemoved)
+	}
+	send(t, ctx, alice, websocket.MessageText, `{"type":"close"}`)
+	if got := closeCode(t, ctx, alice); got != StatusRoomClosed {
+		t.Fatalf("closed: close code %v, want %v", got, StatusRoomClosed)
+	}
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { Avatar } from "@/app/avatar";
 import { t } from "@/lib/i18n";
 import { useCountdown } from "@/lib/useCountdown";
 import type { QuizView, Rank } from "./views";
@@ -10,19 +11,21 @@ const TONES = ["bg-option-a", "bg-option-b", "bg-option-c", "bg-option-d"];
 type Props = {
   view: QuizView;
   you: string;
+  /** Avatar names by player ID, from the room's member list. Players who left fall back to the default. */
+  avatars: Record<string, string>;
   deadline: number | null;
   answer: (choice: number) => void;
 };
 
 /** Quiz shows one phone's view of the quiz: everything comes from the server's view, nothing is decided here. */
-export function Quiz({ view, you, deadline, answer }: Props) {
+export function Quiz({ view, you, avatars, deadline, answer }: Props) {
   const seconds = useCountdown(deadline);
 
   if (view.phase === "finished") {
     return (
       <section className="flex flex-col gap-4" data-testid="quiz-finished">
         <h2 className="text-2xl font-black">{t("quiz.final")}</h2>
-        <Leaderboard ranks={view.leaderboard ?? []} you={you} />
+        <Leaderboard ranks={view.leaderboard ?? []} you={you} avatars={avatars} />
       </section>
     );
   }
@@ -90,7 +93,7 @@ export function Quiz({ view, you, deadline, answer }: Props) {
         <>
           {!view.spectator && <Outcome view={view} />}
           <h3 className="text-lg font-bold">{t("quiz.leaderboard")}</h3>
-          <Leaderboard ranks={view.leaderboard ?? []} you={you} />
+          <Leaderboard ranks={view.leaderboard ?? []} you={you} avatars={avatars} />
         </>
       ) : (
         <div className="flex flex-col items-center gap-1 text-center text-muted" data-testid="answered">
@@ -122,7 +125,7 @@ function Outcome({ view }: { view: QuizView }) {
   );
 }
 
-function Leaderboard({ ranks, you }: { ranks: Rank[]; you: string }) {
+function Leaderboard({ ranks, you, avatars }: { ranks: Rank[]; you: string; avatars: Record<string, string> }) {
   return (
     <ol className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-card" data-testid="leaderboard">
       {ranks.map((r) => (
@@ -131,6 +134,7 @@ function Leaderboard({ ranks, you }: { ranks: Rank[]; you: string }) {
           className={`flex items-center gap-3 px-4 py-3 ${r.player === you ? "bg-accent/10 font-bold" : ""}`}
         >
           <span className="w-6 text-right text-muted tabular-nums">{r.place}</span>
+          <Avatar id={avatars[r.player] ?? ""} size={28} />
           <span className="min-w-0 flex-1 truncate">{r.name}</span>
           <span className="tabular-nums">{t("quiz.points", { score: r.score })}</span>
         </li>

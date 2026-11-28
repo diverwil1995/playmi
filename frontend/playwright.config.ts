@@ -16,6 +16,7 @@ export default defineConfig({
   webServer: [
     {
       command: "npx next dev --port 13000",
+      env: { NEXT_DIST_DIR: ".next-e2e" },
       url: "http://localhost:13000",
       reuseExistingServer: false,
       timeout: 120_000,

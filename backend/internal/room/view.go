@@ -19,6 +19,7 @@ type View struct {
 type Member struct {
 	ID     string `json:"id"`
 	Name   string `json:"name"`
+	Avatar string `json:"avatar"`
 	Online bool   `json:"online"`
 }
 
@@ -36,7 +37,7 @@ func (st *state) viewFor(viewer *member, now time.Time) View {
 		v.Owner = st.owner.id
 	}
 	for _, m := range st.members {
-		v.Members = append(v.Members, Member{ID: m.id, Name: m.name, Online: m.session != nil})
+		v.Members = append(v.Members, Member{ID: m.id, Name: m.name, Avatar: m.avatar, Online: m.session != nil})
 	}
 	if st.match != nil {
 		v.Game = st.match.View(viewer.id)

@@ -77,7 +77,11 @@ func createRoom(t *testing.T, srv *httptest.Server) string {
 }
 
 func joinBody(name string) string {
-	b, err := json.Marshal(JoinRequest{Name: name})
+	return joinBodyWith(name, "shape-1")
+}
+
+func joinBodyWith(name, avatar string) string {
+	b, err := json.Marshal(JoinRequest{Name: name, Avatar: avatar})
 	if err != nil {
 		panic(err)
 	}
@@ -149,6 +153,8 @@ func TestJoinErrors(t *testing.T) {
 		{"not json", players, `{`, http.StatusBadRequest, BadRequest},
 		{"too large", players, joinBody(strings.Repeat("a", maxJoinBytes)), http.StatusBadRequest, BadRequest},
 		{"empty name", players, joinBody(" "), http.StatusBadRequest, BadName},
+		{"no avatar", players, `{"name":"dave"}`, http.StatusBadRequest, BadAvatar},
+		{"bad avatar", players, joinBodyWith("dave", "../x"), http.StatusBadRequest, BadAvatar},
 		{"taken name", players, joinBody("ALICE"), http.StatusConflict, NameTaken},
 		{"unknown room", srv.URL + "/rooms/0000/players", joinBody("bob"), http.StatusNotFound, RoomNotFound},
 		{"fills the room", players, joinBody("bob"), http.StatusNoContent, ""},

@@ -33,6 +33,8 @@ var (
 	ErrBadName = errors.New("bad name")
 	// ErrNameTaken means another member of the room already uses the nickname.
 	ErrNameTaken = errors.New("name taken")
+	// ErrBadAvatar means the avatar is not 1 to maxAvatarLen lowercase letters, digits or hyphens.
+	ErrBadAvatar = errors.New("bad avatar")
 	// ErrUnknownToken means the token does not belong to any member of the room.
 	ErrUnknownToken = errors.New("unknown token")
 )
@@ -48,10 +50,11 @@ type Room struct {
 // Code is the room code players type or scan.
 func (rm *Room) Code() string { return rm.code }
 
-// Join adds a member and returns the secret token that identifies them from now on.
-func (rm *Room) Join(name string) (string, error) {
+// Join adds a member and returns the secret token that identifies them from now on. avatar names one of the
+// page's avatar pictures; the room only checks its form, so adding pictures needs no change here.
+func (rm *Room) Join(name, avatar string) (string, error) {
 	reply := make(chan joinReply, 1)
-	if !rm.send(joinReq{name: name, reply: reply}) {
+	if !rm.send(joinReq{name: name, avatar: avatar, reply: reply}) {
 		return "", ErrClosed
 	}
 	r := <-reply
@@ -59,13 +62,13 @@ func (rm *Room) Join(name string) (string, error) {
 }
 
 // Connect makes the member with token online and returns their session. A second Connect with the same
-// token replaces the first session, which then receives on Replaced.
+// token ends the first session with EndReplaced.
 func (rm *Room) Connect(token string) (*Session, error) {
 	s := &Session{
-		room:     rm,
-		token:    token,
-		views:    make(chan View, 1),
-		replaced: make(chan struct{}),
+		room:  rm,
+		token: token,
+		views: make(chan View, 1),
+		ended: make(chan struct{}),
 	}
 	reply := make(chan bool, 1)
 	if !rm.send(connectReq{session: s, reply: reply}) {
@@ -90,21 +93,43 @@ func (rm *Room) send(ev any) bool {
 
 // Session is one connection of one member.
 type Session struct {
-	room     *Room
-	token    string
-	views    chan View     // capacity 1: only the latest view matters
-	replaced chan struct{} // closed by the room when a newer session takes over
+	room   *Room
+	token  string
+	views  chan View     // capacity 1: only the latest view matters
+	ended  chan struct{} // closed by the room when the session is over for a reason other than Close
+	reason EndReason     // written by the room goroutine before it closes ended
 }
+
+// EndReason says why the room ended a session, so the page can tell the player.
+type EndReason int
+
+// Reasons the room ends a session.
+const (
+	EndReplaced   EndReason = iota + 1 // the same member connected elsewhere
+	EndLeft                            // the member left the room
+	EndRemoved                         // the owner removed the member
+	EndRoomClosed                      // the owner closed the room
+)
 
 // Views delivers the member's latest full view. A view that was not read in time is dropped for a newer one.
 func (s *Session) Views() <-chan View { return s.views }
 
-// Replaced is closed when the same member connects again elsewhere; the connection should then close.
-func (s *Session) Replaced() <-chan struct{} { return s.replaced }
+// Ended is closed when the room ends the session; Reason then says why, and the connection should close.
+func (s *Session) Ended() <-chan struct{} { return s.ended }
+
+// Reason is why the session ended. Read it only after Ended is closed.
+func (s *Session) Reason() EndReason { return s.reason }
+
+func (s *Session) end(reason EndReason) {
+	s.reason = reason
+	close(s.ended)
+}
 
 // Message is one message from a phone. Payload is the whole message as received; the game decodes it.
+// Player is the member a room action is about, such as the one to remove.
 type Message struct {
 	Type    string
+	Player  string
 	Payload []byte
 }
 
@@ -125,8 +150,9 @@ func (s *Session) Close() {
 // Events the handle sends to the room goroutine.
 
 type joinReq struct {
-	name  string
-	reply chan joinReply
+	name   string
+	avatar string
+	reply  chan joinReply
 }
 
 type joinReply struct {
@@ -183,6 +209,10 @@ func (rm *Room) run(st *state, cfg Config, onClose func()) {
 			st.pushViews(now)
 			dirty = false
 		case <-idle.C:
+			st.closed = true
+		}
+		if st.closed {
+			st.endSessions(EndRoomClosed)
 			onClose()      // first: nobody new can find this room
 			close(rm.done) // then: anyone holding it learns it is gone
 			slog.Info("room closed", "code", rm.code)

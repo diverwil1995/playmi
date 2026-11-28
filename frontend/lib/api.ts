@@ -36,8 +36,8 @@ export async function createRoom(): Promise<string> {
   return ((await res.json()) as components["schemas"]["Room"]).code;
 }
 
-/** joinRoom joins as name; the server answers with the cookie that identifies this phone from now on. */
-export async function joinRoom(code: string, name: string): Promise<void> {
-  const body: components["schemas"]["JoinRequest"] = { name };
+/** joinRoom joins as name with an avatar; the server answers with the cookie that identifies this phone from now on. */
+export async function joinRoom(code: string, name: string, avatar: string): Promise<void> {
+  const body: components["schemas"]["JoinRequest"] = { name, avatar };
   await call(`/rooms/${encodeURIComponent(code)}/players`, body);
 }

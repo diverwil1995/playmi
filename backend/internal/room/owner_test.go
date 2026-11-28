@@ -146,7 +146,7 @@ func TestOwnerWhoNeverConnectedIsOffline(t *testing.T) {
 	t0 := time.Now()
 	st := newTestState()
 	reply := make(chan joinReply, 1)
-	st.apply(joinReq{name: "alice", reply: reply}, t0)
+	st.apply(joinReq{name: "alice", avatar: "shape-1", reply: reply}, t0)
 	<-reply
 	connectAt(t, st, join(t, st, "bob"), t0.Add(grace))
 	wantOwner(t, st, "bob")

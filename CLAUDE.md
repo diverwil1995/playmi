@@ -22,7 +22,8 @@ Rulebook statuses: **Decided** is settled; **Default** is the value to build wit
 
 ### Terms
 
-- **Owner**: the person who opens the room; picks the game, starts it, removes players. Every room has one
+- **Owner**: the person who opens the room; picks the game, starts it, returns everyone to the lobby after a
+  match, removes players and closes the room. Every room has one
 - **Moderator**: an in-game role that sets questions or runs the game and does not compete. Only some games have one
 - **Player**: a competitor. The owner can be a player when not acting as moderator
 
@@ -49,6 +50,9 @@ Other documents refer to these numbers. Append new ones; never renumber.
    role when the previous owner returns. The countdown starts when the owner goes offline, even during a match. With
    nobody online there is no handover; the first member to come back takes the role if the countdown has run out.
    Decision 9 still covers handing over the moderator role
+13. **Leaving is final**: a member who leaves or is removed by the owner is taken out of the room at once. The
+   nickname is free again and the token stops working; in a match they count as offline and their points stay on
+   the leaderboard. An owner who leaves hands the role over at once instead of after decision 12's countdown
 
 ---
 
@@ -172,6 +176,9 @@ After cloning, enable the pre-commit hook that blocks secrets: `git config core.
 - **This repository is public**: everything committed (code, comments, documents, commit messages) is in English.
   Never commit secrets, personal data, real player data or internal infrastructure details
 - No emoji or decorative symbols in files; write statuses as text
+- A change players can see adds a line to `frontend/messages/changelog.zh-TW.json` (newest version first, only
+  what players notice). A change to what data is kept, where, or for how long updates
+  `frontend/messages/privacy.zh-TW.json` in the same commit
 - Discuss details before implementing, and work in small steps
 - Prefer a test or an automated check over a rule that exists only in a document
 - When a mistake recurs, turn the correction into a check: playmi's own rules go in `backend/internal/archtest`,

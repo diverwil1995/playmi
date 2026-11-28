@@ -22,9 +22,26 @@ const (
 	// StatusUnknownPlayer means the token is not a member of the room, for example after a deploy; the page
 	// shows the join form.
 	StatusUnknownPlayer websocket.StatusCode = 4001
+	// StatusLeft means the member left the room on this or another tab.
+	StatusLeft websocket.StatusCode = 4002
+	// StatusRemoved means the owner removed the member.
+	StatusRemoved websocket.StatusCode = 4003
 	// StatusRoomNotFound means no open room has the code.
 	StatusRoomNotFound websocket.StatusCode = 4004
+	// StatusRoomClosed means the owner closed the room.
+	StatusRoomClosed websocket.StatusCode = 4005
 )
+
+// endCodes maps why the room ended a session to the close code the page acts on.
+var endCodes = map[room.EndReason]struct {
+	code   websocket.StatusCode
+	reason string
+}{
+	room.EndReplaced:   {StatusReplaced, "opened in another tab"},
+	room.EndLeft:       {StatusLeft, "left the room"},
+	room.EndRemoved:    {StatusRemoved, "removed by the owner"},
+	room.EndRoomClosed: {StatusRoomClosed, "room closed by the owner"},
+}
 
 // maxMessageBytes caps one message from a phone. Real messages are a few dozen bytes; the cap keeps a
 // misbehaving client from making the server buffer megabytes.
@@ -93,13 +110,14 @@ func readLoop(ctx context.Context, cancel context.CancelFunc, conn *websocket.Co
 			return
 		}
 		var head struct {
-			Type string `json:"type"`
+			Type   string `json:"type"`
+			Player string `json:"player"`
 		}
 		if typ != websocket.MessageText || json.Unmarshal(data, &head) != nil || head.Type == "" {
 			slog.Debug("ignored malformed message", "bytes", len(data))
 			continue
 		}
-		if s.Send(room.Message{Type: head.Type, Payload: data}) != nil {
+		if s.Send(room.Message{Type: head.Type, Player: head.Player, Payload: data}) != nil {
 			return
 		}
 	}
@@ -140,8 +158,9 @@ func writeLoop(ctx context.Context, conn *websocket.Conn, s *room.Session) {
 		select {
 		case <-ctx.Done():
 			return
-		case <-s.Replaced():
-			closeWith(conn, StatusReplaced, "opened in another tab")
+		case <-s.Ended():
+			end := endCodes[s.Reason()]
+			closeWith(conn, end.code, end.reason)
 			return
 		case v := <-s.Views():
 			if err := wsjson.Write(ctx, conn, wireView{Type: "view", View: v}); err != nil {

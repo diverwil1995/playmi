@@ -76,7 +76,7 @@ export interface paths {
         };
         /**
          * Connect to a room over WebSocket
-         * @description The upgrade always succeeds; problems are reported as close codes, because a browser cannot read the status of a failed upgrade. 4000: the member connected in another tab, do not reconnect. 4001: the token is not a member, show the join form. 4004: no open room has the code. 1009: a message was over 4 KiB.
+         * @description The upgrade always succeeds; problems are reported as close codes, because a browser cannot read the status of a failed upgrade. 4000: the member connected in another tab, do not reconnect. 4001: the token is not a member, show the join form. 4002: the member left. 4003: the owner removed the member. 4004: no open room has the code. 4005: the owner closed the room. 1009: a message was over 4 KiB.
          */
         get: operations["connectRoom"];
         put?: never;
@@ -102,10 +102,12 @@ export interface components {
         JoinRequest: {
             /** @description The nickname: 1 to 12 characters after trimming surrounding spaces, unique within the room ignoring case. The room checks it; this description is for readers. */
             name: string;
+            /** @description The name of one of the page's avatar pictures, such as shape-3: 1 to 32 lowercase letters, digits and hyphens. The server checks only the form, so new pictures need no server change. */
+            avatar: string;
         };
         Error: {
             /** @enum {string} */
-            error: "bad_request" | "bad_name" | "name_taken" | "room_full" | "room_not_found" | "no_free_code";
+            error: "bad_request" | "bad_name" | "bad_avatar" | "name_taken" | "room_full" | "room_not_found" | "no_free_code";
         };
     };
     responses: never;
@@ -193,7 +195,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description The body is not a join request (bad_request) or the nickname is not allowed (bad_name) */
+            /** @description The body is not a join request (bad_request), or the nickname (bad_name) or avatar (bad_avatar) is not allowed */
             400: {
                 headers: {
                     [name: string]: unknown;

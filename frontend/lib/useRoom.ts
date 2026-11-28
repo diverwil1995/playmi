@@ -6,7 +6,10 @@ import type { RoomView } from "./views";
 // Close codes from backend/internal/realtime.
 const REPLACED = 4000;
 const UNKNOWN_PLAYER = 4001;
+const LEFT = 4002;
+const REMOVED = 4003;
 const ROOM_NOT_FOUND = 4004;
+const ROOM_CLOSED = 4005;
 
 export type Connection =
   | { state: "connecting" }
@@ -14,7 +17,10 @@ export type Connection =
   | { state: "reconnecting" }
   | { state: "replaced" } // another tab took over: never reconnect, or the two tabs keep replacing each other
   | { state: "unknownPlayer" } // the cookie is not a member of this room: join again
-  | { state: "notFound" };
+  | { state: "notFound" }
+  | { state: "left" } // this member left, on this tab or another
+  | { state: "removed" } // the owner removed this member
+  | { state: "closed" }; // the owner closed the room
 
 export type Room = {
   connection: Connection;
@@ -67,6 +73,9 @@ export function useRoom(code: string): Room {
         [REPLACED]: { state: "replaced" },
         [UNKNOWN_PLAYER]: { state: "unknownPlayer" },
         [ROOM_NOT_FOUND]: { state: "notFound" },
+        [LEFT]: { state: "left" },
+        [REMOVED]: { state: "removed" },
+        [ROOM_CLOSED]: { state: "closed" },
       };
       const end = final[event.code];
       if (end) {

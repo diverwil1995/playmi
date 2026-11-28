@@ -82,10 +82,13 @@ func (s *server) JoinRoom(w http.ResponseWriter, r *http.Request, code string) {
 		writeError(w, http.StatusNotFound, RoomNotFound)
 		return
 	}
-	token, err := rm.Join(body.Name)
+	token, err := rm.Join(body.Name, body.Avatar)
 	switch {
 	case errors.Is(err, room.ErrBadName):
 		writeError(w, http.StatusBadRequest, BadName)
+		return
+	case errors.Is(err, room.ErrBadAvatar):
+		writeError(w, http.StatusBadRequest, BadAvatar)
 		return
 	case errors.Is(err, room.ErrNameTaken):
 		writeError(w, http.StatusConflict, NameTaken)

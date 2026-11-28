@@ -3,6 +3,7 @@ package room
 import (
 	"crypto/rand"
 	mathrand "math/rand/v2"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -16,10 +17,16 @@ import (
 // an English one.
 const maxNameLen = 12
 
-// member is a player or spectator. Members stay in the room after going offline, so they can return.
+// maxAvatarLen is the longest avatar name; avatars are names like "shape-3", not pictures.
+const maxAvatarLen = 32
+
+// member is a player or spectator. Members stay in the room after going offline, so they can return; only
+// leaving or being removed takes them out.
 type member struct {
 	id      string // public; the token is the secret
+	token   string
 	name    string
+	avatar  string
 	session *Session // nil while offline
 }
 
@@ -34,7 +41,8 @@ type state struct {
 	ownerGrace time.Duration
 	owner      *member    // nil until the first member joins
 	ownerAway  time.Time  // when the owner went offline; zero while the owner is online
-	match      game.State // nil until the first start
+	match      game.State // nil until the first start, and again after the owner returns to the lobby
+	closed     bool       // the owner closed the room; the room goroutine stops after this event
 }
 
 func newState(code string, g game.Game, cfg Config) *state {
@@ -48,7 +56,7 @@ func newState(code string, g game.Game, cfg Config) *state {
 func (st *state) apply(ev any, now time.Time) bool {
 	switch ev := ev.(type) {
 	case joinReq:
-		token, err := st.join(ev.name, now)
+		token, err := st.join(ev.name, ev.avatar, now)
 		ev.reply <- joinReply{token: token, err: err}
 		return err == nil // the member list changed for everyone online
 
@@ -60,7 +68,7 @@ func (st *state) apply(ev any, now time.Time) bool {
 		}
 		wasOnline := m.session != nil
 		if wasOnline {
-			close(m.session.replaced) // same member, second tab: the newest wins
+			m.session.end(EndReplaced) // same member, second tab: the newest wins
 		}
 		m.session = ev.session
 		if !wasOnline {
@@ -89,18 +97,87 @@ func (st *state) apply(ev any, now time.Time) bool {
 		if m == nil || m.session != ev.session {
 			return false // a replaced tab must not act for the member
 		}
-		if ev.msg.Type == "start" {
+		switch ev.msg.Type {
+		case "start":
 			return st.start(m, now)
+		case "leave":
+			st.remove(m, EndLeft, now)
+			return true
+		case "kick":
+			target := st.byID(ev.msg.Player)
+			if m != st.owner || target == nil || target == m {
+				return false
+			}
+			st.remove(target, EndRemoved, now)
+			return true
+		case "close":
+			if m != st.owner {
+				return false
+			}
+			st.closed = true
+			return true
+		case "lobby":
+			if m != st.owner || st.match == nil || !st.match.Finished() {
+				return false
+			}
+			st.match = nil
+			return true
 		}
 		return st.applyToMatch(game.Action{Player: m.id, Type: ev.msg.Type, Payload: ev.msg.Payload}, now)
 	}
 	return false
 }
 
-func (st *state) join(rawName string, now time.Time) (string, error) {
+// remove takes a member out of the room: their token stops working and their nickname is free again. In a
+// match they count as offline from now on, and the game keeps what they scored. An owner who leaves hands the
+// role over at once instead of after the grace period, because they are not coming back.
+func (st *state) remove(m *member, reason EndReason, now time.Time) {
+	if m.session != nil {
+		m.session.end(reason)
+		m.session = nil
+		st.applyToMatch(game.Presence{Player: m.id, Online: false}, now)
+	}
+	delete(st.byToken, m.token)
+	st.members = slices.DeleteFunc(st.members, func(x *member) bool { return x == m })
+	if m != st.owner {
+		return
+	}
+	st.owner, st.ownerAway = nil, time.Time{}
+	if len(st.members) == 0 {
+		return // the next member to join becomes the owner
+	}
+	// Nobody may be online right now: the earliest member holds the role with the grace period already over,
+	// so whoever comes back first takes it (decision 12).
+	st.owner, st.ownerAway = st.members[0], now.Add(-st.ownerGrace)
+	st.checkOwner(now)
+}
+
+// endSessions ends every online member's session, for example when the room closes.
+func (st *state) endSessions(reason EndReason) {
+	for _, m := range st.members {
+		if m.session != nil {
+			m.session.end(reason)
+			m.session = nil
+		}
+	}
+}
+
+func (st *state) byID(id string) *member {
+	for _, m := range st.members {
+		if m.id == id {
+			return m
+		}
+	}
+	return nil
+}
+
+func (st *state) join(rawName, avatar string, now time.Time) (string, error) {
 	name, err := cleanName(rawName)
 	if err != nil {
 		return "", err
+	}
+	if !validAvatar(avatar) {
+		return "", ErrBadAvatar
 	}
 	if len(st.members) >= st.maxMembers {
 		return "", ErrFull
@@ -111,8 +188,8 @@ func (st *state) join(rawName string, now time.Time) (string, error) {
 		}
 	}
 	st.nextID++
-	m := &member{id: "p" + strconv.Itoa(st.nextID), name: name}
 	token := rand.Text()
+	m := &member{id: "p" + strconv.Itoa(st.nextID), token: token, name: name, avatar: avatar}
 	st.members = append(st.members, m)
 	st.byToken[token] = m
 	if st.owner == nil {
@@ -163,6 +240,19 @@ func cleanName(name string) (string, error) {
 		}
 	}
 	return name, nil
+}
+
+// validAvatar accepts names like "shape-3": 1 to maxAvatarLen lowercase letters, digits and hyphens.
+func validAvatar(avatar string) bool {
+	if avatar == "" || len(avatar) > maxAvatarLen {
+		return false
+	}
+	for _, r := range avatar {
+		if (r < 'a' || r > 'z') && (r < '0' || r > '9') && r != '-' {
+			return false
+		}
+	}
+	return true
 }
 
 // start begins a match with every member who is online; anyone who joins later is a spectator until the

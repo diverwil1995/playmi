@@ -23,7 +23,7 @@ const grace = time.Minute
 func join(t *testing.T, st *state, name string) string {
 	t.Helper()
 	reply := make(chan joinReply, 1)
-	st.apply(joinReq{name: name, reply: reply}, time.Now())
+	st.apply(joinReq{name: name, avatar: "shape-1", reply: reply}, time.Now())
 	r := <-reply
 	if r.err != nil {
 		t.Fatalf("join %q: %v", name, r.err)
@@ -38,7 +38,7 @@ func connect(t *testing.T, st *state, token string) *Session {
 
 func connectAt(t *testing.T, st *state, token string, now time.Time) *Session {
 	t.Helper()
-	s := &Session{token: token, views: make(chan View, 1), replaced: make(chan struct{})}
+	s := &Session{token: token, views: make(chan View, 1), ended: make(chan struct{})}
 	reply := make(chan bool, 1)
 	st.apply(connectReq{session: s, reply: reply}, now)
 	if !<-reply {
@@ -104,7 +104,7 @@ func TestJoinChecksNames(t *testing.T) {
 	st := newTestState()
 	for _, tt := range tests {
 		reply := make(chan joinReply, 1)
-		st.apply(joinReq{name: tt.name, reply: reply}, time.Now())
+		st.apply(joinReq{name: tt.name, avatar: "shape-1", reply: reply}, time.Now())
 		if err := (<-reply).err; !errors.Is(err, tt.want) {
 			t.Errorf("join %q: err = %v, want %v", tt.name, err, tt.want)
 		}
@@ -116,7 +116,7 @@ func TestJoinStopsAtMaxMembers(t *testing.T) {
 	join(t, st, "a")
 	join(t, st, "b")
 	reply := make(chan joinReply, 1)
-	st.apply(joinReq{name: "c", reply: reply}, time.Now())
+	st.apply(joinReq{name: "c", avatar: "shape-1", reply: reply}, time.Now())
 	if err := (<-reply).err; !errors.Is(err, ErrFull) {
 		t.Fatalf("err = %v, want ErrFull", err)
 	}
@@ -189,7 +189,7 @@ func TestNoSecondStartWhileRunning(t *testing.T) {
 func TestStaleCloseAfterReplace(t *testing.T) {
 	st, _, bobA, bobToken := startedState(t)
 	bobB := connect(t, st, bobToken)
-	if !isClosed(bobA.replaced) {
+	if !isClosed(bobA.ended) || bobA.reason != EndReplaced {
 		t.Fatal("tab A should have been told it was replaced")
 	}
 
