@@ -12,12 +12,12 @@ export default function ChangelogPage() {
     <>
       <BackLink />
       <h1 className="text-3xl font-black">{t("footer.changelog")}</h1>
-      <ol className="flex flex-col gap-8 border-l-2 border-line pl-5" data-testid="changelog">
+      <ol className="flex flex-col gap-8 border-l-4 border-lilac-deep pl-5" data-testid="changelog">
         {CHANGELOG.map((release, i) => (
           <li key={release.version} className="relative">
             <span
               aria-hidden="true"
-              className={`absolute top-2 -left-[27px] size-3 rounded-full ring-4 ring-paper ${i === 0 ? "bg-accent" : "bg-line"}`}
+              className={`absolute top-1.5 -left-[31px] size-4 rounded-full border-[3px] border-ink ${i === 0 ? "bg-pop" : "bg-card"}`}
             />
             <h2 className="flex items-baseline gap-2">
               <span className="text-lg font-bold">{release.version}</span>

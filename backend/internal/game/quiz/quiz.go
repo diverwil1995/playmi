@@ -107,6 +107,7 @@ func (g Game) Start(roster []game.Player, now time.Time, seed uint64) game.State
 		phaseEnds: now.Add(PrepareFor),
 		answers:   map[string]answer{},
 		scores:    scores,
+		streaks:   map[string]int{},
 		offline:   map[string]bool{},
 	}
 }
@@ -139,12 +140,14 @@ type state struct {
 	phaseEnds time.Time         // zero once finished
 	answers   map[string]answer // to the current question, by player ID
 	scores    map[string]int    // totals before the current question
+	streaks   map[string]int    // correct answers in a row before the current question
 	offline   map[string]bool   // roster players who are offline now; absent means online
 }
 
 func (s state) clone() state {
 	s.answers = maps.Clone(s.answers)
 	s.scores = maps.Clone(s.scores)
+	s.streaks = maps.Clone(s.streaks)
 	s.offline = maps.Clone(s.offline)
 	return s
 }
@@ -199,6 +202,9 @@ func (s state) advance() state {
 	case PhaseReveal:
 		for id, a := range next.answers {
 			next.scores[id] += a.points
+		}
+		for _, p := range s.roster {
+			next.streaks[p.ID] = s.streak(p.ID)
 		}
 		next.answers = map[string]answer{}
 		if s.index+1 >= len(s.questions) {
@@ -257,6 +263,16 @@ func (s state) endAnswerIfDone(now time.Time) state {
 		return s
 	}
 	return s.reveal(now)
+}
+
+// streak is how many questions in a row the player has answered correctly, counting the current one once it
+// has been answered; a wrong or missing answer resets it.
+func (s state) streak(player string) int {
+	a, ok := s.answers[player]
+	if !ok || a.choice != s.questions[s.index].Answer {
+		return 0
+	}
+	return s.streaks[player] + 1
 }
 
 func (s state) inRoster(id string) bool {

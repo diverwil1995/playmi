@@ -16,4 +16,10 @@ export type QuizView = {
   correct: number | null;
   yourPoints: number | null;
   leaderboard: Rank[] | null;
+  /** In the reveal: how many chose each option. */
+  counts: number[] | null;
+  /** In the reveal, for players who are not first: the nearest player above and the points to draw level. */
+  ahead: { name: string; place: number; gap: number } | null;
+  /** In the reveal, for players: correct answers in a row, this one included. */
+  streak: number | null;
 };

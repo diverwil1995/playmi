@@ -1,0 +1,82 @@
+# Visual design
+
+How playmi looks on a phone. Statuses follow the rulebooks: **Decided** is settled, **Default** is the value to build
+with and tune after playtesting, **Open** is undecided.
+
+## Direction
+
+| Topic | Rule | Status |
+|---|---|---|
+| Style | Cartoon stickers: every shape has a thick dark outline, corners are round, colors are saturated | Decided |
+| Mascot | A white duck, from the artwork the maintainer supplied; the pictures are used as they are, not redrawn | Decided |
+| Backgrounds | Light: cream and lilac with a few lilac stars and yellow sparkles | Default |
+| Dark mode | None: the stickers are drawn for a light background | Default |
+| Display text | Titles, big buttons and badges use one Latin display font, so their strings are English for now | Decided |
+| Chinese display font | A rounded Chinese font subset to the characters in use, then Chinese display strings | Open |
+| Sound and music | See `docs/todo.md` | Open |
+
+Display strings still live in `frontend/messages/` (decision 11); only their values are English. Questions, answers,
+nicknames and sentences stay Chinese in the system font.
+
+## Tokens
+
+Defined once in `frontend/app/globals.css`; components use the names, never the values.
+
+| Name | Value | Use |
+|---|---|---|
+| ink | #24133F | Outlines, text, hard shadows |
+| muted | #6A5A8C | Secondary text, section labels |
+| cream | #FBF6EE | Page background |
+| lilac | #F1E9FF | Page background, quiet surfaces |
+| lilac-deep | #C9B8EF | Section label rules, stars |
+| card | #FFFFFF | Cards |
+| pop | #FF4F8B | Main action, option A |
+| sun | #FFC83D | Question number, points, option B, first place |
+| mint | #2EC4A6 | Correct, timer, option C |
+| sky | #4D8DFF | Option D |
+| grape | #7B3FE4 | Rank badges |
+| bad | #D92D4A | Errors, destructive actions |
+| silver | #DFE6F5 | Second place |
+| bronze | #F3A76F | Third place |
+
+## Shapes
+
+- Outline: 4px ink on cards, buttons, inputs and badges; 3px on small pills
+- Corners: 28px on cards, fully round on buttons and pills
+- Hard shadow: 6px straight down in ink, no blur. A pressed button sinks 4px and its shadow shrinks to 2px
+- Highlight: one small white dot near the top left of a filled button
+- Section labels: a short bold heading between two lilac rules, dividing a card without more boxes
+
+## Type
+
+| Role | Font | Notes |
+|---|---|---|
+| Display | Fredoka 700, self-hosted through `next/font` | White fill with an ink stroke drawn under it (`-webkit-text-stroke` with `paint-order: stroke fill`) |
+| Body | System sans: PingFang TC, Noto Sans TC | Bold for questions and answers |
+
+`next/font` downloads Fredoka at build time and serves it from playmi's own address, so phones never contact a font
+service.
+
+## Answers
+
+Four options, each with its own color and a letter badge (A to D), so they differ by more than color. On the phone
+they sit in a 2 by 2 grid in the lower half, within reach of a thumb.
+
+## Mascot poses
+
+Pictures live in `frontend/public/mascot/`, cut from the supplied sheet with a transparent background. They are
+raster images: keep them at or below about twice their pixel size on screen.
+
+| Picture | Screen |
+|---|---|
+| `duck-wave.png` | Home page and lobby, above the logo |
+| `duck-stand.png` | Question announcement |
+| `duck-peek.png` | Answer phase, peeking over the question card |
+| `duck-cheer.png` | Reveal, correct answer |
+| `duck-dizzy.png` | Reveal, wrong or no answer; ended screens |
+| `duck-crown.png` | Final results, above first place |
+
+## Motion
+
+Short and only where it explains a change: a pressed button sinks, the timer bar shrinks. Everything respects
+`prefers-reduced-motion`.

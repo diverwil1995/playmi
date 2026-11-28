@@ -15,6 +15,8 @@ Everyone sees the question and answers at the same time. Correct answers score p
 | Minimum players | 2 | Default |
 | Prepare | Each question is announced by number for 3 seconds before it appears; with text-only questions there is nothing to load | Default |
 | Reveal | 5 seconds, then the system moves on | Default |
+| Reveal content | The correct answer, how many chose each option, the viewer's points for the question, rank and gap to the player one place above | Default |
+| Streak | The reveal shows how many questions in a row the viewer has answered correctly; it does not change the score | Default |
 | Question pool | Each match draws 10 questions at random from the built-in pool and shuffles each question's options | Default |
 | Ranking | The top 5 plus the viewer; equal scores share a place | Default |
 | End | The final ranking stays until the owner starts the next match | Default |

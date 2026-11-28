@@ -24,11 +24,29 @@ Settled: no license for now (all rights reserved); the rest are recorded in CLAU
 - [ ] 4. Login, custom questions, moderator mode, results (PostgreSQL)
 - [ ] 5. Event log, replay, crash recovery
 
+## Interface
+
+- [ ] Sound effects: on by default with a mute button always visible, the choice kept on the phone; the first tap
+  (join) unlocks audio on iOS. Background music is left out for now
+- [ ] Display text (titles, buttons, badges) uses one Latin display font, so its strings are English for now; they
+  still live in the translation files (decision 11). Later: a rounded Chinese display font, subset to the characters
+  in use, and Chinese strings
+
 ## To verify
 
+- [ ] The timer bar seam check (frontend/e2e/room.spec.ts) has not been seen to fail: the seam appeared only on
+  iPhone (WebKit), and Chromium draws both earlier layered bars without it. Confirm in CI that the iphone project
+  fails with a layered fill
 - [ ] Browser tests on WebKit: the Playwright WebKit build for macOS 14 does not run with Playwright 1.65, so the
   iphone project runs only in CI (Linux) until then; real iPhones are part of the step 1 check anyway
 - [ ] Availability of the `playmi` app name and conflicts with existing brands
+
+## Flag memory
+
+- [ ] Match settings: the owner sets the memorise and pick times (docs/games/flag-memory.md), so starting a match
+  needs settings beside the roster, time and seed, plus a lobby control. Settle the shape while building flag
+  memory; quiz has no settings yet
+- [ ] Later: distractors that look more alike in later rounds, for example by dominant colors read from the SVGs
 
 ## Later
 

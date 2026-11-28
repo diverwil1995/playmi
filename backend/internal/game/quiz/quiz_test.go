@@ -290,7 +290,7 @@ func TestAnswerStaysHiddenUntilReveal(t *testing.T) {
 
 	for _, viewer := range []string{"p1", "p2", "spectator"} {
 		v := view(t, s, viewer)
-		if v.Correct != nil || v.YourPoints != nil || v.Leaderboard != nil {
+		if v.Correct != nil || v.YourPoints != nil || v.Leaderboard != nil || v.Counts != nil || v.Ahead != nil || v.Streak != nil {
 			t.Fatalf("%s sees the answer or scores before the reveal: %+v", viewer, v)
 		}
 		if v.Question == nil || v.Answered != 1 || v.Online != 2 {
@@ -326,6 +326,67 @@ func TestRevealShowsAnswerPointsAndRanking(t *testing.T) {
 	}
 	if sv := view(t, s, "spectator"); sv.YourPoints != nil || !sv.Spectator {
 		t.Fatalf("spectator view = %+v", sv)
+	}
+}
+
+func TestRevealCountsChoicesWithoutNamingThem(t *testing.T) {
+	s := toAnswer(t, start(3))
+	opened := t0.Add(PrepareFor)
+	s = choose(t, s, "p1", correct(s), opened)
+	s = choose(t, s, "p2", correct(s), opened)
+	s = choose(t, s, "p3", wrong(s), opened)
+
+	want := make([]int, Options)
+	want[correct(s)] = 2
+	want[wrong(s)] = 1
+	for _, viewer := range []string{"p1", "spectator"} {
+		if got := view(t, s, viewer).Counts; !slices.Equal(got, want) {
+			t.Fatalf("%s sees counts %v, want %v", viewer, got, want)
+		}
+	}
+}
+
+func TestAheadIsTheNearestHigherScore(t *testing.T) {
+	s := toAnswer(t, start(3))
+	opened := t0.Add(PrepareFor)
+	s = choose(t, s, "p1", correct(s), opened.Add(AnswerFor/2)) // 750
+	s = choose(t, s, "p2", correct(s), opened.Add(AnswerFor/2)) // 750, tied with p1
+	s = choose(t, s, "p3", correct(s), opened)                  // 1000
+
+	// p2 is level with p1, so the player to catch is p3, not the tied player listed just above.
+	if got := view(t, s, "p2").Ahead; got == nil || *got != (Ahead{Name: "player 3", Place: 1, Gap: 250}) {
+		t.Fatalf("p2 ahead = %+v, want player 3 in first place, 250 points away", got)
+	}
+	if got := view(t, s, "p3").Ahead; got != nil {
+		t.Fatalf("the leader sees %+v ahead, want nobody", got)
+	}
+	if got := view(t, s, "spectator").Ahead; got != nil {
+		t.Fatalf("a spectator sees %+v ahead", got)
+	}
+}
+
+func TestStreakCountsCorrectAnswersInARow(t *testing.T) {
+	s := start(2)
+	// p1 answers right, right, wrong, right, then not at all; p2 always answers so questions end early.
+	plan := []int{1, 1, 0, 1, -1}
+	want := []int{1, 2, 0, 1, 0}
+	for i, right := range plan {
+		s = toAnswer(t, s)
+		opened := s.phaseEnds.Add(-AnswerFor)
+		switch right {
+		case 1:
+			s = choose(t, s, "p1", correct(s), opened)
+		case 0:
+			s = choose(t, s, "p1", wrong(s), opened)
+		}
+		s = choose(t, s, "p2", wrong(s), opened)
+		if s.phase != PhaseReveal {
+			s = apply(t, s, game.TimeUp{}, s.phaseEnds)
+		}
+		if got := view(t, s, "p1").Streak; got == nil || *got != want[i] {
+			t.Fatalf("question %d: streak = %v, want %d", i+1, got, want[i])
+		}
+		s = apply(t, s, game.TimeUp{}, s.phaseEnds) // the reveal ends
 	}
 }
 
@@ -384,8 +445,8 @@ func TestApplyLeavesTheOldStateAlone(t *testing.T) {
 	s = choose(t, s, "p2", correct(s), now)
 	revealed := s
 	s = apply(t, s, game.TimeUp{}, s.phaseEnds)
-	if revealed.scores["p1"] != 0 || len(revealed.answers) != 2 {
-		t.Fatal("moving on changed the revealed state's scores or answers")
+	if revealed.scores["p1"] != 0 || len(revealed.answers) != 2 || revealed.streaks["p1"] != 0 {
+		t.Fatal("moving on changed the revealed state's scores, answers or streaks")
 	}
 	offline := apply(t, s, game.Presence{Player: "p1", Online: false}, now)
 	if s.offline["p1"] || !offline.offline["p1"] {

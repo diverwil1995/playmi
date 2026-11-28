@@ -1,40 +1,114 @@
 @import "tailwindcss";
 
-/* A party game on a phone held in one hand: one column, large tap targets, one warm accent for actions and four
-   distinct answer tones. */
+/* Cartoon stickers on a light background: thick ink outlines, round corners, saturated colors, hard shadows.
+   docs/design.md explains each token; components use the names, never the values. */
 @theme {
-  --color-paper: #faf8f4;
+  --color-ink: #24133f;
+  --color-muted: #6a5a8c;
+  --color-cream: #fbf6ee;
+  --color-lilac: #f1e9ff;
+  --color-lilac-deep: #c9b8ef;
   --color-card: #ffffff;
-  --color-ink: #1d1b24;
-  --color-muted: #6b6775;
-  --color-line: #e6e1d8;
-  --color-accent: #e8492b;
-  --color-accent-ink: #ffffff;
-  --color-good: #18794e;
-  --color-bad: #b42318;
-  --color-option-a: #0f766e;
-  --color-option-b: #b45309;
-  --color-option-c: #be185d;
-  --color-option-d: #4338ca;
+  --color-pop: #ff4f8b;
+  --color-sun: #ffc83d;
+  --color-mint: #2ec4a6;
+  --color-sky: #4d8dff;
+  --color-grape: #7b3fe4;
+  --color-bad: #d92d4a;
+  --color-silver: #dfe6f5;
+  --color-bronze: #f3a76f;
+  --color-option-a: var(--color-pop);
+  --color-option-b: var(--color-sun);
+  --color-option-c: var(--color-mint);
+  --color-option-d: var(--color-sky);
   --font-sans: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
-}
+  --font-display: var(--font-fredoka), "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-paper: #15141a;
-    --color-card: #201e27;
-    --color-ink: #f2f0f5;
-    --color-muted: #a7a2b3;
-    --color-line: #34313d;
-    --color-accent: #ff6b4a;
-    --color-accent-ink: #1d1b24;
-    --color-good: #4ade80;
-    --color-bad: #f87171;
+  /* A stamp pressed onto an option in the reveal: it drops in large and settles at a slight tilt. */
+  --animate-stamp: stamp 280ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  @keyframes stamp {
+    from {
+      opacity: 0;
+      transform: scale(1.8) rotate(-30deg);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1) rotate(-12deg);
+    }
   }
 }
 
+/* The timer bar's filled share. Registered so that a transition can animate it. */
+@property --fill {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
 body {
-  background: var(--color-paper);
+  background: linear-gradient(180deg, var(--color-cream) 0%, var(--color-cream) 40%, var(--color-lilac) 100%) fixed;
   color: var(--color-ink);
   -webkit-tap-highlight-color: transparent;
+}
+
+
+/* White display text with an ink outline. The stroke is centred on the glyph edge, so paint-order draws it
+   first and the fill covers its inner half; without that a thick stroke eats into the letters. */
+@utility ink-text {
+  color: #ffffff;
+  -webkit-text-stroke: 6px var(--color-ink);
+  paint-order: stroke fill;
+}
+
+@utility ink-text-sm {
+  color: #ffffff;
+  -webkit-text-stroke: 4px var(--color-ink);
+  paint-order: stroke fill;
+}
+
+@utility ink-text-lg {
+  color: #ffffff;
+  -webkit-text-stroke: 10px var(--color-ink);
+  paint-order: stroke fill;
+}
+
+/* A sticker surface: thick outline and a hard shadow straight down. */
+@utility sticker {
+  border: 4px solid var(--color-ink);
+  box-shadow: 0 6px 0 var(--color-ink);
+}
+
+/* A sticker that sinks when pressed, like a physical key. */
+@utility pressable {
+  transition:
+    transform 80ms ease-out,
+    box-shadow 80ms ease-out;
+  &:active:not(:disabled) {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 var(--color-ink);
+  }
+}
+
+/* The small white highlight dot near the top left of a filled button. */
+@utility shine {
+  position: relative;
+  &::before {
+    content: "";
+    position: absolute;
+    left: 1.1rem;
+    top: 0.6rem;
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 9999px;
+    background: #ffffff;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+  }
 }
