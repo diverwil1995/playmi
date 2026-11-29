@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { Avatar } from "@/app/avatar";
-import { Mascot, SectionLabel, Star } from "@/app/ui";
+import { Mascot, Notice, SectionLabel, Star } from "@/app/ui";
+import type { ScreenProps } from "@/games/registry";
 import { t } from "@/lib/i18n";
 import { useRemainingMs } from "@/lib/useCountdown";
 import type { QuizView, Rank } from "./views";
@@ -18,6 +19,17 @@ type Props = {
   deadline: number | null;
   answer: (choice: number) => void;
 };
+
+/** QuizScreen is the quiz as the room page shows it. */
+export function QuizScreen({ view, you, avatars, deadline, send }: ScreenProps) {
+  const quiz = view as QuizView;
+  return (
+    <>
+      {quiz.spectator && <Notice>{t("room.spectator")}</Notice>}
+      <Quiz view={quiz} you={you} avatars={avatars} deadline={deadline} answer={(choice) => send({ type: "answer", choice })} />
+    </>
+  );
+}
 
 /** Quiz shows one phone's view of the quiz: everything comes from the server's view, nothing is decided here. */
 export function Quiz({ view, you, avatars, deadline, answer }: Props) {

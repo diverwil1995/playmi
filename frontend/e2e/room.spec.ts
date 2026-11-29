@@ -87,6 +87,8 @@ test("two phones play a question from the lobby to the reveal", async ({ browser
   await expect(bob.getByTestId("start")).toHaveCount(0); // only the owner can start
   await expect(bob.getByTestId("close-room")).toHaveCount(0);
   await expect(alice.getByTestId("localhost-warning")).toBeVisible(); // the tests run on localhost
+  // With one game there is nothing to pick, but everyone sees which game comes next.
+  for (const phone of [alice, bob]) await expect(phone.getByTestId("selected-game")).toHaveText(t("game.quiz"));
   await expectFitsScreen(alice);
   await alice.screenshot({ path: info.outputPath("1-lobby.png"), fullPage: true });
 

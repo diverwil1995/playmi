@@ -110,14 +110,16 @@ func readLoop(ctx context.Context, cancel context.CancelFunc, conn *websocket.Co
 			return
 		}
 		var head struct {
-			Type   string `json:"type"`
-			Player string `json:"player"`
+			Type     string          `json:"type"`
+			Player   string          `json:"player"`
+			Game     string          `json:"game"`
+			Settings json.RawMessage `json:"settings"`
 		}
 		if typ != websocket.MessageText || json.Unmarshal(data, &head) != nil || head.Type == "" {
 			slog.Debug("ignored malformed message", "bytes", len(data))
 			continue
 		}
-		if s.Send(room.Message{Type: head.Type, Player: head.Player, Payload: data}) != nil {
+		if s.Send(room.Message{Type: head.Type, Player: head.Player, Game: head.Game, Settings: head.Settings, Payload: data}) != nil {
 			return
 		}
 	}

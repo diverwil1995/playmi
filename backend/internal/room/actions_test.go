@@ -32,7 +32,7 @@ func memberNames(st *state) []string {
 }
 
 func TestJoinChecksAvatar(t *testing.T) {
-	st := newTestState()
+	st := newTestState(t)
 	for avatar, want := range map[string]error{
 		"shape-8":                            nil,
 		"":                                   ErrBadAvatar,
@@ -53,7 +53,7 @@ func TestJoinChecksAvatar(t *testing.T) {
 }
 
 func TestLeaveFreesTheNameAndToken(t *testing.T) {
-	st := newTestState()
+	st := newTestState(t)
 	connect(t, st, join(t, st, "alice"))
 	bobToken := join(t, st, "bob")
 	bob := connect(t, st, bobToken)
@@ -83,7 +83,7 @@ func TestLeavingDuringAMatchIsOfflineForTheGame(t *testing.T) {
 }
 
 func TestOwnerLeavingHandsOverAtOnce(t *testing.T) {
-	st := newTestState()
+	st := newTestState(t)
 	alice := connect(t, st, join(t, st, "alice"))
 	connect(t, st, join(t, st, "bob"))
 	send(st, alice, Message{Type: "leave"})
@@ -92,7 +92,7 @@ func TestOwnerLeavingHandsOverAtOnce(t *testing.T) {
 
 // With nobody else online, the role goes to whoever comes back first (decision 12), not to the earliest.
 func TestOwnerLeavingWithNobodyOnlineGoesToTheFirstReturner(t *testing.T) {
-	st := newTestState()
+	st := newTestState(t)
 	alice := connect(t, st, join(t, st, "alice"))
 	join(t, st, "bob")
 	carolToken := join(t, st, "carol")
@@ -105,7 +105,7 @@ func TestOwnerLeavingWithNobodyOnlineGoesToTheFirstReturner(t *testing.T) {
 }
 
 func TestNextJoinerOwnsAnEmptiedRoom(t *testing.T) {
-	st := newTestState()
+	st := newTestState(t)
 	alice := connect(t, st, join(t, st, "alice"))
 	send(st, alice, Message{Type: "leave"})
 	wantOwner(t, st, "")
@@ -114,7 +114,7 @@ func TestNextJoinerOwnsAnEmptiedRoom(t *testing.T) {
 }
 
 func TestOnlyTheOwnerRemovesOthers(t *testing.T) {
-	st := newTestState()
+	st := newTestState(t)
 	alice := connect(t, st, join(t, st, "alice"))
 	bob := connect(t, st, join(t, st, "bob"))
 	carol := connect(t, st, join(t, st, "carol"))
@@ -138,7 +138,7 @@ func TestOnlyTheOwnerRemovesOthers(t *testing.T) {
 }
 
 func TestOnlyTheOwnerClosesTheRoom(t *testing.T) {
-	st := newTestState()
+	st := newTestState(t)
 	alice := connect(t, st, join(t, st, "alice"))
 	bob := connect(t, st, join(t, st, "bob"))
 	if send(st, bob, Message{Type: "close"}); st.closed {

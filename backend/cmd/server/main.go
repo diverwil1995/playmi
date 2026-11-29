@@ -37,7 +37,10 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	rooms := room.NewRegistry(room.DefaultConfig, quiz.Game{Pool: pool})
+	rooms, err := room.NewRegistry(room.DefaultConfig, quiz.Game{Pool: pool})
+	if err != nil {
+		return err
+	}
 	api := httpapi.Config{
 		// Phones on a local network reach a development server over plain HTTP, where a Secure cookie is
 		// never sent back.

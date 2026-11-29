@@ -78,8 +78,11 @@ PostgreSQL (question sets, results, event log)
 
 ### Game modules
 
-A game declares its minimum player count and starts a match from the roster, the current time and a random seed.
-A match state never changes once created and provides:
+A game declares its ID and minimum player count, checks the settings the owner chose (`Configure`, which fills in
+defaults), and starts a match from the roster, the current time, a random seed and those settings. The room offers
+every registered game in its lobby: the owner selects one and its settings there with a `setup` message, everyone
+sees the choice, and the room keeps the settings without reading them. A match state never changes once created
+and provides:
 
 - `Apply(event, now)`: returns the next state
 - `View(viewer)`: what one viewer (player or spectator) sees
@@ -134,7 +137,8 @@ Dependencies point one way: `httpapi -> realtime -> room -> game`, and `httpapi`
 rooms. `httpapi` alone handles the cookie and passes the token on. `room` hands each connection a session (a view
 outbox, a replaced signal, send and close) and never sees the WebSocket, so a ping timeout reaches it as an ordinary
 close. Views leave `room` as structs; the write loop in `realtime` encodes them.
-Adding a game touches only its rulebook, `backend/internal/game/<name>`, `frontend/games/<name>` and one registration line.
+Adding a game touches only its rulebook, `backend/internal/game/<name>`, `frontend/games/<name>`, one registration
+line in `cmd/server` and one in `frontend/games/registry.tsx`.
 
 ---
 

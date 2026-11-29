@@ -13,11 +13,23 @@ type Player struct {
 
 // Game describes one kind of game. It holds no match data itself.
 type Game interface {
+	// ID names the game in messages and views, such as "quiz"; the page finds the game's title and screens by
+	// it. It never changes once players may have seen it.
+	ID() string
 	MinPlayers() int
-	// Start begins a match with the players who are online. seed is the match's only source of randomness,
-	// so the same roster, time, seed and events always produce the same match.
-	Start(roster []Player, now time.Time, seed uint64) State
+	// Configure checks the settings the owner chose in the lobby and returns them complete, filling in what
+	// raw leaves out. A nil raw asks for the defaults, which must always succeed.
+	Configure(raw json.RawMessage) (Settings, error)
+	// Start begins a match with the players who are online and settings from Configure. seed is the match's
+	// only source of randomness, so the same roster, time, seed, settings and events always produce the same
+	// match.
+	Start(roster []Player, now time.Time, seed uint64, settings Settings) State
 }
+
+// Settings is one game's match settings, such as how long a phase lasts. Only the game knows its fields: the
+// room keeps what Configure returned, shows it to everyone in the lobby and passes it to Start. Like a
+// State, a Settings value never changes once returned, so views can share it between goroutines.
+type Settings = any
 
 // State is one match. Implementations never modify the receiver; Apply returns the next state. Because old
 // states never change, a view built from one can be handed to another goroutine without copying.

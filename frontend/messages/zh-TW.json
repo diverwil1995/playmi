@@ -74,5 +74,8 @@
   "quiz.streak": "{n} in a row",
   "quiz.rankLabel": "目前名次",
   "quiz.ahead": "離第 {place} 名 {name} 還差 {gap} 分",
-  "quiz.leading": "你是第一名！"
+  "quiz.leading": "你是第一名！",
+  "room.game": "遊戲",
+  "room.unknownGame": "這個遊戲需要更新頁面才能顯示，請重新整理",
+  "game.quiz": "問答"
 }

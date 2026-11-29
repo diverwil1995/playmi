@@ -1,7 +1,10 @@
 package room
 
 import (
+	"encoding/json"
+	"errors"
 	"slices"
+	"testing"
 	"time"
 
 	"github.com/diverwil1995/playmi/internal/game"
@@ -9,17 +12,49 @@ import (
 
 // fakeGame records what the room tells it, so tests can check the room without a real game.
 type fakeGame struct {
+	id   string        // "fake" if empty
+	min  int           // minimum players; 2 if zero
 	tick time.Duration // if set, the match always has a deadline this far after the last event
 }
 
-func (fakeGame) MinPlayers() int { return 2 }
+func (g fakeGame) ID() string {
+	if g.id == "" {
+		return "fake"
+	}
+	return g.id
+}
 
-func (g fakeGame) Start(roster []game.Player, now time.Time, _ uint64) game.State {
-	return fakeState{tick: g.tick, roster: roster, last: now}
+func (g fakeGame) MinPlayers() int {
+	if g.min == 0 {
+		return 2
+	}
+	return g.min
+}
+
+// fakeSettings has one number, Rounds, that defaults to 1 and must be positive.
+type fakeSettings struct {
+	Rounds int `json:"rounds"`
+}
+
+func (fakeGame) Configure(raw json.RawMessage) (game.Settings, error) {
+	s := fakeSettings{Rounds: 1}
+	if raw != nil && json.Unmarshal(raw, &s) != nil {
+		return nil, errors.New("not JSON")
+	}
+	if s.Rounds < 1 {
+		return nil, errors.New("rounds must be positive")
+	}
+	return s, nil
+}
+
+func (g fakeGame) Start(roster []game.Player, now time.Time, _ uint64, settings game.Settings) game.State {
+	return fakeState{tick: g.tick, game: g.ID(), settings: settings, roster: roster, last: now}
 }
 
 type fakeState struct {
 	tick     time.Duration
+	game     string
+	settings game.Settings
 	roster   []game.Player
 	events   []game.Event
 	last     time.Time
@@ -37,13 +72,15 @@ func (s fakeState) Apply(ev game.Event, now time.Time) game.State {
 
 // fakeView is what fakeState shows every viewer.
 type fakeView struct {
-	Viewer string
-	Roster []game.Player
-	Events []game.Event
+	Viewer   string
+	Game     string
+	Settings game.Settings
+	Roster   []game.Player
+	Events   []game.Event
 }
 
 func (s fakeState) View(viewer string) any {
-	return fakeView{Viewer: viewer, Roster: s.roster, Events: s.events}
+	return fakeView{Viewer: viewer, Game: s.game, Settings: s.settings, Roster: s.roster, Events: s.events}
 }
 
 func (s fakeState) Deadline() (time.Time, bool) {
@@ -54,3 +91,13 @@ func (s fakeState) Deadline() (time.Time, bool) {
 }
 
 func (s fakeState) Finished() bool { return s.finished }
+
+// fakeCatalog offers games, failing the test if they are not a valid catalog.
+func fakeCatalog(t *testing.T, games ...game.Game) catalog {
+	t.Helper()
+	c, err := newCatalog(games)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return c
+}

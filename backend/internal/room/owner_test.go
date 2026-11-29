@@ -10,7 +10,7 @@ import (
 // ownerState has alice (the owner), bob and carol online at t0. bob joined before carol.
 func ownerState(t *testing.T, t0 time.Time) (st *state, alice, bob, carol *Session) {
 	t.Helper()
-	st = newTestState()
+	st = newTestState(t)
 	alice = connectAt(t, st, join(t, st, "alice"), t0)
 	bob = connectAt(t, st, join(t, st, "bob"), t0)
 	carol = connectAt(t, st, join(t, st, "carol"), t0)
@@ -83,7 +83,7 @@ func TestNewOwnerKeepsRoleWhenOldOwnerReturns(t *testing.T) {
 // The countdown runs during a match too, and a spectator may take over.
 func TestHandoverDuringMatchMayPickSpectator(t *testing.T) {
 	t0 := time.Now()
-	st := newTestState()
+	st := newTestState(t)
 	alice := connectAt(t, st, join(t, st, "alice"), t0)
 	bob := connectAt(t, st, join(t, st, "bob"), t0)
 	message(st, alice, "start")
@@ -101,7 +101,7 @@ func TestHandoverDuringMatchMayPickSpectator(t *testing.T) {
 // The countdown starts when the owner leaves, not when someone else comes online.
 func TestCountdownStartsWhenOwnerLeaves(t *testing.T) {
 	t0 := time.Now()
-	st := newTestState()
+	st := newTestState(t)
 	alice := connectAt(t, st, join(t, st, "alice"), t0)
 	bobToken := join(t, st, "bob")
 	goOffline(st, alice, t0)
@@ -144,7 +144,7 @@ func TestOwnerReturningFirstKeepsOverdueRole(t *testing.T) {
 // The creator joins over HTTP before the WebSocket connects; a slow first connect counts as offline.
 func TestOwnerWhoNeverConnectedIsOffline(t *testing.T) {
 	t0 := time.Now()
-	st := newTestState()
+	st := newTestState(t)
 	reply := make(chan joinReply, 1)
 	st.apply(joinReq{name: "alice", avatar: "shape-1", reply: reply}, t0)
 	<-reply

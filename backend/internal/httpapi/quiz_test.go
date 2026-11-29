@@ -32,7 +32,10 @@ func TestTwoPhonesPlayAQuestion(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	rooms := room.NewRegistry(room.DefaultConfig, quiz.Game{Pool: pool})
+	rooms, err := room.NewRegistry(room.DefaultConfig, quiz.Game{Pool: pool})
+	if err != nil {
+		t.Fatal(err)
+	}
 	srv := httptest.NewServer(NewRouter(rooms, Config{Realtime: realtime.DefaultConfig}))
 	t.Cleanup(srv.Close)
 	ctx, cancel := context.WithTimeout(t.Context(), 15*time.Second)

@@ -23,15 +23,26 @@ import (
 // testGame is the smallest game a room can host.
 type testGame struct{}
 
-func (testGame) MinPlayers() int                                   { return 1 }
-func (testGame) Start([]game.Player, time.Time, uint64) game.State { return nil }
+func (testGame) ID() string                                                       { return "test" }
+func (testGame) MinPlayers() int                                                  { return 1 }
+func (testGame) Configure(json.RawMessage) (game.Settings, error)                 { return nil, nil }
+func (testGame) Start([]game.Player, time.Time, uint64, game.Settings) game.State { return nil }
+
+func newTestRegistry(t *testing.T, cfg room.Config) *room.Registry {
+	t.Helper()
+	rg, err := room.NewRegistry(cfg, testGame{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return rg
+}
 
 var testRoomConfig = room.Config{MaxMembers: 50, IdleTimeout: time.Minute, OwnerGrace: time.Minute}
 
 func newTestServer(t *testing.T, roomCfg room.Config, cfg Config) *httptest.Server {
 	t.Helper()
 	cfg.Realtime = realtime.Config{PingEvery: time.Minute, PingTimeout: time.Minute}
-	srv := httptest.NewServer(NewRouter(room.NewRegistry(roomCfg, testGame{}), cfg))
+	srv := httptest.NewServer(NewRouter(newTestRegistry(t, roomCfg), cfg))
 	t.Cleanup(srv.Close)
 	return srv
 }
@@ -239,7 +250,7 @@ func TestUnknownPathsGoToTheFrontend(t *testing.T) {
 	frontend := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = io.WriteString(w, "page "+r.URL.Path)
 	})
-	srv := httptest.NewServer(NewRouter(room.NewRegistry(testRoomConfig, testGame{}), Config{Frontend: frontend}))
+	srv := httptest.NewServer(NewRouter(newTestRegistry(t, testRoomConfig), Config{Frontend: frontend}))
 	t.Cleanup(srv.Close)
 
 	if res := do(t, srv.Client(), http.MethodGet, srv.URL+"/play", ""); string(res.body) != "page /play" {

@@ -33,7 +33,9 @@ type member struct {
 // state is the room's data, touched only by the room goroutine.
 type state struct {
 	code       string
-	game       game.Game
+	games      catalog
+	game       game.Game     // the game the owner selected; a match, if any, is of this game
+	settings   game.Settings // the selected game's settings, from its Configure
 	maxMembers int
 	members    []*member // join order: the member list is stable and the earliest joiner is first
 	byToken    map[string]*member
@@ -45,10 +47,10 @@ type state struct {
 	closed     bool       // the owner closed the room; the room goroutine stops after this event
 }
 
-func newState(code string, g game.Game, cfg Config) *state {
+func newState(code string, games catalog, cfg Config) *state {
 	return &state{
-		code: code, game: g, maxMembers: cfg.MaxMembers, ownerGrace: cfg.OwnerGrace,
-		byToken: map[string]*member{},
+		code: code, games: games, game: games.games[0], settings: games.defaults[0],
+		maxMembers: cfg.MaxMembers, ownerGrace: cfg.OwnerGrace, byToken: map[string]*member{},
 	}
 }
 
@@ -122,6 +124,8 @@ func (st *state) apply(ev any, now time.Time) bool {
 			}
 			st.match = nil
 			return true
+		case "setup":
+			return st.setup(m, ev.msg.Game, ev.msg.Settings)
 		}
 		return st.applyToMatch(game.Action{Player: m.id, Type: ev.msg.Type, Payload: ev.msg.Payload}, now)
 	}
@@ -267,7 +271,26 @@ func (st *state) start(by *member, now time.Time) bool {
 			roster = append(roster, game.Player{ID: m.id, Name: m.name})
 		}
 	}
-	st.match = st.game.Start(roster, now, mathrand.Uint64())
+	st.match = st.game.Start(roster, now, mathrand.Uint64(), st.settings)
+	return true
+}
+
+// setup selects a game and its settings. Only the owner may, and only in the lobby, so a match on screen is
+// always of the selected game. Settings the game rejects change nothing, like any other malformed message;
+// no settings means the game's defaults.
+func (st *state) setup(by *member, id string, raw []byte) bool {
+	i := st.games.find(id)
+	if by != st.owner || st.match != nil || i < 0 {
+		return false
+	}
+	settings := st.games.defaults[i]
+	if raw != nil {
+		var err error
+		if settings, err = st.games.games[i].Configure(raw); err != nil {
+			return false
+		}
+	}
+	st.game, st.settings = st.games.games[i], settings
 	return true
 }
 

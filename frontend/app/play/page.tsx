@@ -4,8 +4,7 @@ import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { QRCodeSVG } from "qrcode.react";
-import { Quiz } from "@/games/quiz/Quiz";
-import type { QuizView } from "@/games/quiz/views";
+import { GAMES, gameTitle } from "@/games/registry";
 import { ApiFailure, joinRoom } from "@/lib/api";
 import { t } from "@/lib/i18n";
 import { loadProfile, saveProfile } from "@/lib/profile";
@@ -55,7 +54,7 @@ function Play() {
           {t("conn.reconnecting")}
         </div>
       )}
-      {view.game === null ? <Lobby view={view} room={room} /> : <Game view={view as RoomView<QuizView>} room={room} />}
+      {view.game === null ? <Lobby view={view} room={room} /> : <Game view={view} room={room} />}
     </>
   );
 }
@@ -141,22 +140,18 @@ function JoinForm({ code, onJoined }: { code: string; onJoined: () => void }) {
   );
 }
 
-function Game({ view, room }: { view: RoomView<QuizView>; room: Room }) {
-  const game = view.game;
-  if (!game) return null;
+function Game({ view, room }: { view: RoomView; room: Room }) {
   const avatars = Object.fromEntries(view.members.map((m) => [m.id, m.avatar]));
   const isOwner = view.you === view.owner;
+  const Screen = GAMES[view.setup.game]?.Screen;
   return (
     <>
-      {game.spectator && <Notice>{t("room.spectator")}</Notice>}
-      <Quiz
-        view={game}
-        you={view.you}
-        avatars={avatars}
-        deadline={room.deadline}
-        answer={(choice) => room.send({ type: "answer", choice })}
-      />
-      {game.phase === "finished" && (
+      {Screen ? (
+        <Screen view={view.game} you={view.you} avatars={avatars} deadline={room.deadline} send={room.send} />
+      ) : (
+        <Notice tone="bad">{t("room.unknownGame")}</Notice>
+      )}
+      {view.finished && (
         <div className="flex flex-col gap-3">
           {view.canStart && (
             <Button onClick={() => room.send({ type: "start" })} data-testid="start">
@@ -250,6 +245,8 @@ function Lobby({ view, room }: { view: RoomView; room: Room }) {
         </ul>
       </Card>
 
+      <GamePicker view={view} room={room} />
+
       {view.canStart ? (
         <Button onClick={() => room.send({ type: "start" })} data-testid="start">
           {t("room.start")}
@@ -262,6 +259,41 @@ function Lobby({ view, room }: { view: RoomView; room: Room }) {
       <RoomActions view={view} room={room} />
       <Footer />
     </>
+  );
+}
+
+/** GamePicker shows everyone which game comes next; the owner picks it when there is more than one. Picking a
+ * game starts from its default settings. */
+function GamePicker({ view, room }: { view: RoomView; room: Room }) {
+  const canPick = view.you === view.owner && view.games.length > 1;
+  return (
+    <Card className="flex flex-col gap-3">
+      <SectionLabel>
+        <h2>{t("room.game")}</h2>
+      </SectionLabel>
+      {canPick ? (
+        <div className="grid grid-cols-2 gap-3" data-testid="games">
+          {view.games.map((id) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => room.send({ type: "setup", game: id })}
+              aria-pressed={view.setup.game === id}
+              data-testid={`game-${id}`}
+              className={`rounded-2xl border-4 px-3 py-3 font-bold transition ${
+                view.setup.game === id ? "border-ink bg-lilac shadow-[0_4px_0_var(--color-ink)]" : "border-ink/30 bg-card"
+              }`}
+            >
+              {gameTitle(id)}
+            </button>
+          ))}
+        </div>
+      ) : (
+        <p className="text-center text-lg font-bold" data-testid="selected-game">
+          {gameTitle(view.setup.game)}
+        </p>
+      )}
+    </Card>
   );
 }
 

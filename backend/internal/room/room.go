@@ -126,11 +126,14 @@ func (s *Session) end(reason EndReason) {
 }
 
 // Message is one message from a phone. Payload is the whole message as received; the game decodes it.
-// Player is the member a room action is about, such as the one to remove.
+// The other fields are for room actions: Player is the member an action is about, such as the one to remove,
+// and Game and Settings are what the owner selects in the lobby, Settings still encoded for the game.
 type Message struct {
-	Type    string
-	Player  string
-	Payload []byte
+	Type     string
+	Player   string
+	Game     string
+	Settings []byte
+	Payload  []byte
 }
 
 // Send delivers a message from this member. It returns ErrClosed if the room has shut down.

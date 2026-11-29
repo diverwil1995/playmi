@@ -38,7 +38,7 @@ func start(players int) state {
 }
 
 func startWith(g Game, players int, seed uint64) state {
-	s, ok := g.Start(roster(players), t0, seed).(state)
+	s, ok := g.Start(roster(players), t0, seed, Settings{}).(state)
 	if !ok {
 		panic("not a quiz state")
 	}

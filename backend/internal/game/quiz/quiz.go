@@ -84,11 +84,20 @@ type Game struct {
 	Pool []Question
 }
 
+// ID names the quiz in messages and views.
+func (Game) ID() string { return "quiz" }
+
 // MinPlayers is the rulebook minimum.
 func (Game) MinPlayers() int { return 2 }
 
+// Settings is empty: the rulebook gives the owner nothing to choose yet.
+type Settings struct{}
+
+// Configure accepts any settings, since there are none to check.
+func (Game) Configure(json.RawMessage) (game.Settings, error) { return Settings{}, nil }
+
 // Start draws the match's questions and shuffles their options, all from seed, and announces question 1.
-func (g Game) Start(roster []game.Player, now time.Time, seed uint64) game.State {
+func (g Game) Start(roster []game.Player, now time.Time, seed uint64, _ game.Settings) game.State {
 	rng := rand.New(rand.NewPCG(seed, seed))
 	order := rng.Perm(len(g.Pool))
 	questions := make([]Question, 0, QuestionsPerMatch)

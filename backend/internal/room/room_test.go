@@ -12,7 +12,10 @@ const idleForTest = 50 * time.Millisecond
 
 func newTestRegistry(t *testing.T, g fakeGame) (*Registry, *Room) {
 	t.Helper()
-	rg := NewRegistry(Config{MaxMembers: 50, IdleTimeout: idleForTest}, g)
+	rg, err := NewRegistry(Config{MaxMembers: 50, IdleTimeout: idleForTest}, g)
+	if err != nil {
+		t.Fatal(err)
+	}
 	rm, err := rg.Create()
 	if err != nil {
 		t.Fatal(err)
@@ -104,7 +107,10 @@ func TestDeadlinesDoNotKeepEmptyRoomOpen(t *testing.T) {
 
 // The room goroutine must wake itself up when the grace period ends; no event arrives to trigger it.
 func TestHandoverTimerFires(t *testing.T) {
-	rg := NewRegistry(Config{MaxMembers: 50, IdleTimeout: time.Minute, OwnerGrace: idleForTest}, fakeGame{})
+	rg, err := NewRegistry(Config{MaxMembers: 50, IdleTimeout: time.Minute, OwnerGrace: idleForTest}, fakeGame{})
+	if err != nil {
+		t.Fatal(err)
+	}
 	rm, err := rg.Create()
 	if err != nil {
 		t.Fatal(err)

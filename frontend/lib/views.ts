@@ -3,14 +3,23 @@
 
 export type Member = { id: string; name: string; avatar: string; online: boolean };
 
+/** Setup is the game the owner selected in the lobby and its settings, which only that game understands. */
+export type Setup = { game: string; settings: unknown };
+
 export type RoomView<Game = unknown> = {
   type: "view";
   room: string;
   you: string;
   owner: string;
   members: Member[];
+  /** IDs of the games the owner may select, in lobby order. */
+  games: string[];
+  setup: Setup;
+  /** Of the selected game. */
   minPlayers: number;
   canStart: boolean;
+  /** A match is on screen and over. */
+  finished: boolean;
   remainingMs: number;
   game: Game | null;
 };

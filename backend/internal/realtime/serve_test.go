@@ -2,6 +2,7 @@ package realtime
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"slices"
@@ -19,12 +20,14 @@ import (
 // These tests run a real HTTP server and real WebSocket clients against real rooms.
 
 // testGame starts with one player and shows every viewer the types of the actions it received, so tests can
-// see which messages reached the room.
+// see which messages reached the room. Its settings are whatever the owner sent, unchecked.
 type testGame struct{}
 
-func (testGame) MinPlayers() int { return 1 }
+func (testGame) ID() string                                           { return "test" }
+func (testGame) MinPlayers() int                                      { return 1 }
+func (testGame) Configure(raw json.RawMessage) (game.Settings, error) { return raw, nil }
 
-func (testGame) Start([]game.Player, time.Time, uint64) game.State {
+func (testGame) Start([]game.Player, time.Time, uint64, game.Settings) game.State {
 	return testState{Actions: []string{}}
 }
 
@@ -47,7 +50,10 @@ var slowPings = Config{PingEvery: time.Minute, PingTimeout: time.Minute}
 // from the cookie is httpapi's job.
 func newTestServer(t *testing.T, cfg Config) (*httptest.Server, *room.Room) {
 	t.Helper()
-	rg := room.NewRegistry(room.Config{MaxMembers: 50, IdleTimeout: time.Minute, OwnerGrace: time.Minute}, testGame{})
+	rg, err := room.NewRegistry(room.Config{MaxMembers: 50, IdleTimeout: time.Minute, OwnerGrace: time.Minute}, testGame{})
+	if err != nil {
+		t.Fatal(err)
+	}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /rooms/{code}/ws", func(w http.ResponseWriter, r *http.Request) {
 		var rm *room.Room
@@ -101,7 +107,11 @@ type clientView struct {
 	You     string        `json:"you"`
 	Owner   string        `json:"owner"`
 	Members []room.Member `json:"members"`
-	Game    *testState    `json:"game"`
+	Setup   struct {
+		Game     string          `json:"game"`
+		Settings json.RawMessage `json:"settings"`
+	} `json:"setup"`
+	Game *testState `json:"game"`
 }
 
 // waitFor reads views until one satisfies ok.
@@ -175,6 +185,18 @@ func TestMessagesReachTheRoom(t *testing.T) {
 
 	send(t, ctx, conn, websocket.MessageText, `{"type":"start"}`)
 	waitFor(t, ctx, conn, playing)
+}
+
+// The room cannot decode JSON, so realtime reads the lobby fields out for it.
+func TestSetupReachesTheRoom(t *testing.T) {
+	ctx := testContext(t)
+	srv, rm := newTestServer(t, slowPings)
+	conn := dial(t, ctx, srv, rm.Code(), join(t, rm, "alice"))
+
+	send(t, ctx, conn, websocket.MessageText, `{"type":"setup","game":"test","settings":{"rounds":3}}`)
+	waitFor(t, ctx, conn, func(v clientView) bool {
+		return v.Setup.Game == "test" && string(v.Setup.Settings) == `{"rounds":3}`
+	})
 }
 
 // Malformed messages are dropped and the connection keeps working. Messages on one connection reach the

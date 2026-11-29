@@ -14,8 +14,9 @@ import (
 // state, every race between connections ends up as some order of events in the inbox; each test writes a
 // dangerous order down instead of hoping a real run produces it.
 
-func newTestState() *state {
-	return newState("1234", fakeGame{}, Config{MaxMembers: 50, OwnerGrace: grace})
+func newTestState(t *testing.T) *state {
+	t.Helper()
+	return newState("1234", fakeCatalog(t, fakeGame{}), Config{MaxMembers: 50, OwnerGrace: grace})
 }
 
 const grace = time.Minute
@@ -66,7 +67,7 @@ func matchEvents(t *testing.T, st *state) []game.Event {
 // startedState has alice (the owner) and bob online and a match running.
 func startedState(t *testing.T) (st *state, alice, bob *Session, bobToken string) {
 	t.Helper()
-	st = newTestState()
+	st = newTestState(t)
 	alice = connect(t, st, join(t, st, "alice"))
 	bobToken = join(t, st, "bob")
 	bob = connect(t, st, bobToken)
@@ -101,7 +102,7 @@ func TestJoinChecksNames(t *testing.T) {
 		{"ALICE", ErrNameTaken},
 		{"bob", ErrNameTaken}, // the earlier "  bob  " was trimmed
 	}
-	st := newTestState()
+	st := newTestState(t)
 	for _, tt := range tests {
 		reply := make(chan joinReply, 1)
 		st.apply(joinReq{name: tt.name, avatar: "shape-1", reply: reply}, time.Now())
@@ -112,7 +113,7 @@ func TestJoinChecksNames(t *testing.T) {
 }
 
 func TestJoinStopsAtMaxMembers(t *testing.T) {
-	st := newState("1234", fakeGame{}, Config{MaxMembers: 2})
+	st := newState("1234", fakeCatalog(t, fakeGame{}), Config{MaxMembers: 2})
 	join(t, st, "a")
 	join(t, st, "b")
 	reply := make(chan joinReply, 1)
@@ -123,7 +124,7 @@ func TestJoinStopsAtMaxMembers(t *testing.T) {
 }
 
 func TestFirstMemberIsOwner(t *testing.T) {
-	st := newTestState()
+	st := newTestState(t)
 	alice := connect(t, st, join(t, st, "alice"))
 	bob := connect(t, st, join(t, st, "bob"))
 
@@ -139,7 +140,7 @@ func TestFirstMemberIsOwner(t *testing.T) {
 }
 
 func TestStartNeedsMinPlayersOnline(t *testing.T) {
-	st := newTestState()
+	st := newTestState(t)
 	alice := connect(t, st, join(t, st, "alice"))
 	join(t, st, "bob") // joined but never connected
 	if message(st, alice, "start") || st.match != nil {
@@ -148,7 +149,7 @@ func TestStartNeedsMinPlayersOnline(t *testing.T) {
 }
 
 func TestRosterIsWhoIsOnlineAtStart(t *testing.T) {
-	st := newTestState()
+	st := newTestState(t)
 	alice := connect(t, st, join(t, st, "alice"))
 	connect(t, st, join(t, st, "bob"))
 	join(t, st, "carol") // offline at the start

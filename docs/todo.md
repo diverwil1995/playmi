@@ -49,9 +49,8 @@ Settled: no license for now (all rights reserved); the rest are recorded in CLAU
 
 ## Flag memory
 
-- [ ] Match settings: the owner sets the memorise and pick times (docs/games/flag-memory.md), so starting a match
-  needs settings beside the roster, time and seed, plus a lobby control. Settle the shape while building flag
-  memory; quiz has no settings yet
+- [ ] Settings screen: the room already keeps each game's settings (`Game.Configure`, the `setup` message); flag
+  memory adds the first settings control, and with it a slot for it in `frontend/games/registry.tsx`
 - [ ] Flag images: flag-icons 7.6.0 has 271 SVGs in 4x3, 2.6 MB in all; one flag is 7.1 KB on average and 2.4 KB
   gzipped, but those with coats of arms are far larger (Serbia 181 KB, 51 KB gzipped). Serve them compressed with
   long-lived caching, consider svgo, and measure the per-round total again after any change
