@@ -1,59 +1,23 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Avatar } from "@/app/avatar";
 import { Button, Mascot, Notice, SectionLabel } from "@/app/ui";
+import { ChoiceSettings } from "@/games/ChoiceSettings";
+import { RankLine } from "@/games/RankLine";
 import type { ScreenProps, SettingsProps } from "@/games/registry";
 import { DEFAULT_LANGUAGE, language, t } from "@/lib/i18n";
 import { useRemainingMs } from "@/lib/useCountdown";
 import { ANSWERS, CHOICES, SHOW_EACH_MS, flagUrl, type FlagMemoryView, type Settings } from "./views";
 
-/** FlagMemorySettings shows the owner's choices in the lobby. Every change sends the whole settings, built on
- * the owner's latest taps rather than the last view: two quick taps would otherwise both start from the same
- * view, and the second would undo the first. */
-export function FlagMemorySettings({ settings, canChange, change }: SettingsProps) {
-  const [current, setCurrent] = useState(settings as Settings);
-  const fromServer = JSON.stringify(settings);
-  useEffect(() => setCurrent(JSON.parse(fromServer) as Settings), [fromServer]);
+/** FlagMemorySettings shows the owner's choices in the lobby. */
+export function FlagMemorySettings(props: SettingsProps) {
+  const seconds = (s: number) => t("flagmemory.seconds", { s });
   const rows = [
-    { key: "flags", label: t("flagmemory.settings.flags"), unit: (n: number) => t("flagmemory.settings.count", { n }) },
-    { key: "memorise", label: t("flagmemory.settings.memorise"), unit: (n: number) => t("flagmemory.seconds", { s: n }) },
-    { key: "pick", label: t("flagmemory.settings.pick"), unit: (n: number) => t("flagmemory.seconds", { s: n }) },
-  ] as const;
-  return (
-    <div className="flex flex-col gap-3" data-testid="settings">
-      {rows.map((row) => (
-        <fieldset key={row.key} className="flex flex-col gap-1.5">
-          <legend className="mb-1 text-sm font-bold text-muted">{row.label}</legend>
-          <div className="flex flex-wrap gap-2">
-            {CHOICES[row.key].map((value) => {
-              const chosen = current[row.key] === value;
-              if (!canChange && !chosen) return null; // the others only need to see the choice
-              return (
-                <button
-                  key={value}
-                  type="button"
-                  disabled={!canChange}
-                  aria-pressed={chosen}
-                  onClick={() => {
-                    const next = { ...current, [row.key]: value };
-                    setCurrent(next);
-                    change(next);
-                  }}
-                  data-testid={`setting-${row.key}-${value}`}
-                  className={`rounded-full border-[3px] px-3 py-1 font-bold tabular-nums transition ${
-                    chosen ? "border-ink bg-lilac shadow-[0_3px_0_var(--color-ink)]" : "border-ink/30 bg-card"
-                  }`}
-                >
-                  {row.unit(value)}
-                </button>
-              );
-            })}
-          </div>
-        </fieldset>
-      ))}
-    </div>
-  );
+    { key: "flags", label: t("flagmemory.settings.flags"), values: CHOICES.flags, show: (n: number) => t("flagmemory.settings.count", { n }) },
+    { key: "memorise", label: t("flagmemory.settings.memorise"), values: CHOICES.memorise, show: seconds },
+    { key: "pick", label: t("flagmemory.settings.pick"), values: CHOICES.pick, show: seconds },
+  ];
+  return <ChoiceSettings {...props} rows={rows} />;
 }
 
 /** FlagMemoryScreen is flag memory as the room page shows it: everything comes from the server's view. */
@@ -307,29 +271,5 @@ function Final({ view, you, avatars }: { view: FlagMemoryView; you: string; avat
         ))}
       </ol>
     </section>
-  );
-}
-
-function RankLine(props: {
-  place: number;
-  player: string;
-  name: string;
-  you: string;
-  avatars: Record<string, string>;
-  children: React.ReactNode;
-}) {
-  return (
-    <li
-      className={`flex items-center gap-3 rounded-full border-[3px] border-ink py-1 pr-4 pl-1 ${
-        props.player === props.you ? "bg-lilac" : "bg-card"
-      }`}
-    >
-      <span className="ink-text-sm grid size-9 shrink-0 place-items-center rounded-full border-[3px] border-ink bg-grape font-display text-lg font-bold">
-        {props.place}
-      </span>
-      <Avatar id={props.avatars[props.player] ?? ""} size={28} />
-      <span className="min-w-0 flex-1 truncate font-bold">{props.name}</span>
-      <span className="shrink-0 text-sm font-bold">{props.children}</span>
-    </li>
   );
 }

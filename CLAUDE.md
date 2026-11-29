@@ -17,7 +17,7 @@ Rulebook statuses: **Decided** is settled; **Default** is the value to build wit
 | Players | Up to 50 per room; each game defines its own minimum |
 | Concurrent games | One at a time in the MVP (a config value, not hard-coded) |
 | Identity | No login; players enter a nickname (1 to 12 characters, unique within the room ignoring case) and can return as the same player after a disconnect |
-| Games | Every game is an independent module; quiz first, then flag memory |
+| Games | Every game is an independent module; quiz first, then flag memory, then Deja Poke |
 | Originality | Common mechanics are fine; never reuse an existing game's name, artwork or music |
 
 ### Terms
@@ -201,6 +201,6 @@ After cloning, enable the pre-commit hook that blocks secrets: `git config core.
 |---|---|---|
 | `docs/games/quiz.md` | Quiz rulebook | Working on quiz |
 | `docs/games/flag-memory.md` | Flag memory rulebook | Working on flag memory |
-| `docs/games/deja-poke.md` | Deja Poke rulebook (draft) | Working on Deja Poke |
+| `docs/games/deja-poke.md` | Deja Poke rulebook | Working on Deja Poke |
 | `docs/design.md` | Visual design: style, tokens, type, mascot | Working on the frontend's look |
 | `docs/todo.md` | Open questions, roadmap | Planning the next step |

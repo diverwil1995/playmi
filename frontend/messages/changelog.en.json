@@ -1,5 +1,13 @@
 [
   {
+    "version": "v0.6",
+    "date": "2026-11-30",
+    "items": [
+      "New game, Deja Poke: memorise 16 cards, then pick 3 of them face down to make the best poker hand with 2 shared cards; players meet one on one in a knockout",
+      "The host sets the match length (a single hand, best of 3 or best of 5) and the memorise and pick times"
+    ]
+  },
+  {
     "version": "v0.5",
     "date": "2026-11-29",
     "items": [

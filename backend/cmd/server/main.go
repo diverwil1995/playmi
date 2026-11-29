@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/diverwil1995/playmi/internal/content"
+	"github.com/diverwil1995/playmi/internal/game/dejapoke"
 	"github.com/diverwil1995/playmi/internal/game/flagmemory"
 	"github.com/diverwil1995/playmi/internal/game/quiz"
 	"github.com/diverwil1995/playmi/internal/httpapi"
@@ -42,7 +43,7 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	rooms, err := room.NewRegistry(room.DefaultConfig, quiz.Game{Pool: pool}, flagmemory.Game{Pool: flags})
+	rooms, err := room.NewRegistry(room.DefaultConfig, quiz.Game{Pool: pool}, flagmemory.Game{Pool: flags}, dejapoke.Game{})
 	if err != nil {
 		return err
 	}

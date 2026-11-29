@@ -1,5 +1,6 @@
 import { isMessageKey, t } from "@/lib/i18n";
 import type { Room } from "@/lib/useRoom";
+import { DejaPokeScreen, DejaPokeSettings } from "./dejapoke/DejaPoke";
 import { FlagMemoryScreen, FlagMemorySettings } from "./flagmemory/FlagMemory";
 import { QuizScreen } from "./quiz/Quiz";
 
@@ -35,6 +36,7 @@ type Entry = {
 export const GAMES: Record<string, Entry> = {
   quiz: { Screen: QuizScreen },
   flagmemory: { Screen: FlagMemoryScreen, Settings: FlagMemorySettings },
+  dejapoke: { Screen: DejaPokeScreen, Settings: DejaPokeSettings },
 };
 
 /** gameTitle is the game's name for players, or its ID when this page does not know the game yet. */
