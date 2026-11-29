@@ -10,14 +10,20 @@ Memorise 5 flags, then find them among 25. The lower half is eliminated each rou
 | Memorise order | Every player sees the flags in the same order from the same start; dots show which of the 5 is on screen | Decided |
 | Pick | Choose 5 out of 25 flags; tapping a chosen flag again unselects it | Decided |
 | Submit | A submit button appears once 5 are chosen and locks the choice; when time runs out the current selection is submitted | Decided |
+| Selection sync | Every tap sends the whole current selection to the server, which keeps it; the phone shows the tap at once, and the view restores the selection after a reconnect | Decided |
+| Early end | The pick phase ends once every online remaining player has submitted | Default |
 | Durations | The owner sets the memorise and pick times before starting | Decided |
 | Memorise time | 30 seconds, so each flag is seen 3 times; the owner picks from 10, 20, 30 or 40 | Default |
 | Pick time | 30 seconds; the owner picks from 15, 20, 30, 45 or 60 | Default |
+| Prepare | Ends once every online player has reported the images loaded, or after 10 seconds | Default |
+| Reveal | 8 seconds: the 5 flags with their names, the viewer's number correct, the ranking and who was eliminated this round | Default |
 | Ranking | By number correct; ties go to the player who submitted first | Decided |
 | Exact tie | Players tied on both, at the elimination line, all advance | Decided |
 | Elimination size | Half the remaining players each round, rounded down: 3 players lose 1, 2 players are the final | Decided |
 | Flag set | Every flag in flag-icons (MIT licence), regions included; country names live in a content file | Decided |
 | Distractors | Drawn at random, except that nearly identical flags never appear together | Decided |
+| Excluded flags | The blank placeholder (`xx`) is never drawn | Decided |
+| Country names | Traditional Chinese names in `backend/internal/content`; a test checks that every drawable flag has one | Decided |
 | No selection | Always ranked last and excluded from the exact tie rule, so a room of disconnected players can end | Default |
 | Nobody selects | The round is void, the game ends and the remaining players share the win | Default |
 | Tied final | Replay up to 3 rounds, then share the win | Default |
@@ -28,6 +34,9 @@ Memorise 5 flags, then find them among 25. The lower half is eliminated each rou
 Halving each round, 50 players take 6 rounds: 50 -> 25 -> 13 -> 7 -> 4 -> 2 -> 1. With the default times a round
 is about 70 seconds (loading, 30 to memorise, up to 30 to pick, the reveal), so a full room plays for about 7
 minutes.
+
+Players who never press submit are all submitted at the same moment when time runs out, so exact ties at the
+elimination line are common and such a round may eliminate fewer than half. This is accepted; it only adds rounds.
 
 ## Flow
 
@@ -44,6 +53,8 @@ prepare (preload images) -> memorise -> pick -> reveal (score, ranking, eliminat
   players around them
 - The countdown starts after images are loaded (CLAUDE.md, decision 3)
 - Nearly identical flags never appear together (such as Romania and Chad, or Indonesia and Monaco); this needs an
-  exclusion list
+  exclusion list. Some territories show exactly their parent's flag (Bouvet Island and Norway, US Minor Outlying
+  Islands and the United States) but the SVG files differ, so comparing files does not find them; the groups are
+  found by comparing rendered images, then reviewed by hand
 - Answer time is the time the server receives the submission
 - Screenshots during the memorise phase cannot be prevented; acceptable among friends

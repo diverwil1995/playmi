@@ -20,9 +20,15 @@ Settled: no license for now (all rights reserved); the rest are recorded in CLAU
 - [ ] 2. CI, deployment, monitoring, load test with 50 bots. Done when a group of friends has played it.
   Deployment includes embedding the frontend's static export in the Go binary (today it is served only through
   `next dev`) and adding the hosting provider and region to the privacy policy
-- [ ] 3. Flag memory, as a check of the game interface. Done when it needs no change in `room`
+- [ ] 3. Flag memory, as a check of the game interface. Done when it needs no change in `room`.
+  Built before step 2 (maintainer's choice, 2026-11-29): the game design is played first
 - [ ] 4. Login, custom questions, moderator mode, results (PostgreSQL)
 - [ ] 5. Event log, replay, crash recovery
+
+- [ ] Load test (step 2): estimates to confirm. One view carries the whole member list, about 5 KB with 50
+  members, and the room pushes to everyone at most every 100 ms, so a busy pick phase can reach about 2.5 MB/s
+  (20 Mbit/s) of WebSocket traffic, more than the flag images. If measured, push a change that only the viewer
+  sees (their own selection) to that viewer alone, or compress the messages
 
 ## Interface
 
@@ -46,6 +52,11 @@ Settled: no license for now (all rights reserved); the rest are recorded in CLAU
 - [ ] Match settings: the owner sets the memorise and pick times (docs/games/flag-memory.md), so starting a match
   needs settings beside the roster, time and seed, plus a lobby control. Settle the shape while building flag
   memory; quiz has no settings yet
+- [ ] Flag images: flag-icons 7.6.0 has 271 SVGs in 4x3, 2.6 MB in all; one flag is 7.1 KB on average and 2.4 KB
+  gzipped, but those with coats of arms are far larger (Serbia 181 KB, 51 KB gzipped). Serve them compressed with
+  long-lived caching, consider svgo, and measure the per-round total again after any change
+- [ ] Similar flag groups: render every flag small, list pairs that differ by few pixels, review the list by hand
+  and keep it as content; a test checks that every code in it exists
 - [ ] Later: distractors that look more alike in later rounds, for example by dominant colors read from the SVGs
 
 ## Later
