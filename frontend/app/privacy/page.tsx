@@ -1,9 +1,17 @@
-import privacy from "../../messages/privacy.en.json" with { type: "json" };
+"use client";
+
+import en from "../../messages/privacy.en.json" with { type: "json" };
+import zh from "../../messages/privacy.zh-TW.json" with { type: "json" };
+import { language } from "@/lib/i18n";
 import { BackLink } from "../ui";
 
+// A client page, like every page that shows text: a server component would be rendered once at build time, in
+// the default language, and never follow the phone's choice.
+//
 // The policy must describe what the server actually does. When data handling changes (for example storage,
-// logging or hosting), update messages/privacy.en.json in the same change.
+// logging or hosting), update both messages/privacy.*.json in the same change.
 export default function PrivacyPage() {
+  const privacy = language() === "en" ? en : zh;
   return (
     <>
       <BackLink />

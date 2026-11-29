@@ -1,5 +1,6 @@
 import { expect, test, type Browser, type Page, type TestInfo } from "@playwright/test";
-import { t } from "../lib/i18n";
+import privacyEn from "../messages/privacy.en.json" with { type: "json" };
+import { t, translate } from "../lib/i18n";
 
 // Each phone is its own browser context, so it has its own cookies, like separate phones at a party. Text is
 // looked up through the translation file, so the tests do not repeat user-facing strings.
@@ -279,4 +280,26 @@ test("the changelog link is marked until the changelog has been opened", async (
   await phone.getByTestId("privacy-link").click();
   await expect(phone.getByTestId("privacy").getByRole("heading", { level: 1 })).toBeVisible();
   await phone.screenshot({ path: info.outputPath("privacy.png"), fullPage: true });
+});
+
+test("the interface is Chinese by default and the footer switches it to English for good", async ({ browser }, info) => {
+  const phone = await newPhone(browser, info);
+  await phone.goto("/");
+  await expect(phone.getByTestId("create")).toHaveText(t("home.create.button"));
+  await expect(phone.locator("html")).toHaveAttribute("lang", "zh-TW");
+
+  await phone.getByTestId("language").click();
+  await expect(phone.getByTestId("create")).toHaveText(translate("en", "home.create.button"));
+  await expect(phone.getByTestId("enter")).toHaveText(translate("en", "home.join.button"));
+  await expect(phone.locator("html")).toHaveAttribute("lang", "en");
+  await phone.screenshot({ path: info.outputPath("home-en.png"), fullPage: true });
+
+  await phone.reload(); // the phone remembers the choice
+  await expect(phone.getByTestId("create")).toHaveText(translate("en", "home.create.button"));
+  await phone.getByTestId("privacy-link").click();
+  await expect(phone.getByTestId("privacy").getByRole("heading", { level: 1 })).toHaveText(privacyEn.title);
+
+  await phone.goto("/");
+  await phone.getByTestId("language").click();
+  await expect(phone.getByTestId("create")).toHaveText(t("home.create.button"));
 });

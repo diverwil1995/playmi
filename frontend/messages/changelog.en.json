@@ -1,5 +1,13 @@
 [
   {
+    "version": "v0.5",
+    "date": "2026-11-29",
+    "items": [
+      "Switch between Chinese and English at the bottom of the page; Chinese is the default and your phone remembers the choice",
+      "Country names in Flag Memory follow the language you chose; quiz questions are still in Chinese"
+    ]
+  },
+  {
     "version": "v0.4",
     "date": "2026-11-29",
     "items": [

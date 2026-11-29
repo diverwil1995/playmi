@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Avatar } from "@/app/avatar";
 import { Button, Mascot, Notice, SectionLabel } from "@/app/ui";
 import type { ScreenProps, SettingsProps } from "@/games/registry";
-import { t } from "@/lib/i18n";
+import { DEFAULT_LANGUAGE, language, t } from "@/lib/i18n";
 import { useRemainingMs } from "@/lib/useCountdown";
 import { ANSWERS, CHOICES, SHOW_EACH_MS, flagUrl, type FlagMemoryView, type Settings } from "./views";
 
@@ -258,7 +258,7 @@ function Reveal({ view, you, avatars }: { view: FlagMemoryView; you: string; ava
           >
             <img src={flagUrl(f.code)} alt="" className="aspect-[4/3] w-12 shrink-0 rounded border-2 border-ink object-cover" />
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-bold">{f.name}</span>
+              <span className="block truncate text-sm font-bold">{f.names[language()] ?? f.names[DEFAULT_LANGUAGE]}</span>
               <span className="block text-xs font-bold text-muted">
                 {!f.answer
                   ? t("flagmemory.decoy")

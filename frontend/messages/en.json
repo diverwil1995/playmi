@@ -114,5 +114,6 @@
   "flagmemory.final": "Final Results",
   "flagmemory.winner": "Winner",
   "flagmemory.outIn": "Out in round {n}",
-  "flagmemory.nameSeparator": ", "
+  "flagmemory.nameSeparator": ", ",
+  "footer.language": "中文"
 }

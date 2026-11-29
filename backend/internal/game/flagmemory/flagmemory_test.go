@@ -21,7 +21,7 @@ func tightPool() Pool {
 		{code(11), code(12)},
 	}}
 	for i := range mostPerRound + 10 {
-		pool.Flags = append(pool.Flags, Flag{Code: code(i), Name: fmt.Sprintf("name %d", i)})
+		pool.Flags = append(pool.Flags, Flag{Code: code(i), Names: map[string]string{"en": fmt.Sprintf("name %d", i)}})
 	}
 	return pool
 }
@@ -523,7 +523,7 @@ func TestMemorisedFlagsStayHidden(t *testing.T) {
 	v := view(t, s, "late")
 	marked := 0
 	for _, f := range v.Memorised {
-		if f.Name == "" {
+		if f.Names["en"] == "" {
 			t.Fatalf("%s has no name", f.Code)
 		}
 		if f.Answer {

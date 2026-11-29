@@ -45,7 +45,8 @@ Other documents refer to these numbers. Append new ones; never renumber.
 10. **Joining after a game has started is allowed as a spectator**; the newcomer competes from the next game
 11. **Code is in English; user-facing text is not hard-coded**. UI strings live in translation files and questions in
    content files, and only those two may contain other languages. The interface is entirely in one language at a
-   time, never mixed: English now, then a switch between Traditional Chinese (the default) and English
+   time, never mixed: Traditional Chinese by default, or English when the phone chooses it in the footer. Every
+   string exists in both; content may lag behind (quiz questions are Chinese only for now)
 12. **The owner role is handed over in every game**, with or without a moderator. Once the owner has been offline for
    60 seconds (Default), the online member who joined earliest, spectators included, becomes the owner and keeps the
    role when the previous owner returns. The countdown starts when the owner goes offline, even during a match. With
@@ -181,9 +182,9 @@ After cloning, enable the pre-commit hook that blocks secrets: `git config core.
 - **This repository is public**: everything committed (code, comments, documents, commit messages) is in English.
   Never commit secrets, personal data, real player data or internal infrastructure details
 - No emoji or decorative symbols in files; write statuses as text
-- A change players can see adds a line to `frontend/messages/changelog.en.json` (newest version first, only
-  what players notice). A change to what data is kept, where, or for how long updates
-  `frontend/messages/privacy.en.json` in the same commit
+- A change players can see adds a line to both `frontend/messages/changelog.*.json` (newest version first, only
+  what players notice). A change to what data is kept, where, or for how long updates both
+  `frontend/messages/privacy.*.json` in the same commit
 - Discuss details before implementing, and work in small steps
 - Prefer a test or an automated check over a rule that exists only in a document
 - When a mistake recurs, turn the correction into a check: playmi's own rules go in `backend/internal/archtest`,

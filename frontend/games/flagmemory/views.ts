@@ -17,7 +17,8 @@ export const SHOW_EACH_MS = 2000;
 /** How many of the memorised flags are among the tiles. */
 export const ANSWERS = 5;
 
-export type Shown = { code: string; name: string; answer: boolean };
+/** names holds the country name in every language the server knows, by language tag. */
+export type Shown = { code: string; names: Record<string, string>; answer: boolean };
 export type Rank = { player: string; name: string; correct: number; selected: boolean; place: number };
 export type Named = { player: string; name: string };
 /** round is the round the player was eliminated in, 0 for winners. */

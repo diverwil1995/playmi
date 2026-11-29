@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { CHANGELOG, markChangelogSeen } from "@/lib/changelog";
+import { changelog, markChangelogSeen } from "@/lib/changelog";
 import { t } from "@/lib/i18n";
 import { BackLink } from "../ui";
 
@@ -13,7 +13,7 @@ export default function ChangelogPage() {
       <BackLink />
       <h1 className="text-3xl font-black">{t("footer.changelog")}</h1>
       <ol className="flex flex-col gap-8 border-l-4 border-lilac-deep pl-5" data-testid="changelog">
-        {CHANGELOG.map((release, i) => (
+        {changelog().map((release, i) => (
           <li key={release.version} className="relative">
             <span
               aria-hidden="true"

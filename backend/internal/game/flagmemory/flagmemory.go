@@ -83,7 +83,7 @@ func (Game) Configure(raw json.RawMessage) (game.Settings, error) {
 // match holds what stays the same for a whole match, shared by every state of it.
 type match struct {
 	flags    []Flag
-	names    map[string]string
+	names    map[string]map[string]string // by code, then language
 	similar  map[string]map[string]bool
 	settings Settings
 	seed     uint64
@@ -98,14 +98,14 @@ func (g Game) Start(roster []game.Player, now time.Time, seed uint64, settings g
 	}
 	m := &match{
 		flags:    g.Pool.Flags,
-		names:    make(map[string]string, len(g.Pool.Flags)),
+		names:    make(map[string]map[string]string, len(g.Pool.Flags)),
 		similar:  map[string]map[string]bool{},
 		settings: set,
 		seed:     seed,
 		roster:   slices.Clone(roster),
 	}
 	for _, f := range g.Pool.Flags {
-		m.names[f.Code] = f.Name
+		m.names[f.Code] = f.Names
 	}
 	for _, group := range g.Pool.Similar {
 		for _, a := range group {

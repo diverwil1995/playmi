@@ -8,11 +8,15 @@ import _ "embed"
 //go:embed quiz.zh-TW.json
 var Quiz []byte
 
-// FlagNames maps each drawable flag's code to its Traditional Chinese name, in the format flagmemory.LoadFlags
-// reads. The images are in frontend/public/flags.
-//
 //go:embed flags.zh-TW.json
-var FlagNames []byte
+var flagNamesZh []byte
+
+//go:embed flags.en.json
+var flagNamesEn []byte
+
+// FlagNames maps each language to its names file, which maps each drawable flag's code to its name, in the
+// format flagmemory.LoadFlags reads. The images are in frontend/public/flags.
+var FlagNames = map[string][]byte{"zh-TW": flagNamesZh, "en": flagNamesEn}
 
 // FlagRules lists the flags never drawn, each with the reason, and the groups of nearly identical flags.
 //

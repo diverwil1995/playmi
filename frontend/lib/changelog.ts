@@ -1,15 +1,23 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import changelog from "../messages/changelog.en.json" with { type: "json" };
+import en from "../messages/changelog.en.json" with { type: "json" };
+import zh from "../messages/changelog.zh-TW.json" with { type: "json" };
+import { language, type Language } from "./i18n";
 
 // The changelog is for players: only changes they can see, newest first. Its text lives in messages/ with the
 // rest of the user-facing text (decision 11). A dot marks the link until this phone has opened the page.
 
 export type Release = { version: string; date: string; items: string[] };
 
-export const CHANGELOG: Release[] = changelog;
-export const LATEST_VERSION = CHANGELOG[0]?.version ?? "";
+const CHANGELOGS: Record<Language, Release[]> = { "zh-TW": zh, en };
+
+/** changelog is the changelog in the language in use. Both languages list the same versions. */
+export function changelog(): Release[] {
+  return CHANGELOGS[language()];
+}
+
+export const LATEST_VERSION = zh[0]?.version ?? "";
 
 const SEEN_KEY = "playmi.changelogSeen";
 const listeners = new Set<() => void>();

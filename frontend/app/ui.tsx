@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { t } from "@/lib/i18n";
+import { chooseLanguage, language, t } from "@/lib/i18n";
 import { useHasUnseenChangelog } from "@/lib/changelog";
 
 // Small building blocks shared by the pages, in the sticker style of docs/design.md. Not a route: Next.js only
@@ -169,7 +169,8 @@ export function Star({ className = "" }: { className?: string }) {
   );
 }
 
-/** Footer links to the changelog and the privacy policy; a dot marks a version the phone has not seen. */
+/** Footer links to the changelog and the privacy policy, and switches the language; a dot marks a version the
+ * phone has not seen. The switch is named in the language it switches to. */
 export function Footer() {
   const unseen = useHasUnseenChangelog();
   return (
@@ -185,6 +186,15 @@ export function Footer() {
       <Link href="/privacy" className="underline-offset-4 hover:underline" data-testid="privacy-link">
         {t("footer.privacy")}
       </Link>
+      <button
+        type="button"
+        onClick={() => chooseLanguage(language() === "en" ? "zh-TW" : "en")}
+        lang={language() === "en" ? "zh-TW" : "en"}
+        className="font-bold underline-offset-4 hover:underline"
+        data-testid="language"
+      >
+        {t("footer.language")}
+      </button>
     </footer>
   );
 }

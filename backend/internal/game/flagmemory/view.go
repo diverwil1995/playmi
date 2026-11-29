@@ -33,11 +33,12 @@ type View struct {
 	Final []FinalRank `json:"final"` // finished
 }
 
-// Shown is a memorised flag in the reveal. Answer marks the ones that were among the tiles.
+// Shown is a memorised flag in the reveal, with its name in every language, since each phone picks its own.
+// Answer marks the ones that were among the tiles.
 type Shown struct {
-	Code   string `json:"code"`
-	Name   string `json:"name"`
-	Answer bool   `json:"answer"`
+	Code   string            `json:"code"`
+	Names  map[string]string `json:"names"`
+	Answer bool              `json:"answer"`
 }
 
 // Rank is one line of a round's ranking. Players who tie exactly share a place.
@@ -109,7 +110,7 @@ func (s state) View(viewer string) any {
 // revealTo adds the last round's outcome.
 func (s state) revealTo(v *View, viewer string) {
 	for _, code := range s.draw.memorised {
-		v.Memorised = append(v.Memorised, Shown{Code: code, Name: s.m.names[code], Answer: s.draw.answers[code]})
+		v.Memorised = append(v.Memorised, Shown{Code: code, Names: s.m.names[code], Answer: s.draw.answers[code]})
 	}
 	ranks := make([]Rank, len(s.result.ranking))
 	for i, r := range s.result.ranking {

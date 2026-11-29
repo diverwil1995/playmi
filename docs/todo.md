@@ -34,10 +34,11 @@ Settled: no license for now (all rights reserved); the rest are recorded in CLAU
 
 - [ ] Sound effects: on by default with a mute button always visible, the choice kept on the phone; the first tap
   (join) unlocks audio on iOS. Background music is left out for now
-- [ ] Language switch (next): Traditional Chinese by default and English, the choice kept on the phone; every
-  string of the interface, the changelog and the privacy policy in both, never mixed. Includes a rounded Chinese
-  display font subset to the characters in use, and country names in both languages (flag-icons ships English
-  names); the Chinese translation is in git history before the switch to English
+- [ ] Chinese display font: Chinese titles and big buttons fall back to the phone's bold font. A rounded Chinese
+  font (such as jf open huninn, OFL) subset at build time to the characters in `frontend/messages/` would match
+  the Latin display font; measure its size first
+- [ ] English quiz questions: in English the interface is English but quiz questions are still Chinese; add an
+  English question pool and pick by the phone's language, or choose the pool in the lobby
 
 ## To verify
 

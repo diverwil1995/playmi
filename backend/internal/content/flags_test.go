@@ -49,7 +49,7 @@ func TestEveryFlagImageIsNamedOrExcluded(t *testing.T) {
 	for code := range images {
 		named := slices.ContainsFunc(pool.Flags, func(f flagmemory.Flag) bool { return f.Code == code })
 		if !named && rules.Excluded[code] == "" {
-			t.Errorf("%s.svg has no name in flags.zh-TW.json and no reason in flags.json's excluded", code)
+			t.Errorf("%s.svg has no name in the flags.*.json names files and no reason in flags.json's excluded", code)
 		}
 	}
 	for _, f := range pool.Flags {

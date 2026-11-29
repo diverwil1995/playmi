@@ -11,12 +11,14 @@ with and tune after playtesting, **Open** is undecided.
 | Mascot | A white duck, from the artwork the maintainer supplied; the pictures are used as they are, not redrawn | Decided |
 | Backgrounds | Light: cream and lilac with a few lilac stars and yellow sparkles | Default |
 | Dark mode | None: the stickers are drawn for a light background | Default |
-| Language | One language across the whole interface, never mixed: English now; next, a switch between Traditional Chinese (the default) and English | Decided |
-| Display font | Titles, big buttons and badges use a Latin display font; Chinese display text needs a rounded Chinese font subset to the characters in use | Open |
+| Language | One language across the whole interface, never mixed: Traditional Chinese by default, English when chosen in the footer; the phone remembers the choice | Decided |
+| Display font | Titles, big buttons and badges use a Latin display font; Chinese display text falls back to the phone's own bold font for now | Default |
+| Chinese display font | A rounded Chinese font (such as jf open huninn) subset to the characters in use | Open |
 | Sound and music | See `docs/todo.md` | Open |
 
-Every interface string lives in `frontend/messages/` (decision 11). Content (quiz questions and country names) is
-not interface text and stays Traditional Chinese until it is translated; nicknames are whatever players type.
+Every interface string lives in `frontend/messages/`, once per language (decision 11). Content is not interface
+text: country names exist in both languages and the reveal shows the phone's own; quiz questions are Chinese only
+for now. Nicknames are whatever players type.
 
 ## Tokens
 

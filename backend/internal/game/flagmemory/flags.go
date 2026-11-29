@@ -1,18 +1,19 @@
 package flagmemory
 
 import (
-	"cmp"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"regexp"
 	"slices"
 )
 
-// Flag is one drawable flag. Code names its image, Name is shown in the reveal.
+// Flag is one drawable flag. Code names its image; Names holds the name shown in the reveal, by language tag
+// such as "zh-TW", so each phone shows its own language.
 type Flag struct {
-	Code string
-	Name string
+	Code  string
+	Names map[string]string
 }
 
 // Pool is every drawable flag, sorted by code so that a seed always draws the same flags, and the groups of
@@ -32,37 +33,48 @@ type rules struct {
 // The code becomes part of an image path, so it is kept to what flag-icons uses.
 var validCode = regexp.MustCompile(`^[a-z]+(-[a-z]+)?$`)
 
-// LoadFlags parses and checks the names file (code to name, one language) and the rules file.
-func LoadFlags(namesData, rulesData []byte) (Pool, error) {
-	var names map[string]string
-	if err := json.Unmarshal(namesData, &names); err != nil {
-		return Pool{}, fmt.Errorf("parse names: %w", err)
+// LoadFlags parses and checks one names file per language (code to name) and the rules file. Every language
+// must name the same flags.
+func LoadFlags(namesData map[string][]byte, rulesData []byte) (Pool, error) {
+	if len(namesData) == 0 {
+		return Pool{}, errors.New("no names in any language")
 	}
 	var r rules
 	if err := json.Unmarshal(rulesData, &r); err != nil {
 		return Pool{}, fmt.Errorf("parse rules: %w", err)
 	}
+	languages := slices.Sorted(maps.Keys(namesData))
+	byLanguage := map[string]map[string]string{}
+	for _, lang := range languages {
+		var names map[string]string
+		if err := json.Unmarshal(namesData[lang], &names); err != nil {
+			return Pool{}, fmt.Errorf("parse %s names: %w", lang, err)
+		}
+		if err := checkNames(names, r.Excluded); err != nil {
+			return Pool{}, fmt.Errorf("%s names: %w", lang, err)
+		}
+		byLanguage[lang] = names
+	}
+	names := byLanguage[languages[0]]
+	for _, lang := range languages[1:] {
+		for _, code := range slices.Sorted(maps.Keys(names)) {
+			if _, ok := byLanguage[lang][code]; !ok {
+				return Pool{}, fmt.Errorf("%s has a %s name but no %s name", code, languages[0], lang)
+			}
+		}
+		if len(byLanguage[lang]) != len(names) {
+			return Pool{}, fmt.Errorf("%s names flags that %s does not", lang, languages[0])
+		}
+	}
 
 	pool := Pool{Flags: make([]Flag, 0, len(names))}
-	seen := map[string]string{}
-	for code, name := range names {
-		switch {
-		case !validCode.MatchString(code):
-			return Pool{}, fmt.Errorf("code %q is not lowercase letters with at most one hyphen", code)
-		case name == "":
-			return Pool{}, fmt.Errorf("%s has no name", code)
-		case seen[name] != "":
-			// Sorted, so the message does not depend on map order.
-			pair := []string{code, seen[name]}
-			slices.Sort(pair)
-			return Pool{}, fmt.Errorf("%s and %s are both named %q", pair[0], pair[1], name)
-		case r.Excluded[code] != "":
-			return Pool{}, fmt.Errorf("%s is named and also excluded", code)
+	for _, code := range slices.Sorted(maps.Keys(names)) {
+		flag := Flag{Code: code, Names: make(map[string]string, len(languages))}
+		for _, lang := range languages {
+			flag.Names[lang] = byLanguage[lang][code]
 		}
-		seen[name] = code
-		pool.Flags = append(pool.Flags, Flag{Code: code, Name: name})
+		pool.Flags = append(pool.Flags, flag)
 	}
-	slices.SortFunc(pool.Flags, func(a, b Flag) int { return cmp.Compare(a.Code, b.Code) })
 
 	// Removing all but one flag of every group leaves flags of which no two are similar. Drawing at random and
 	// skipping similar flags also reaches at least that many, because each skipped flag shares a group with a
@@ -79,6 +91,27 @@ func LoadFlags(namesData, rulesData []byte) (Pool, error) {
 	}
 	pool.Similar = r.Similar
 	return pool, nil
+}
+
+// checkNames checks one language's names: codes that are safe in a path, and names that are present and unique,
+// so the reveal never shows two flags under one name.
+func checkNames(names map[string]string, excluded map[string]string) error {
+	seen := map[string]string{}
+	for _, code := range slices.Sorted(maps.Keys(names)) {
+		name := names[code]
+		switch {
+		case !validCode.MatchString(code):
+			return fmt.Errorf("code %q is not lowercase letters with at most one hyphen", code)
+		case name == "":
+			return fmt.Errorf("%s has no name", code)
+		case seen[name] != "":
+			return fmt.Errorf("%s and %s are both named %q", seen[name], code, name)
+		case excluded[code] != "":
+			return fmt.Errorf("%s is named and also excluded", code)
+		}
+		seen[name] = code
+	}
+	return nil
 }
 
 func checkGroup(group []string, names map[string]string) error {
