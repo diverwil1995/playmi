@@ -47,7 +47,7 @@ Settled: no license for now (all rights reserved); the rest are recorded in CLAU
   fails with a layered fill
 - [ ] Browser tests on WebKit: the Playwright WebKit build for macOS 14 does not run with Playwright 1.65, so the
   iphone project runs only in CI (Linux) until then; real iPhones are part of the step 1 check anyway
-- [ ] Availability of the `playmi` app name and conflicts with existing brands
+- [ ] Availability of the `playmi` app name and the Deja Poke game name, and conflicts with existing brands
 
 ## Flag memory
 

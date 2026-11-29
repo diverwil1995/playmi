@@ -201,5 +201,6 @@ After cloning, enable the pre-commit hook that blocks secrets: `git config core.
 |---|---|---|
 | `docs/games/quiz.md` | Quiz rulebook | Working on quiz |
 | `docs/games/flag-memory.md` | Flag memory rulebook | Working on flag memory |
+| `docs/games/deja-poke.md` | Deja Poke rulebook (draft) | Working on Deja Poke |
 | `docs/design.md` | Visual design: style, tokens, type, mascot | Working on the frontend's look |
 | `docs/todo.md` | Open questions, roadmap | Planning the next step |
