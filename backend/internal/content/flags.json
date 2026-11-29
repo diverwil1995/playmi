@@ -1,0 +1,43 @@
+{
+  "excluded": {
+    "xx": "blank placeholder",
+    "bl": "same flag as fr",
+    "cp": "same flag as fr",
+    "gf": "same flag as fr",
+    "gp": "same flag as fr",
+    "mf": "same flag as fr",
+    "pm": "same flag as fr",
+    "re": "same flag as fr",
+    "wf": "same flag as fr",
+    "yt": "same flag as fr",
+    "bv": "same flag as no",
+    "sj": "same flag as no",
+    "hm": "same flag as au",
+    "bq": "same flag as nl",
+    "sh": "same flag as gb",
+    "um": "same flag as us",
+    "dg": "same flag as io"
+  },
+  "similar": [
+    ["id", "mc"],
+    ["ad", "md", "ro", "td"],
+    ["eg", "iq", "ye"],
+    ["it", "mx"],
+    ["hn", "ni", "sv"],
+    ["ru", "si", "sk"],
+    ["lu", "nl", "py"],
+    ["co", "ec"],
+    ["ml", "sn"],
+    ["bo", "gh"],
+    ["tn", "tr"],
+    ["eh", "jo", "ps"],
+    ["ht", "li"],
+    ["gb-eng", "ge"],
+    ["bh", "qa"],
+    ["arab", "sa"],
+    ["in", "ne"],
+    ["at", "lv"],
+    ["lr", "my", "us"],
+    ["ai", "au", "ck", "fk", "gs", "ky", "ms", "nz", "pn", "sh-ac", "sh-hl", "sh-ta", "tc", "vg"]
+  ]
+}

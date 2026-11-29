@@ -51,11 +51,10 @@ Settled: no license for now (all rights reserved); the rest are recorded in CLAU
 
 - [ ] Settings screen: the room already keeps each game's settings (`Game.Configure`, the `setup` message); flag
   memory adds the first settings control, and with it a slot for it in `frontend/games/registry.tsx`
-- [ ] Flag images: flag-icons 7.6.0 has 271 SVGs in 4x3, 2.6 MB in all; one flag is 7.1 KB on average and 2.4 KB
-  gzipped, but those with coats of arms are far larger (Serbia 181 KB, 51 KB gzipped). Serve them compressed with
-  long-lived caching, consider svgo, and measure the per-round total again after any change
-- [ ] Similar flag groups: render every flag small, list pairs that differ by few pixels, review the list by hand
-  and keep it as content; a test checks that every code in it exists
+- [ ] Flag images: the 271 SVGs of flag-icons 7.6.0 are in `frontend/public/flags`, 2.6 MB in all; one flag is
+  7.1 KB on average and 2.4 KB gzipped, but those with coats of arms are far larger (Serbia 181 KB, 51 KB
+  gzipped). Serve them compressed with long-lived caching, consider svgo, and measure the per-round total again
+  after any change
 - [ ] Later: distractors that look more alike in later rounds, for example by dominant colors read from the SVGs
 
 ## Later

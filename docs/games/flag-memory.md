@@ -20,9 +20,9 @@ Memorise 5 flags, then find them among 25. The lower half is eliminated each rou
 | Ranking | By number correct; ties go to the player who submitted first | Decided |
 | Exact tie | Players tied on both, at the elimination line, all advance | Decided |
 | Elimination size | Half the remaining players each round, rounded down: 3 players lose 1, 2 players are the final | Decided |
-| Flag set | Every flag in flag-icons (MIT licence), regions included; country names live in a content file | Decided |
-| Distractors | Drawn at random, except that nearly identical flags never appear together | Decided |
-| Excluded flags | The blank placeholder (`xx`) is never drawn | Decided |
+| Flag set | Every flag in flag-icons (MIT licence), regions included, except the excluded ones below; country names live in a content file | Decided |
+| Distractors | Drawn at random, except that nearly identical flags never appear together: same layout and colours, differing only in shade or a small emblem. Mirrored or inverted pairs (Ireland and Ivory Coast, Iceland and Norway) may, since telling them apart is the memory test | Decided |
+| Excluded flags | Never drawn: the blank placeholder (`xx`) and territories whose flag is exactly another's, which is drawn instead (French overseas territories show France's, Bouvet Island Norway's, and so on). `backend/internal/content/flags.json` lists each with its reason | Decided |
 | Country names | Traditional Chinese names in `backend/internal/content`; a test checks that every drawable flag has one | Decided |
 | No selection | Always ranked last and excluded from the exact tie rule, so a room of disconnected players can end | Default |
 | Nobody selects | The round is void, the game ends and the remaining players share the win | Default |
@@ -52,9 +52,11 @@ prepare (preload images) -> memorise -> pick -> reveal (score, ranking, eliminat
 - Spectators, eliminated players included, do not receive the 5 flags until the reveal, so they cannot prompt the
   players around them
 - The countdown starts after images are loaded (CLAUDE.md, decision 3)
-- Nearly identical flags never appear together (such as Romania and Chad, or Indonesia and Monaco); this needs an
-  exclusion list. Some territories show exactly their parent's flag (Bouvet Island and Norway, US Minor Outlying
-  Islands and the United States) but the SVG files differ, so comparing files does not find them; the groups are
-  found by comparing rendered images, then reviewed by hand
+- Nearly identical flags never appear together (such as Romania and Chad, or Indonesia and Monaco). The groups are
+  in `backend/internal/content/flags.json`; a flag may be in several, since looking alike is not transitive.
+  Comparing rendered images found the candidates, but a pixel distance cannot decide alone: Romania and Chad
+  differ only in shade yet score as far apart as many flags nobody would confuse, so the groups were chosen by eye
+- The blue ensigns with a badge (and Australia, New Zealand and the Cook Islands) are drawn, but form one group:
+  their badges are hard to tell apart at tile size, so at most one of them is in a round
 - Answer time is the time the server receives the submission
 - Screenshots during the memorise phase cannot be prevented; acceptable among friends
