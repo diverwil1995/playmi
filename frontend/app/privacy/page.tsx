@@ -1,8 +1,8 @@
-import privacy from "../../messages/privacy.zh-TW.json" with { type: "json" };
+import privacy from "../../messages/privacy.en.json" with { type: "json" };
 import { BackLink } from "../ui";
 
 // The policy must describe what the server actually does. When data handling changes (for example storage,
-// logging or hosting), update messages/privacy.zh-TW.json in the same change.
+// logging or hosting), update messages/privacy.en.json in the same change.
 export default function PrivacyPage() {
   return (
     <>

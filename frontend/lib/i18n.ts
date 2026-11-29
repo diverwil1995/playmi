@@ -1,4 +1,4 @@
-import messages from "../messages/zh-TW.json" with { type: "json" };
+import messages from "../messages/en.json" with { type: "json" };
 
 // Every user-facing string lives in messages/ (decision 11); code refers to it by key.
 export type MessageKey = keyof typeof messages;

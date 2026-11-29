@@ -1,7 +1,6 @@
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { QRCodeSVG } from "qrcode.react";
 import { GAMES, gameTitle } from "@/games/registry";
@@ -11,7 +10,7 @@ import { loadProfile, saveProfile } from "@/lib/profile";
 import { useRoom, type Room } from "@/lib/useRoom";
 import type { RoomView } from "@/lib/views";
 import { AVATARS, Avatar, DEFAULT_AVATAR, avatarLabel } from "../avatar";
-import { Button, Card, ConfirmButton, Field, Footer, Logo, Mascot, Notice, SecondaryButton, SectionLabel } from "../ui";
+import { Button, ButtonLink, Card, ConfirmButton, Field, Footer, Logo, Mascot, Notice, SecondaryButton, SectionLabel } from "../ui";
 
 export default function PlayPage() {
   return (
@@ -147,7 +146,14 @@ function Game({ view, room }: { view: RoomView; room: Room }) {
   return (
     <>
       {Screen ? (
-        <Screen view={view.game} you={view.you} avatars={avatars} deadline={room.deadline} send={room.send} />
+        <Screen
+          view={view.game}
+          you={view.you}
+          avatars={avatars}
+          deadline={room.deadline}
+          settings={view.setup.settings}
+          send={room.send}
+        />
       ) : (
         <Notice tone="bad">{t("room.unknownGame")}</Notice>
       )}
@@ -262,10 +268,12 @@ function Lobby({ view, room }: { view: RoomView; room: Room }) {
   );
 }
 
-/** GamePicker shows everyone which game comes next; the owner picks it when there is more than one. Picking a
- * game starts from its default settings. */
+/** GamePicker shows everyone which game comes next and its settings; the owner picks the game when there is more
+ * than one, and changes the settings. Picking a game starts from its default settings. */
 function GamePicker({ view, room }: { view: RoomView; room: Room }) {
-  const canPick = view.you === view.owner && view.games.length > 1;
+  const isOwner = view.you === view.owner;
+  const canPick = isOwner && view.games.length > 1;
+  const Settings = GAMES[view.setup.game]?.Settings;
   return (
     <Card className="flex flex-col gap-3">
       <SectionLabel>
@@ -292,6 +300,13 @@ function GamePicker({ view, room }: { view: RoomView; room: Room }) {
         <p className="text-center text-lg font-bold" data-testid="selected-game">
           {gameTitle(view.setup.game)}
         </p>
+      )}
+      {Settings && (
+        <Settings
+          settings={view.setup.settings}
+          canChange={isOwner}
+          change={(settings) => room.send({ type: "setup", game: view.setup.game, settings })}
+        />
       )}
     </Card>
   );
@@ -333,9 +348,9 @@ function Ended({ message }: { message: string }) {
         <p className="text-lg font-bold" data-testid="ended">
           {message}
         </p>
-        <Link href="/" className="font-bold text-grape">
+        <ButtonLink href="/" data-testid="home">
           {t("room.leave")}
-        </Link>
+        </ButtonLink>
       </Card>
     </div>
   );

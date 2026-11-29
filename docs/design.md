@@ -11,12 +11,12 @@ with and tune after playtesting, **Open** is undecided.
 | Mascot | A white duck, from the artwork the maintainer supplied; the pictures are used as they are, not redrawn | Decided |
 | Backgrounds | Light: cream and lilac with a few lilac stars and yellow sparkles | Default |
 | Dark mode | None: the stickers are drawn for a light background | Default |
-| Display text | Titles, big buttons and badges use one Latin display font, so their strings are English for now | Decided |
-| Chinese display font | A rounded Chinese font subset to the characters in use, then Chinese display strings | Open |
+| Language | One language across the whole interface, never mixed: English now; next, a switch between Traditional Chinese (the default) and English | Decided |
+| Display font | Titles, big buttons and badges use a Latin display font; Chinese display text needs a rounded Chinese font subset to the characters in use | Open |
 | Sound and music | See `docs/todo.md` | Open |
 
-Display strings still live in `frontend/messages/` (decision 11); only their values are English. Questions, answers,
-nicknames and sentences stay Chinese in the system font.
+Every interface string lives in `frontend/messages/` (decision 11). Content (quiz questions and country names) is
+not interface text and stays Traditional Chinese until it is translated; nicknames are whatever players type.
 
 ## Tokens
 
@@ -31,11 +31,12 @@ Defined once in `frontend/app/globals.css`; components use the names, never the 
 | lilac-deep | #C9B8EF | Section label rules, stars |
 | card | #FFFFFF | Cards |
 | pop | #FF4F8B | Main action, option A |
-| sun | #FFC83D | Question number, points, option B, first place |
+| sun | #FFC83D | Question number, points, option B, first place, secondary buttons |
 | mint | #2EC4A6 | Correct, timer, option C |
 | sky | #4D8DFF | Option D |
 | grape | #7B3FE4 | Rank badges |
 | bad | #D92D4A | Errors, destructive actions |
+| coral | #FF7A6B | Destructive buttons (leave, close, remove) before the confirming tap; armed, they turn bad |
 | silver | #DFE6F5 | Second place |
 | bronze | #F3A76F | Third place |
 

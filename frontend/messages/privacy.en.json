@@ -1,0 +1,54 @@
+{
+  "updated": "2026-11-29",
+  "title": "Privacy Policy",
+  "intro": "playmi is a non-profit service built by one person for friends to play mini games together on their phones. This page explains what data it handles and how.",
+  "sections": [
+    {
+      "title": "No account needed",
+      "items": [
+        "You never sign up or log in, and we never ask for an email address, phone number or any account details."
+      ]
+    },
+    {
+      "title": "What we handle",
+      "items": [
+        "The nickname you enter in a room and the avatar you pick.",
+        "Your answers and scores during a game.",
+        "A random identifier, kept in a cookie only this site can read, so you can return to your place after a disconnect. It contains no personal data and expires after 24 hours."
+      ]
+    },
+    {
+      "title": "Who can see it",
+      "items": [
+        "Everyone in the same room sees your nickname, avatar, whether you are online, and your score on the leaderboard.",
+        "Nobody sees which answer you chose until the answer is revealed."
+      ]
+    },
+    {
+      "title": "How long we keep it",
+      "items": [
+        "Room data lives only in the server's memory, never in a database or a file. It is gone when the room closes, when everyone has left for a while, or when the server restarts.",
+        "When you leave a room or the host removes you, your nickname and identifier are deleted from the room at once; points you scored stay on that match's leaderboard until the room closes.",
+        "The server's logs contain only operational details such as room codes, never nicknames or answers."
+      ]
+    },
+    {
+      "title": "On your device",
+      "items": [
+        "To save you time next visit, your browser keeps the nickname and avatar you last used. It is never sent to anyone else, and clearing this site's data in your browser deletes it."
+      ]
+    },
+    {
+      "title": "What we don't do",
+      "items": [
+        "No analytics, tracking or advertising cookies, and we never sell or share your data with third parties."
+      ]
+    },
+    {
+      "title": "Contact",
+      "items": [
+        "For any question, open an issue on this project's GitHub page: github.com/diverwil1995/playmi"
+      ]
+    }
+  ]
+}

@@ -12,15 +12,17 @@ export function Card({ children, className = "" }: { children: React.ReactNode; 
   return <section className={`sticker rounded-[28px] bg-card p-5 ${className}`}>{children}</section>;
 }
 
+// Every big button looks the same apart from its color: pink for the main action on a screen, yellow for the
+// others. A disabled button turns lilac and loses its shine.
+const BIG_BUTTON =
+  "sticker pressable shine ink-text grid h-16 w-full place-items-center rounded-full font-display text-3xl font-bold disabled:bg-lilac-deep disabled:before:hidden";
+
 export function Button({
   children,
   ...props
 }: React.ButtonHTMLAttributes<HTMLButtonElement> & { children: React.ReactNode }) {
   return (
-    <button
-      {...props}
-      className="sticker pressable shine ink-text h-16 w-full rounded-full bg-pop font-display text-3xl font-bold disabled:bg-lilac-deep disabled:before:hidden"
-    >
+    <button {...props} className={`${BIG_BUTTON} bg-pop`}>
       {children}
     </button>
   );
@@ -31,12 +33,18 @@ export function SecondaryButton({
   ...props
 }: React.ButtonHTMLAttributes<HTMLButtonElement> & { children: React.ReactNode }) {
   return (
-    <button
-      {...props}
-      className="sticker pressable h-14 w-full rounded-full bg-card font-display text-lg font-bold text-ink disabled:opacity-50"
-    >
+    <button {...props} className={`${BIG_BUTTON} bg-sun`}>
       {children}
     </button>
+  );
+}
+
+/** ButtonLink is a link that looks like the main button, for actions that only go to another page. */
+export function ButtonLink({ href, children, ...props }: React.ComponentProps<typeof Link>) {
+  return (
+    <Link href={href} {...props} className={`${BIG_BUTTON} bg-pop`}>
+      {children}
+    </Link>
   );
 }
 
@@ -87,15 +95,13 @@ export function ConfirmButton({
     const timer = setTimeout(() => setArmed(false), 3000);
     return () => clearTimeout(timer);
   }, [armed]);
-  const size = small ? "h-9 shrink-0 border-[3px] px-3 text-sm" : "h-12 w-full min-w-0 border-4 text-base";
+  // The big one is a half-width version of the other big buttons; the small one sits inside a list line, where
+  // an outlined font would be too thick to read.
+  const look = small
+    ? "h-9 shrink-0 rounded-full border-[3px] border-ink px-3 text-sm font-bold text-white transition active:translate-y-0.5"
+    : "sticker pressable shine ink-text-sm grid h-14 w-full min-w-0 place-items-center rounded-full px-2 font-display text-xl leading-tight font-bold";
   return (
-    <button
-      {...props}
-      onClick={() => (armed ? onConfirm() : setArmed(true))}
-      className={`${size} rounded-full border-ink font-bold transition active:translate-y-0.5 ${
-        armed ? "bg-bad text-white" : "bg-card text-bad"
-      }`}
-    >
+    <button {...props} onClick={() => (armed ? onConfirm() : setArmed(true))} className={`${look} ${armed ? "bg-bad" : "bg-coral"}`}>
       {armed ? t("room.confirm") : children}
     </button>
   );

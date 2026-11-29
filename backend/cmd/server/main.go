@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/diverwil1995/playmi/internal/content"
+	"github.com/diverwil1995/playmi/internal/game/flagmemory"
 	"github.com/diverwil1995/playmi/internal/game/quiz"
 	"github.com/diverwil1995/playmi/internal/httpapi"
 	"github.com/diverwil1995/playmi/internal/realtime"
@@ -37,7 +38,11 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	rooms, err := room.NewRegistry(room.DefaultConfig, quiz.Game{Pool: pool})
+	flags, err := flagmemory.LoadFlags(content.FlagNames, content.FlagRules)
+	if err != nil {
+		return err
+	}
+	rooms, err := room.NewRegistry(room.DefaultConfig, quiz.Game{Pool: pool}, flagmemory.Game{Pool: flags})
 	if err != nil {
 		return err
 	}

@@ -34,9 +34,10 @@ Settled: no license for now (all rights reserved); the rest are recorded in CLAU
 
 - [ ] Sound effects: on by default with a mute button always visible, the choice kept on the phone; the first tap
   (join) unlocks audio on iOS. Background music is left out for now
-- [ ] Display text (titles, buttons, badges) uses one Latin display font, so its strings are English for now; they
-  still live in the translation files (decision 11). Later: a rounded Chinese display font, subset to the characters
-  in use, and Chinese strings
+- [ ] Language switch (next): Traditional Chinese by default and English, the choice kept on the phone; every
+  string of the interface, the changelog and the privacy policy in both, never mixed. Includes a rounded Chinese
+  display font subset to the characters in use, and country names in both languages (flag-icons ships English
+  names); the Chinese translation is in git history before the switch to English
 
 ## To verify
 
@@ -49,8 +50,9 @@ Settled: no license for now (all rights reserved); the rest are recorded in CLAU
 
 ## Flag memory
 
-- [ ] Settings screen: the room already keeps each game's settings (`Game.Configure`, the `setup` message); flag
-  memory adds the first settings control, and with it a slot for it in `frontend/games/registry.tsx`
+- [ ] Settings taps: the owner's panel builds each change on its own latest taps, but a view from the server
+  that arrives between two quick taps resets the panel to the older settings for a moment, and a third tap in
+  that moment builds on them. Rare with one owner; fix if playtesting shows it
 - [ ] Flag images: the 271 SVGs of flag-icons 7.6.0 are in `frontend/public/flags`, 2.6 MB in all; one flag is
   7.1 KB on average and 2.4 KB gzipped, but those with coats of arms are far larger (Serbia 181 KB, 51 KB
   gzipped). Serve them compressed with long-lived caching, consider svgo, and measure the per-round total again

@@ -18,7 +18,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     // Some browsers add their own attributes to <html> before React starts, such as Chrome on iOS; this only
     // ignores attribute differences on this one element, everything inside is still checked.
-    <html lang="zh-Hant-TW" className={fredoka.variable} suppressHydrationWarning>
+    <html lang="en" className={fredoka.variable} suppressHydrationWarning>
       <body className="min-h-dvh font-sans antialiased">
         {/* Stickers overhang their cards, and a stamp lands from larger than its final size. A page wider than
             the screen makes phone browsers zoom out so taps land in the wrong place, so main clips sideways. It

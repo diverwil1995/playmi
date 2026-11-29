@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import changelog from "../messages/changelog.zh-TW.json" with { type: "json" };
+import changelog from "../messages/changelog.en.json" with { type: "json" };
 
 // The changelog is for players: only changes they can see, newest first. Its text lives in messages/ with the
 // rest of the user-facing text (decision 11). A dot marks the link until this phone has opened the page.

@@ -1,0 +1,41 @@
+[
+  {
+    "version": "v0.4",
+    "date": "2026-11-29",
+    "items": [
+      "New game, Flag Memory: memorise the flags as they rotate, then find 5 of them among 25; half the players are out each round",
+      "The host picks the game in the lobby and sets how many flags to memorise and the memorise and pick times",
+      "Every big button now has the same look: Create room and Back to lobby are yellow, Home is pink, and Leave, Close and Remove are coral",
+      "Create room and Back to lobby are now yellow buttons, and Leave, Close and Remove have a light red background",
+      "All text is now in English; switching between English and Chinese is coming"
+    ]
+  },
+  {
+    "version": "v0.3",
+    "date": "2026-11-29",
+    "items": [
+      "The lobby shows which game is next"
+    ]
+  },
+  {
+    "version": "v0.2",
+    "date": "2026-11-29",
+    "items": [
+      "A new look: a duck mascot, round sticker buttons and a countdown bar above each question",
+      "The reveal shows a big card with right or wrong, your points and your streak, and stamps the correct answer",
+      "The reveal shows how many chose each option and how far you are from the player ahead",
+      "The final ranking is now a podium"
+    ]
+  },
+  {
+    "version": "v0.1",
+    "date": "2026-11-28",
+    "items": [
+      "Join by scanning the room's QR code or typing its 4-digit code, then pick a nickname and an avatar",
+      "Quiz: 10 multiple-choice questions a match, faster correct answers score more, with a leaderboard after each",
+      "After a locked screen or a dropped connection, you come back to where you were",
+      "The host can start a match, bring everyone back to the lobby, remove players or close the room; anyone can leave",
+      "If the host is offline for more than 60 seconds, the earliest player online becomes the host"
+    ]
+  }
+]

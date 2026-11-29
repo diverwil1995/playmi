@@ -1,5 +1,6 @@
 import { isMessageKey, t } from "@/lib/i18n";
 import type { Room } from "@/lib/useRoom";
+import { FlagMemoryScreen, FlagMemorySettings } from "./flagmemory/FlagMemory";
 import { QuizScreen } from "./quiz/Quiz";
 
 /** What every game's screen gets from the room page. view is the match's own view, as the game's server code
@@ -10,18 +11,30 @@ export type ScreenProps = {
   /** Avatar names by player ID, from the room's member list. Players who left fall back to the default. */
   avatars: Record<string, string>;
   deadline: number | null;
+  /** The settings the match started with, as the game's Configure returned them. */
+  settings: unknown;
   send: Room["send"];
+};
+
+/** What a game's settings panel in the lobby gets. Only the owner may change the settings; everyone sees them. */
+export type SettingsProps = {
+  settings: unknown;
+  canChange: boolean;
+  change: (settings: unknown) => void;
 };
 
 type Entry = {
   /** Screen shows a running or finished match. */
   Screen: (props: ScreenProps) => React.ReactNode;
+  /** Settings shows the game's settings in the lobby; a game without settings leaves it out. */
+  Settings?: (props: SettingsProps) => React.ReactNode;
 };
 
 /** GAMES maps each game's ID, as the server's Game.ID returns it, to its screens. Its title is the
  * translation "game.<ID>". */
 export const GAMES: Record<string, Entry> = {
   quiz: { Screen: QuizScreen },
+  flagmemory: { Screen: FlagMemoryScreen, Settings: FlagMemorySettings },
 };
 
 /** gameTitle is the game's name for players, or its ID when this page does not know the game yet. */
