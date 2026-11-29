@@ -10,6 +10,7 @@ Players meet one on one in a knockout bracket; each pairing plays the best of 3 
 | Format | Knockout: each round pairs the remaining players at random; the winner of each pairing advances and the loser becomes a spectator (CLAUDE.md, decision 4) | Decided |
 | Series length | Best of 3 hands; the owner picks 1, 3 or 5 | Default |
 | Odd number | One player advances without playing (a bye), drawn at random from those who have not had a bye yet in this match | Default |
+| Pairing | Each round opens with 5 seconds showing every pairing and the bye, so players know their opponent before the first hand | Default |
 | Lockstep | Every pairing of a round plays each hand at the same time. A pairing that is already decided waits for the others and watches their results | Default |
 | Deal | Each hand deals 18 distinct cards from one 52-card deck: 16 to memorise and 2 shared. Everyone in the round gets the same 18 | Default |
 | Layout | Each player's 16 cards are laid out in a 4 x 4 grid in that player's own random order; the letters A to P label the positions on that player's grid | Default |
@@ -28,8 +29,8 @@ Players meet one on one in a knockout bracket; each pairing plays the best of 3 
 | Comparing hands | Standard poker: higher category wins. Within a category, compare the cards grouped by size (four, three, pair, single), larger groups first and higher ranks first within a size, rank by rank. Hands with the same ranks tie, whatever the suits | Decided |
 | Incomplete hand | A player who has not chosen 3 cards when time runs out loses the hand; if both have not, the hand is a tie | Default |
 | Tie | Both hands tie (the same ranks, such as a pair of 7s in different suits with the same other cards), or both are incomplete: the hand is dealt again and not counted | Default |
-| Repeated ties | After 3 tied hands in a row in one pairing, the player who submitted first in the last of them advances; if neither submitted, one is drawn at random | Default |
-| Reveal | 8 seconds: every card face up with its letter, both players' picks and hand categories, who won the hand and the series score | Default |
+| Repeated ties | After 3 tied hands in a row in one pairing, the player who locked their picks first in the last of them advances; a selection of 3 left unsubmitted locks when time runs out. If neither picked 3 cards, or both locked at the same moment, one is drawn at random | Default |
+| Reveal | 8 seconds: every card face up with its letter, both players' picks and hand categories, who won the hand and the series score. Everyone also sees every pairing's score and the categories of the hand just played | Default |
 | Prepare | None: cards are drawn by the frontend, so there are no images to load (CLAUDE.md, decision 3) | Default |
 | Card art | Drawn in code (rank and suit symbols); no third-party artwork | Default |
 | Final ranking | The winner first, then everyone else by the round they were eliminated in, later first; players eliminated in the same round share a place | Default |
@@ -51,7 +52,7 @@ format of its own, such as best of 1 until the last few rounds, is decided after
 ## Flow
 
 ```
-deal -> memorise -> pick -> reveal (hands, winner, series score) -> next hand, next round or end
+pairing -> memorise -> pick -> reveal (hands, winner, series score) -> next hand, or the next round's pairing, or end
 ```
 
 ## Fairness and hidden information
@@ -62,7 +63,7 @@ deal -> memorise -> pick -> reveal (hands, winner, series score) -> next hand, n
   only letters until the reveal
 - The shared cards are not sent before the pick phase
 - An opponent's selection is not sent until the reveal
-- Spectators, eliminated players included, do not receive the faces until the reveal, so they cannot prompt the
-  players around them
+- Everyone not in the current hand (spectators, eliminated players, the bye and players whose pairing is already
+  decided) does not receive the faces until the reveal, so they cannot prompt the players around them
 - Submission time is the time the server receives the submission
 - Screenshots during the memorise phase cannot be prevented; acceptable among friends
