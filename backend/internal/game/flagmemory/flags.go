@@ -9,9 +9,6 @@ import (
 	"slices"
 )
 
-// Tiles is how many flags the pick phase shows.
-const Tiles = 25
-
 // Flag is one drawable flag. Code names its image, Name is shown in the reveal.
 type Flag struct {
 	Code string
@@ -67,8 +64,9 @@ func LoadFlags(namesData, rulesData []byte) (Pool, error) {
 	}
 	slices.SortFunc(pool.Flags, func(a, b Flag) int { return cmp.Compare(a.Code, b.Code) })
 
-	// Removing all but one flag of every group leaves flags of which no two are similar, so a round can always
-	// be drawn if that many are left.
+	// Removing all but one flag of every group leaves flags of which no two are similar. Drawing at random and
+	// skipping similar flags also reaches at least that many, because each skipped flag shares a group with a
+	// drawn one and each group holds at most one drawn flag.
 	apart := len(names)
 	for i, group := range r.Similar {
 		if err := checkGroup(group, names); err != nil {
@@ -76,8 +74,8 @@ func LoadFlags(namesData, rulesData []byte) (Pool, error) {
 		}
 		apart -= len(group) - 1
 	}
-	if apart < Tiles {
-		return Pool{}, fmt.Errorf("only %d flags are certainly unlike each other, a round needs %d", apart, Tiles)
+	if apart < mostPerRound {
+		return Pool{}, fmt.Errorf("only %d flags are certainly unlike each other, a round needs %d", apart, mostPerRound)
 	}
 	pool.Similar = r.Similar
 	return pool, nil

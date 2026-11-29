@@ -1,32 +1,36 @@
 # Flag memory
 
-Memorise 5 flags, then find them among 25. The lower half is eliminated each round; the last player standing wins.
+Memorise 6 to 10 flags, then find the 5 of them that are hidden among 25. The lower half is eliminated each round;
+the last player standing wins.
 
 | Topic | Rule | Status |
 |---|---|---|
 | Moderator | Not needed; the system sets the questions and the owner may play | Decided |
-| Memorise | The 5 flags take turns on screen, 2 seconds each, looping from the fifth back to the first | Decided |
+| Memorise | The memorised flags take turns on screen, 2 seconds each, looping from the last back to the first | Decided |
+| Memorised flags | 6; the owner picks 6, 8 or 10. Exactly 5 of them are among the 25 in the pick phase, so players must remember them all to know which 5 | Decided |
 | Memorise names | No country names; they appear in the reveal | Decided |
-| Memorise order | Every player sees the flags in the same order from the same start; dots show which of the 5 is on screen | Decided |
+| Memorise order | Every player sees the flags in the same order from the same start; dots show which of them is on screen | Decided |
 | Pick | Choose 5 out of 25 flags; tapping a chosen flag again unselects it | Decided |
 | Submit | A submit button appears once 5 are chosen and locks the choice; when time runs out the current selection is submitted | Decided |
 | Selection sync | Every tap sends the whole current selection to the server, which keeps it; the phone shows the tap at once, and the view restores the selection after a reconnect | Decided |
 | Early end | The pick phase ends once every online remaining player has submitted | Default |
-| Durations | The owner sets the memorise and pick times before starting | Decided |
-| Memorise time | 30 seconds, so each flag is seen 3 times; the owner picks from 10, 20, 30 or 40 | Default |
+| Match settings | The owner sets the memorise and pick times and the number of memorised flags before starting | Decided |
+| Memorise time | 30 seconds; the owner picks from 20, 30 or 40, so even 10 flags are each shown at least once | Default |
 | Pick time | 30 seconds; the owner picks from 15, 20, 30, 45 or 60 | Default |
-| Prepare | Ends once every online player has reported the images loaded, or after 10 seconds | Default |
-| Reveal | 8 seconds: the 5 flags with their names, the viewer's number correct, the ranking and who was eliminated this round | Default |
+| Prepare | Every image of the round is preloaded, memorised flags and the 25 alike; ends once every online remaining player has reported them loaded, or after 10 seconds | Default |
+| Reveal | 8 seconds: the memorised flags with their names, marking the 5 that were among the 25, the viewer's number correct, the ranking and who was eliminated this round | Default |
 | Ranking | By number correct; ties go to the player who submitted first | Decided |
 | Exact tie | Players tied on both, at the elimination line, all advance | Decided |
 | Elimination size | Half the remaining players each round, rounded down: 3 players lose 1, 2 players are the final | Decided |
 | Flag set | Every flag in flag-icons (MIT licence), regions included, except the excluded ones below; country names live in a content file | Decided |
-| Distractors | Drawn at random, except that nearly identical flags never appear together: same layout and colours, differing only in shade or a small emblem. Mirrored or inverted pairs (Ireland and Ivory Coast, Iceland and Norway) may, since telling them apart is the memory test | Decided |
+| Distractors | Drawn at random, except that nearly identical flags never appear in the same round, counting the memorised flags and the 25 together: same layout and colours, differing only in shade or a small emblem. Mirrored or inverted pairs (Ireland and Ivory Coast, Iceland and Norway) may, since telling them apart is the memory test | Decided |
 | Excluded flags | Never drawn: the blank placeholder (`xx`) and territories whose flag is exactly another's, which is drawn instead (French overseas territories show France's, Bouvet Island Norway's, and so on). `backend/internal/content/flags.json` lists each with its reason | Decided |
 | Country names | Traditional Chinese names in `backend/internal/content`; a test checks that every drawable flag has one | Decided |
-| No selection | Always ranked last and excluded from the exact tie rule, so a room of disconnected players can end | Default |
+| No selection | Players who select nothing are eliminated, even when that is more than half, and ranked last; the exact tie rule does not apply to them | Decided |
 | Nobody selects | The round is void, the game ends and the remaining players share the win | Default |
-| Tied final | Replay up to 3 rounds, then share the win | Default |
+| No elimination | After 3 rounds in a row that eliminate nobody (exact ties, a tied final), the remaining players share the win | Decided |
+| Repeats | A flag may appear again in a later round of the same match, as a distractor or as one of the 5 | Decided |
+| Final ranking | The winners first, sharing a place; then everyone else by the round they were eliminated in, later first, and within one round by that round's ranking | Decided |
 | Minimum players | 2 | Default |
 
 ## Length
@@ -47,9 +51,9 @@ prepare (preload images) -> memorise -> pick -> reveal (score, ranking, eliminat
 ## Fairness and hidden information
 
 - Everyone gets the same flags, but the 25 are arranged differently for each player to prevent copying a neighbour
-- All 25 images are preloaded without revealing which 5 are the question: the preload list is sorted, never in
-  question order, and the question is not sent again in the pick phase
-- Spectators, eliminated players included, do not receive the 5 flags until the reveal, so they cannot prompt the
+- Every image of the round is preloaded without revealing which are memorised: the preload list is sorted, never in
+  memorise order, and the memorised flags are not sent again in the pick phase
+- Spectators, eliminated players included, do not receive the memorised flags until the reveal, so they cannot prompt the
   players around them
 - The countdown starts after images are loaded (CLAUDE.md, decision 3)
 - Nearly identical flags never appear together (such as Romania and Chad, or Indonesia and Monaco). The groups are

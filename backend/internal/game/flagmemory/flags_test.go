@@ -19,7 +19,7 @@ func names(n int) string {
 }
 
 func TestLoadFlagsSortsByCode(t *testing.T) {
-	pool, err := LoadFlags([]byte(names(Tiles+1)), []byte(`{"similar": [["aa", "ab"]], "excluded": {"xx": "blank"}}`))
+	pool, err := LoadFlags([]byte(names(mostPerRound+1)), []byte(`{"similar": [["aa", "ab"]], "excluded": {"xx": "blank"}}`))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -35,7 +35,7 @@ func TestLoadFlagsSortsByCode(t *testing.T) {
 
 func TestLoadFlagsRejects(t *testing.T) {
 	// Every case has flags to spare, so only the check it is named after can reject it.
-	many := names(Tiles + 2)
+	many := names(mostPerRound + 2)
 	enough := strings.TrimSuffix(many, "}")
 	tests := []struct {
 		name  string
@@ -43,9 +43,9 @@ func TestLoadFlagsRejects(t *testing.T) {
 		rules string
 	}{
 		{"names that are not JSON", "{", `{}`},
-		{"rules that are not JSON", names(Tiles), `{`},
-		{"too few flags", names(Tiles - 1), `{}`},
-		{"too few flags unlike each other", names(Tiles), `{"similar": [["aa", "ab"]]}`},
+		{"rules that are not JSON", names(mostPerRound), `{`},
+		{"too few flags", names(mostPerRound - 1), `{}`},
+		{"too few flags unlike each other", names(mostPerRound), `{"similar": [["aa", "ab"]]}`},
 		{"an empty name", enough + `, "zz": ""}`, `{}`},
 		{"two flags with one name", enough + `, "zz": "name 0"}`, `{}`},
 		{"a code that is not a file name", enough + `, "../x": "up"}`, `{}`},
