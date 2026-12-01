@@ -79,6 +79,19 @@ raster images: keep them at or below about twice their pixel size on screen.
 | `duck-dizzy.png` | Reveal, wrong or no answer; ended screens |
 | `duck-crown.png` | Final results, above first place |
 
+## Card pictures
+
+Deja Poke's duck cards, cut from the maintainer's card designs: the card frame, corner marks and background were
+removed so one picture serves every suit, and the frontend draws the rank and suit in two opposite corners, the bottom one upside down.
+Each is 240px tall, quantized to 256 colors, for a card about 80px tall on screen.
+
+| Picture | Card |
+|---|---|
+| `card-jack.png` | Every jack: a page duck with a feathered cap |
+| `card-queen.png` | Every queen: a duck with a flower crown |
+| `card-king.png` | Every king: a duck with a crown and ermine cape |
+| `card-ace-spades.png` | The ace of spades only: a black knight duck with a sword |
+
 ## Motion
 
 Short and only where it explains a change: a pressed button sinks, the timer bar shrinks. Everything respects

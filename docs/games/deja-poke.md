@@ -30,9 +30,9 @@ Players meet one on one in a knockout bracket; each pairing plays the best of 3 
 | Incomplete hand | A player who has not chosen 3 cards when time runs out loses the hand; if both have not, the hand is a tie | Default |
 | Tie | Both hands tie (the same ranks, such as a pair of 7s in different suits with the same other cards), or both are incomplete: the hand is dealt again and not counted | Default |
 | Repeated ties | After 3 tied hands in a row in one pairing, the player who locked their picks first in the last of them advances; a selection of 3 left unsubmitted locks when time runs out. If neither picked 3 cards, or both locked at the same moment, one is drawn at random | Default |
-| Reveal | 8 seconds: every card face up with its letter, both players' picks and hand categories, who won the hand and the series score. Everyone also sees every pairing's score and the categories of the hand just played | Default |
-| Prepare | None: cards are drawn by the frontend, so there are no images to load (CLAUDE.md, decision 3) | Default |
-| Card art | Drawn in code (rank and suit symbols); no third-party artwork | Default |
+| Reveal | 8 seconds: every card face up, both players' picks and hand categories, who won the hand and the series score. Everyone also sees every pairing's score and the categories of the hand just played | Default |
+| Prepare | None (CLAUDE.md, decision 3): the four duck pictures are fetched when the game screen opens, during the pairing, and a card whose picture has not arrived still shows its rank and suit | Default |
+| Card art | Number cards are drawn in code (rank and suit symbols). Every jack, queen and king, and the ace of spades, shows the maintainer's duck picture for that card; one picture per rank serves all four suits. Large cards are laid out like printed ones: the rank with its suit under it in the top left corner and the same index upside down in the bottom right. Face-up cards carry no grid letter; the letters appear only on the face-down cards. Small cards (hands and shared cards) show rank and suit only. No third-party artwork | Default |
 | Final ranking | The winner first, then everyone else by the round they were eliminated in, later first; players eliminated in the same round share a place | Default |
 | Minimum players | 2 | Default |
 

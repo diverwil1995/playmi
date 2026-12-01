@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Avatar } from "@/app/avatar";
 import { Button, Mascot, Notice, SectionLabel } from "@/app/ui";
 import { ChoiceSettings } from "@/games/ChoiceSettings";
@@ -10,11 +10,18 @@ import { t, type MessageKey } from "@/lib/i18n";
 import { useRemainingMs } from "@/lib/useCountdown";
 import { CHOICES, PICKS, letter, type Card, type Category, type DejaPokeView, type Pairing } from "./views";
 
+/** Each series length has its own name, and the typecheck fails when a choice lacks one. */
+const BEST_OF: Record<(typeof CHOICES.bestOf)[number], MessageKey> = {
+  1: "dejapoke.bestOf.1",
+  3: "dejapoke.bestOf.3",
+  5: "dejapoke.bestOf.5",
+};
+
 /** DejaPokeSettings shows the owner's choices in the lobby. */
 export function DejaPokeSettings(props: SettingsProps) {
   const seconds = (s: number) => t("dejapoke.seconds", { s });
   const rows = [
-    { key: "bestOf", label: t("dejapoke.settings.bestOf"), values: CHOICES.bestOf, show: (n: number) => t(`dejapoke.bestOf.${n}` as MessageKey) },
+    { key: "bestOf", label: t("dejapoke.settings.bestOf"), values: CHOICES.bestOf, show: (n: number) => t(BEST_OF[n as keyof typeof BEST_OF]) },
     { key: "memorise", label: t("dejapoke.settings.memorise"), values: CHOICES.memorise, show: seconds },
     { key: "pick", label: t("dejapoke.settings.pick"), values: CHOICES.pick, show: seconds },
   ];
@@ -24,6 +31,11 @@ export function DejaPokeSettings(props: SettingsProps) {
 /** DejaPokeScreen is Deja Poke as the room page shows it: everything comes from the server's view. */
 export function DejaPokeScreen({ view, you, avatars, deadline, send }: ScreenProps) {
   const v = view as DejaPokeView;
+  // Fetch the duck cards while the pairing shows, so they are cached before the first faces appear. A card whose
+  // picture is late still shows its rank and suit, so nothing waits for it.
+  useEffect(() => {
+    for (const src of Object.values(PICTURES)) new Image().src = src;
+  }, []);
   if (v.phase === "finished") return <Final view={v} you={you} avatars={avatars} />;
   // Each phase of each hand mounts afresh, so local state such as the selection starts from the view.
   const key = `${v.round}-${v.hand}-${v.phase}`;
@@ -120,7 +132,7 @@ function Memorise({ view }: { view: DejaPokeView }) {
       <Grid data-testid="memorise-cards">
         {view.cards.map((card, i) => (
           <li key={i}>
-            <Face card={card} label={letter(i)} />
+            <Face card={card} />
           </li>
         ))}
       </Grid>
@@ -224,7 +236,7 @@ function Reveal({ view, you }: { view: DejaPokeView; you: string }) {
       <Grid data-testid="revealed-cards">
         {(view.cards ?? []).map((card, i) => (
           <li key={i} className={`relative transition ${picked.has(i) ? "-translate-y-1" : r ? "opacity-60" : ""}`}>
-            <Face card={card} label={letter(i)} />
+            <Face card={card} />
             {picked.has(i) && <OrderBadge n={(view.selection ?? []).indexOf(i) + 1} />}
           </li>
         ))}
@@ -335,7 +347,7 @@ function Final({ view, you, avatars }: { view: DejaPokeView; you: string; avatar
 /** Grid lays out the 16 cards 4 by 4, narrow enough that all four rows fit on a phone. */
 function Grid({ children, ...props }: { children: React.ReactNode; "data-testid": string }) {
   return (
-    <ol className="mx-auto grid w-full max-w-[19rem] grid-cols-4 gap-2" {...props}>
+    <ol className="mx-auto grid w-full max-w-[21rem] grid-cols-4 gap-2" {...props}>
       {children}
     </ol>
   );
@@ -349,27 +361,69 @@ function OrderBadge({ n }: { n: number }) {
   );
 }
 
-// Card faces are drawn here rather than taken from any card artwork. Rank marks are the same in every language,
+// Number cards are drawn here rather than taken from any card artwork. Rank marks are the same in every language,
 // so they are not translated.
 const RANKS = ["", "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
 
-/** Face is a face-up card: its rank in the corner and its suit in the middle. label is its grid letter. */
-function Face({ card, label, small = false }: { card: Card; label?: string; small?: boolean }) {
+// The duck cards are the maintainer's pictures: one per court rank, shared by all four suits, and the ace of spades.
+const PICTURES = {
+  jack: "/mascot/card-jack.png",
+  queen: "/mascot/card-queen.png",
+  king: "/mascot/card-king.png",
+  aceOfSpades: "/mascot/card-ace-spades.png",
+};
+
+function picture(card: Card): string | null {
+  if (card.rank === 11) return PICTURES.jack;
+  if (card.rank === 12) return PICTURES.queen;
+  if (card.rank === 13) return PICTURES.king;
+  if (card.rank === 1 && card.suit === "spades") return PICTURES.aceOfSpades;
+  return null;
+}
+
+/** Face is a face-up card. A large card is laid out like a printed one: the rank with its suit under it in the top
+ * left corner, the same index turned upside down in the bottom right, and the suit or the duck picture in the middle.
+ * Faces carry no grid letter: the letters label the face-down cards, and a face is recognised by the card itself.
+ * Small cards are too small for a second index or a picture, so they show the rank and the suit only. */
+function Face({ card, small = false }: { card: Card; small?: boolean }) {
   const red = card.suit === "hearts" || card.suit === "diamonds";
+  const color = { color: red ? "var(--color-bad)" : "var(--color-ink)" };
+  if (small) {
+    return (
+      <div className="relative aspect-[5/7] w-full rounded-lg border-2 border-ink bg-card" style={color} data-card={`${card.rank}-${card.suit}`}>
+        <span className="absolute top-0.5 left-1 font-display text-sm font-bold leading-none">{RANKS[card.rank]}</span>
+        <SuitIcon suit={card.suit} className="absolute inset-0 m-auto size-1/2 translate-y-1" />
+      </div>
+    );
+  }
+  const src = picture(card);
   return (
     <div
-      className={`relative aspect-[5/7] w-full rounded-lg border-ink bg-card ${small ? "border-2" : "border-[3px]"}`}
-      style={{ color: red ? "var(--color-bad)" : "var(--color-ink)" }}
+      className="relative aspect-[5/7] w-full overflow-hidden rounded-lg border-[3px] border-ink bg-card"
+      style={color}
       data-card={`${card.rank}-${card.suit}`}
     >
-      <span className={`absolute top-0.5 left-1 font-display font-bold leading-none ${small ? "text-sm" : "text-lg"}`}>
-        {RANKS[card.rank]}
-      </span>
-      <SuitIcon suit={card.suit} className={`absolute inset-0 m-auto ${small ? "size-1/2 translate-y-1" : "size-1/2 translate-y-1.5"}`} />
-      {label && (
-        <span className="absolute right-1 bottom-0.5 text-[0.65rem] font-black leading-none text-muted">{label}</span>
+      {src ? (
+        <span className="absolute inset-x-[22%] inset-y-[4%]">
+          <img src={src} alt="" className="pointer-events-none size-full object-contain select-none" draggable={false} />
+        </span>
+      ) : (
+        <SuitIcon suit={card.suit} className="absolute inset-0 m-auto size-[45%]" />
       )}
+      <Index card={card} />
+      <Index card={card} flipped />
     </div>
+  );
+}
+
+/** Index is a corner mark: the rank with the suit under it. The flipped one sits in the opposite corner upside down,
+ * so the card reads the same either way up. */
+function Index({ card, flipped = false }: { card: Card; flipped?: boolean }) {
+  return (
+    <span className={`absolute flex flex-col items-center gap-0.5 ${flipped ? "right-1 bottom-1 rotate-180" : "top-1 left-1"}`}>
+      <span className="font-display text-base font-bold leading-none tracking-tighter">{RANKS[card.rank]}</span>
+      <SuitIcon suit={card.suit} className="size-2.5" />
+    </span>
   );
 }
 
