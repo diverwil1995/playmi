@@ -126,7 +126,7 @@ backend/
   internal/realtime/      WebSocket upgrade, read and write loops, heartbeat, close codes
   internal/room/          room goroutine, players, owner, timers, coalescing; no networking
   internal/game/          game interface, shared scoring and elimination
-    quiz/  flagmemory/
+    quiz/  flagmemory/  dejapoke/
   internal/content/       embedded questions and flag data
   internal/web/           the frontend's static export embedded in the binary, compressed once at startup
   internal/archtest/      layering and repository rule checks
