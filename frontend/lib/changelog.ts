@@ -12,7 +12,7 @@ export type Release = { version: string; date: string; items: string[] };
 
 const CHANGELOGS: Record<Language, Release[]> = { "zh-TW": zh, en };
 
-/** changelog is the changelog in the language in use. Both languages list the same versions. */
+/** changelog is the changelog in the language in use. Both languages list the same versions (archtest checks it). */
 export function changelog(): Release[] {
   return CHANGELOGS[language()];
 }

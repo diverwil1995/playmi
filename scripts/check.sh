@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Runs every check that CI runs except the browser tests (scripts/e2e.sh). Run it before asking for a commit.
+# Runs every check that CI runs except the browser tests (scripts/e2e.sh). Run it and the doc-sync skill before
+# asking for a commit.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"

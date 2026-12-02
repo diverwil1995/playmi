@@ -128,9 +128,10 @@ backend/
   internal/game/          game interface, shared scoring and elimination
     quiz/  flagmemory/
   internal/content/       embedded questions and flag data
-  internal/archtest/      layering checks
+  internal/archtest/      layering and repository rule checks
 frontend/                 Next.js app: app/ pages, games/<name>/, lib/, messages/ (all UI text), e2e/
 .claude/skills/verify/    how to verify a change in the browsers; features/ maps what players see to tests
+.claude/skills/doc-sync/  before a commit: which documents, comments and player-facing texts the change affects
 docs/
   games/                  rulebooks
   todo.md                 open questions and roadmap
@@ -175,9 +176,9 @@ runs one. The IDs are defined in `.claude/skills/verify/features/`.
 `scripts/check.sh` runs everything CI runs except the browser tests: pinned actions, the feature map matching the
 browser tests' tags, `go mod tidy`, generated code up to date, golangci-lint (gofumpt and vet included), tests with
 the race detector in random order, govulncheck, the frontend typecheck, static build and npm audit, and gitleaks.
-Run it before asking for a commit. CI also runs `scripts/e2e.sh`. Each Go tool is pinned in its own modfile under
-`backend/tools/`; run one directly with `go tool -modfile=tools/<name>.mod <name>`. Frontend packages are pinned to
-exact versions.
+Run it and the doc-sync skill before asking for a commit; doc-sync's edits go into the commit that caused them. CI
+also runs `scripts/e2e.sh`. Each Go tool is pinned in its own modfile under `backend/tools/`; run one directly with
+`go tool -modfile=tools/<name>.mod <name>`. Frontend packages are pinned to exact versions.
 
 After cloning, enable the pre-commit hook that blocks secrets: `git config core.hooksPath .githooks`.
 
