@@ -20,6 +20,9 @@ if grep -rnE '^\s*-?\s*uses:' "$root/.github" | grep -vE 'uses:\s*[^@]+@[0-9a-f]
   exit 1
 fi
 
+step "every sub-feature in the verify skill's feature map has a browser test"
+"$root/scripts/check-features.sh"
+
 step "go mod tidy"
 go mod tidy -diff
 

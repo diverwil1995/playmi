@@ -42,7 +42,7 @@ Settled: no license for now (all rights reserved); the rest are recorded in CLAU
 
 ## To verify
 
-- [ ] The timer bar seam check (frontend/e2e/room.spec.ts) has not been seen to fail: the seam appeared only on
+- [ ] The timer bar seam check (frontend/e2e/quiz.spec.ts) has not been seen to fail: the seam appeared only on
   iPhone (WebKit), and Chromium draws both earlier layered bars without it. Confirm in CI that the iphone project
   fails with a layered fill
 - [ ] Browser tests on WebKit: the Playwright WebKit build for macOS 14 does not run with Playwright 1.65, so the

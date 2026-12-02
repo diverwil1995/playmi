@@ -130,6 +130,7 @@ backend/
   internal/content/       embedded questions and flag data
   internal/archtest/      layering checks
 frontend/                 Next.js app: app/ pages, games/<name>/, lib/, messages/ (all UI text), e2e/
+.claude/skills/verify/    how to verify a change in the browsers; features/ maps what players see to tests
 docs/
   games/                  rulebooks
   todo.md                 open questions and roadmap
@@ -140,7 +141,8 @@ rooms. `httpapi` alone handles the cookie and passes the token on. `room` hands 
 outbox, a replaced signal, send and close) and never sees the WebSocket, so a ping timeout reaches it as an ordinary
 close. Views leave `room` as structs; the write loop in `realtime` encodes them.
 Adding a game touches only its rulebook, `backend/internal/game/<name>`, `frontend/games/<name>`, one registration
-line in `cmd/server` and one in `frontend/games/registry.tsx`.
+line in `cmd/server`, one in `frontend/games/registry.tsx`, and its feature file and spec
+(`.claude/skills/verify/features/<name>.md`, `frontend/e2e/<name>.spec.ts`).
 
 ---
 
@@ -167,11 +169,15 @@ scripts/e2e.sh --project=android                 # browser tests; first run: npx
 `frontend/lib/api.gen.ts` are generated from it and never edited by hand. WebSocket views have no schema yet:
 `frontend/lib/views.ts` and `frontend/games/<name>/views.ts` mirror the Go structs by hand.
 
-`scripts/check.sh` runs everything CI runs except the browser tests: pinned actions, `go mod tidy`, generated code
-up to date, golangci-lint (gofumpt and vet included), tests with the race detector in random order, govulncheck,
-the frontend typecheck, static build and npm audit, and gitleaks. Run it before asking for a commit. CI also runs
-`scripts/e2e.sh`. Each Go tool is pinned in its own modfile under `backend/tools/`; run one directly with
-`go tool -modfile=tools/<name>.mod <name>`. Frontend packages are pinned to exact versions.
+Each browser test is tagged with the sub-feature IDs it drives (`{ tag: "@Q3" }`); `scripts/e2e.sh --grep @Q3`
+runs one. The IDs are defined in `.claude/skills/verify/features/`.
+
+`scripts/check.sh` runs everything CI runs except the browser tests: pinned actions, the feature map matching the
+browser tests' tags, `go mod tidy`, generated code up to date, golangci-lint (gofumpt and vet included), tests with
+the race detector in random order, govulncheck, the frontend typecheck, static build and npm audit, and gitleaks.
+Run it before asking for a commit. CI also runs `scripts/e2e.sh`. Each Go tool is pinned in its own modfile under
+`backend/tools/`; run one directly with `go tool -modfile=tools/<name>.mod <name>`. Frontend packages are pinned to
+exact versions.
 
 After cloning, enable the pre-commit hook that blocks secrets: `git config core.hooksPath .githooks`.
 
@@ -204,3 +210,4 @@ After cloning, enable the pre-commit hook that blocks secrets: `git config core.
 | `docs/games/deja-poke.md` | Deja Poke rulebook | Working on Deja Poke |
 | `docs/design.md` | Visual design: style, tokens, type, mascot | Working on the frontend's look |
 | `docs/todo.md` | Open questions, roadmap | Planning the next step |
+| `.claude/skills/verify/features/README.md` | Feature map: what players see, how to reach and test it | Verifying a change players can see; finding a feature by what is on screen |
