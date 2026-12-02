@@ -1,0 +1,33 @@
+# Fly.io. Rooms live in this one machine's memory, so it runs alone and never stops: a second machine would not
+# know the first one's rooms, and a stopped one would end every game. The first deploy used `fly deploy --ha=false`
+# so Fly created one machine instead of two; every deploy ends the games in progress (decision 5).
+app = "playmi-wilson"
+primary_region = "nrt"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "off"
+  auto_start_machines = false
+  min_machines_running = 1
+
+  # Players hold WebSockets, so the limit counts connections. One machine means nowhere to move extra load: the
+  # hard limit only protects it, at about 20 full rooms; tune it after the load test.
+  [http_service.concurrency]
+    type = "connections"
+    soft_limit = 1000
+    hard_limit = 1000
+
+  [[http_service.checks]]
+    grace_period = "10s"
+    interval = "30s"
+    method = "GET"
+    path = "/livez"
+    timeout = "5s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"

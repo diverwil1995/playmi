@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-29",
+  "updated": "2026-12-02",
   "title": "Privacy Policy",
   "intro": "playmi is a non-profit service built by one person for friends to play mini games together on their phones. This page explains what data it handles and how.",
   "sections": [
@@ -30,6 +30,12 @@
         "Room data lives only in the server's memory, never in a database or a file. It is gone when the room closes, when everyone has left for a while, or when the server restarts.",
         "When you leave a room or the host removes you, your nickname and identifier are deleted from the room at once; points you scored stay on that match's leaderboard until the room closes.",
         "The server's logs contain only operational details such as room codes, never nicknames or answers."
+      ]
+    },
+    {
+      "title": "Where the server runs",
+      "items": [
+        "The server runs on Fly.io in Tokyo, Japan. Fly.io carries the traffic between your phone and the server and may keep standard technical logs, such as IP addresses, under its own privacy policy."
       ]
     },
     {

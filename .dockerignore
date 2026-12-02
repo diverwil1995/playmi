@@ -1,0 +1,13 @@
+# Keeps local builds and secrets out of the image build context; the Dockerfile builds both parts itself.
+.git
+.env
+.env.*
+**/node_modules
+frontend/.next
+frontend/.next-e2e
+frontend/out
+frontend/test-results
+frontend/playwright-report
+backend/bin
+backend/internal/web/dist/*
+!backend/internal/web/dist/.gitkeep

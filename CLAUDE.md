@@ -111,7 +111,7 @@ The interface is settled while building quiz and checked again with flag memory.
 | Backend | Go, chi, OpenAPI with oapi-codegen, WebSocket (coder/websocket) | In place |
 | Frontend | Next.js static export, React, Tailwind CSS, Playwright; shadcn/ui when a component needs it | In place; embedded in the binary by `scripts/build.sh` |
 | Database | PostgreSQL, pgx, sqlc, goose | Planned, after the MVP |
-| Hosting | Fly.io, GitHub Actions | Planned |
+| Hosting | Fly.io, GitHub Actions | One Fly.io machine (`fly.toml`, `Dockerfile`); deploying from CI is planned |
 
 ---
 
@@ -181,6 +181,14 @@ the race detector in random order, govulncheck, the frontend typecheck, static b
 Run it and the doc-sync skill before asking for a commit; doc-sync's edits go into the commit that caused them. CI
 also runs `scripts/e2e.sh`. Each Go tool is pinned in its own modfile under `backend/tools/`; run one directly with
 `go tool -modfile=tools/<name>.mod <name>`. Frontend packages are pinned to exact versions.
+
+Production is one always-on Fly.io machine; `fly.toml` says why. The `Dockerfile` builds the static export and
+embeds it like `scripts/build.sh`. A deploy replaces the machine and ends every game in progress (decision 5),
+so deploy when nobody is playing:
+
+```bash
+fly deploy --remote-only                         # from the repository root; builds on Fly, not locally
+```
 
 After cloning, enable the pre-commit hook that blocks secrets: `git config core.hooksPath .githooks`.
 
