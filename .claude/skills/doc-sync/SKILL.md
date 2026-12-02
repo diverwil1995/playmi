@@ -10,12 +10,14 @@ Report to the maintainer in the language they use; everything written to files i
 
 ## 1. Range
 
-- With an argument, use it as the git range; a single commit such as `HEAD~1` means `HEAD~1..HEAD`
-- Without one: `git fetch origin`, then `origin/main..HEAD` **plus** what is not committed yet (`git diff HEAD`,
-  untracked files)
-- An empty range: say there is nothing to check and stop
+- Without an argument: what is not committed yet (`git diff HEAD`, untracked files). doc-sync runs before each
+  commit, so earlier commits were checked when they were made
+- With one, use it as the git range, to check commits that were made without doc-sync; a single commit such as
+  `HEAD~1` means `HEAD~1..HEAD`
+- Nothing in range: say there is nothing to check and stop
 
-Read `git log --format='%h %s' <range>` and `git diff --stat <range>`, then the diffs that matter. A range that only
+Read `git diff --stat` for the range (and `git log --format='%h %s' <range>` when it has commits), then the diffs
+that matter. A range that only
 touches `*.md` still gets step 3 (do the documents contradict each other, do the sections they cite still exist);
 the other steps may be skipped.
 
@@ -86,7 +88,7 @@ re-check those by hand, but do check that the wording says the same in both lang
 ## 6. Report
 
 ```
-## doc-sync: <range> (<n> commits, plus uncommitted changes)
+## doc-sync: <uncommitted changes, or the range>
 
 ### To change
 1. <file>: <what is wrong or missing> -> <proposed edit> (belongs with <commit or "uncommitted">)
@@ -110,8 +112,8 @@ not into a separate documentation commit:
 
 | The causing change is | Do |
 |---|---|
-| Not committed yet | Make the edit; it goes into the same commit when the maintainer asks for one |
-| Committed, not pushed | `git commit --fixup=<sha>` for each causing commit, then the command below |
+| Not committed yet (the usual case) | Make the edit; it goes into the same commit when the maintainer asks for one |
+| Committed, not pushed (a range was given) | `git commit --fixup=<sha>` for each causing commit, then the command below |
 | Already pushed | Never rewrite pushed history (the repository is public and CI has run on it): one `docs:` commit |
 
 The rebase that folds the fixups in runs without an editor:
