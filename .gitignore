@@ -20,6 +20,9 @@ CLAUDE.local.md
 
 # Go
 /backend/bin/
+# The frontend build, copied in before go build
+/backend/internal/web/dist/*
+!/backend/internal/web/dist/.gitkeep
 *.test
 *.out
 coverage.*

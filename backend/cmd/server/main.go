@@ -22,6 +22,7 @@ import (
 	"github.com/diverwil1995/playmi/internal/httpapi"
 	"github.com/diverwil1995/playmi/internal/realtime"
 	"github.com/diverwil1995/playmi/internal/room"
+	"github.com/diverwil1995/playmi/internal/web"
 )
 
 func main() {
@@ -54,8 +55,13 @@ func run() error {
 		Realtime:      realtime.DefaultConfig,
 	}
 	// In development the pages come from the Next.js dev server behind this one, so the phone sees a single
-	// origin: the cookie, the WebSocket origin check and the URLs are the same as in production.
-	if dev := os.Getenv("FRONTEND_DEV_URL"); dev != "" {
+	// origin: the cookie, the WebSocket origin check and the URLs are the same as in production. Otherwise they
+	// come from the build embedded in the binary, if there is one.
+	if dev := os.Getenv("FRONTEND_DEV_URL"); dev == "" {
+		if api.Frontend, err = web.Handler(); err != nil {
+			return err
+		}
+	} else {
 		target, err := url.Parse(dev)
 		if err != nil {
 			return fmt.Errorf("FRONTEND_DEV_URL: %w", err)

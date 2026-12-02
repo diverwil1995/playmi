@@ -109,7 +109,7 @@ The interface is settled while building quiz and checked again with flag memory.
 | Part | Choice | Status |
 |---|---|---|
 | Backend | Go, chi, OpenAPI with oapi-codegen, WebSocket (coder/websocket) | In place |
-| Frontend | Next.js static export, React, Tailwind CSS, Playwright; shadcn/ui when a component needs it | In place, served only in development |
+| Frontend | Next.js static export, React, Tailwind CSS, Playwright; shadcn/ui when a component needs it | In place; embedded in the binary by `scripts/build.sh` |
 | Database | PostgreSQL, pgx, sqlc, goose | Planned, after the MVP |
 | Hosting | Fly.io, GitHub Actions | Planned |
 
@@ -128,6 +128,7 @@ backend/
   internal/game/          game interface, shared scoring and elimination
     quiz/  flagmemory/
   internal/content/       embedded questions and flag data
+  internal/web/           the frontend's static export embedded in the binary, compressed once at startup
   internal/archtest/      layering and repository rule checks
 frontend/                 Next.js app: app/ pages, games/<name>/, lib/, messages/ (all UI text), e2e/
 .claude/skills/verify/    how to verify a change in the browsers; features/ maps what players see to tests
@@ -157,7 +158,8 @@ cd backend && FRONTEND_DEV_URL=http://localhost:3000 INSECURE_COOKIES=1 go run .
 Open http://localhost:8080, or http://<this machine's LAN address>:8080 on a phone on the same Wi-Fi. The Go
 server answers the API and the WebSocket and proxies every other path to `next dev`, so pages, cookies and the
 WebSocket origin check behave as in production. `INSECURE_COOKIES=1` is needed because the local network is plain
-HTTP. Without `FRONTEND_DEV_URL` the server answers only the API.
+HTTP. Without `FRONTEND_DEV_URL` the server serves the pages embedded by `scripts/build.sh` (which writes
+`backend/bin/server`), or only the API when built without them.
 
 ```bash
 cd backend && go test -race ./...

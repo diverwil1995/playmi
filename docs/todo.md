@@ -18,8 +18,7 @@ Settled: no license for now (all rights reserved); the rest are recorded in CLAU
 - [ ] 1. Rooms, WebSocket, reconnect, quiz (no database, no login).
   Done when 5 real phones finish a game and a locked phone recovers mid-game
 - [ ] 2. CI, deployment, monitoring, load test with 50 bots. Done when a group of friends has played it.
-  Deployment includes embedding the frontend's static export in the Go binary (today it is served only through
-  `next dev`) and adding the hosting provider and region to the privacy policy
+  Deployment includes adding the hosting provider and region to the privacy policy
 - [ ] 3. Flag memory, as a check of the game interface. Done when it needs no change in `room`.
   Built before step 2 (maintainer's choice, 2026-11-29): the game design is played first
 - [ ] 4. Login, custom questions, moderator mode, results (PostgreSQL)
@@ -55,8 +54,8 @@ Settled: no license for now (all rights reserved); the rest are recorded in CLAU
   that arrives between two quick taps resets the panel to the older settings for a moment, and a third tap in
   that moment builds on them. Rare with one owner; fix if playtesting shows it
 - [ ] Flag images: the 271 SVGs of flag-icons 7.6.0 are in `frontend/public/flags`, 2.6 MB in all; one flag is
-  7.1 KB on average and 2.4 KB gzipped, but those with coats of arms are far larger (Serbia 181 KB, 51 KB
-  gzipped). Serve them compressed with long-lived caching, consider svgo, and measure the per-round total again
+  7.1 KB on average and 2.4 KB gzipped, but those with coats of arms are far larger (Serbia 181 KB, 49 KB
+  gzipped). The server sends them gzipped with an ETag; consider svgo, and measure the per-round total again
   after any change
 - [ ] Later: distractors that look more alike in later rounds, for example by dominant colors read from the SVGs
 

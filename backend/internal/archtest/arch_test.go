@@ -20,7 +20,7 @@ const internal = "github.com/diverwil1995/playmi/internal/"
 
 // layers lists every top-level directory under internal/. Each game lives in its own directory under game/.
 var layers = map[string]bool{
-	"archtest": true, "content": true, "game": true, "httpapi": true, "realtime": true, "room": true,
+	"archtest": true, "content": true, "game": true, "httpapi": true, "realtime": true, "room": true, "web": true,
 }
 
 // forbiddenImports lists, per directory, the import paths (including everything below them)
@@ -36,6 +36,8 @@ var forbiddenImports = map[string][]string{
 	"room": {"net", "database/sql", "encoding/json", internal + "httpapi", internal + "realtime"},
 	// httpapi -> realtime; the reverse would make a cycle and spread the cookie over two places.
 	"realtime": {internal + "httpapi"},
+	// The pages know nothing of rooms or games; cmd/server hands them to httpapi as a plain http.Handler.
+	"web": {internal + "content", internal + "game", internal + "httpapi", internal + "realtime", internal + "room"},
 }
 
 // clockFuncs read or wait on the system clock. Games receive the time as an argument instead.
