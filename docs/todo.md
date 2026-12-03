@@ -18,7 +18,7 @@ Settled: no license for now (all rights reserved); the rest are recorded in CLAU
 - [ ] 1. Rooms, WebSocket, reconnect, quiz (no database, no login).
   Done when 5 real phones finish a game and a locked phone recovers mid-game
 - [ ] 2. CI, deployment, monitoring, load test with 50 bots. Done when a group of friends has played it.
-  Deployed by hand to one Fly.io machine in Tokyo; left: deploying from CI, monitoring, the load test. Deploys
+  One Fly.io machine in Tokyo; CI deploys every push to main. Left: the load test, monitoring. Deploys
   that do not end running games need draining (new rooms go to a new machine, the old one stops when its rooms
   close) and a directory of which machine holds each room; recovering from a crash needs step 5
 - [ ] 3. Flag memory, as a check of the game interface. Done when it needs no change in `room`.

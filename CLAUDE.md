@@ -111,7 +111,7 @@ The interface is settled while building quiz and checked again with flag memory.
 | Backend | Go, chi, OpenAPI with oapi-codegen, WebSocket (coder/websocket) | In place |
 | Frontend | Next.js static export, React, Tailwind CSS, Playwright; shadcn/ui when a component needs it | In place; embedded in the binary by `scripts/build.sh` |
 | Database | PostgreSQL, pgx, sqlc, goose | Planned, after the MVP |
-| Hosting | Fly.io, GitHub Actions | One Fly.io machine (`fly.toml`, `Dockerfile`); deploying from CI is planned |
+| Hosting | Fly.io, GitHub Actions | One Fly.io machine (`fly.toml`, `Dockerfile`); CI deploys every push to main |
 
 ---
 
@@ -175,16 +175,18 @@ scripts/e2e.sh --project=android                 # browser tests; first run: npx
 Each browser test is tagged with the sub-feature IDs it drives (`{ tag: "@Q3" }`); `scripts/e2e.sh --grep @Q3`
 runs one. The IDs are defined in `.claude/skills/verify/features/`.
 
-`scripts/check.sh` runs everything CI runs except the browser tests: pinned actions, the feature map matching the
-browser tests' tags, `go mod tidy`, generated code up to date, golangci-lint (gofumpt and vet included), tests with
-the race detector in random order, govulncheck, the frontend typecheck, static build and npm audit, and gitleaks.
-Run it and the doc-sync skill before asking for a commit; doc-sync's edits go into the commit that caused them. CI
-also runs `scripts/e2e.sh`. Each Go tool is pinned in its own modfile under `backend/tools/`; run one directly with
-`go tool -modfile=tools/<name>.mod <name>`. Frontend packages are pinned to exact versions.
+`scripts/check.sh` runs everything CI runs except the browser tests: pinned actions, CI's Playwright image matching
+`@playwright/test`, the feature map matching the browser tests' tags, `go mod tidy`, generated code up to date,
+golangci-lint (gofumpt and vet included), tests with the race detector in random order, govulncheck, the frontend
+typecheck, static build and npm audit, and gitleaks. Run it and the doc-sync skill before asking for a commit;
+doc-sync's edits go into the commit that caused them. CI also runs `scripts/e2e.sh`. Each Go tool is pinned in its
+own modfile under `backend/tools/`; run one directly with `go tool -modfile=tools/<name>.mod <name>`. Frontend
+packages are pinned to exact versions.
 
 Production is one always-on Fly.io machine; `fly.toml` says why. The `Dockerfile` builds the static export and
-embeds it like `scripts/build.sh`. A deploy replaces the machine and ends every game in progress (decision 5),
-so deploy when nobody is playing:
+embeds it like `scripts/build.sh`. CI deploys every push to main once the checks and browser tests pass. A deploy
+replaces the machine and ends every game in progress (decision 5), so push to main only when nobody is playing.
+Deploying by hand does the same:
 
 ```bash
 fly deploy --remote-only                         # from the repository root; builds on Fly, not locally

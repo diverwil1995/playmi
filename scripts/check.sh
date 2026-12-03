@@ -21,6 +21,14 @@ if grep -rnE '^\s*-?\s*uses:' "$root/.github" | grep -vE 'uses:\s*[^@]+@[0-9a-f]
   exit 1
 fi
 
+step "CI's Playwright image matches @playwright/test"
+image="$(grep -oE 'mcr\.microsoft\.com/playwright:v[0-9.]+' "$root/.github/workflows/ci.yml" | sed 's/.*:v//')"
+package="$(grep -oE '"@playwright/test": "[0-9.]+"' "$root/frontend/package.json" | grep -oE '[0-9]+\.[0-9.]+')"
+if [ "$image" != "$package" ]; then
+  echo "ci.yml uses the Playwright $image image but frontend/package.json pins $package; change the image tag and digest"
+  exit 1
+fi
+
 step "every sub-feature in the verify skill's feature map has a browser test"
 "$root/scripts/check-features.sh"
 
