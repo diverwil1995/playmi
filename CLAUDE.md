@@ -120,7 +120,7 @@ The interface is settled while building quiz and checked again with flag memory.
 ```
 backend/
   cmd/server/             server entry point
-  cmd/bot/                simulated players for load tests (planned)
+  cmd/bot/                simulated players for load tests
   api/                    openapi.yaml (HTTP routes and types); WebSocket message schema (planned)
   internal/httpapi/       routes, create and join, the player cookie
   internal/realtime/      WebSocket upgrade, read and write loops, heartbeat, close codes
@@ -190,6 +190,14 @@ Deploying by hand does the same:
 
 ```bash
 fly deploy --remote-only                         # from the repository root; builds on Fly, not locally
+```
+
+`cmd/bot` load-tests a server with simulated phones that play a whole match at a human pace and report how
+long each action takes to show up in a view. Run it against production only when nobody is playing, and read
+CPU and memory for the same minutes in Fly's Grafana:
+
+```bash
+cd backend && go run ./cmd/bot -url https://playmi-wilson.fly.dev -game flagmemory -players 50
 ```
 
 After cloning, enable the pre-commit hook that blocks secrets: `git config core.hooksPath .githooks`.

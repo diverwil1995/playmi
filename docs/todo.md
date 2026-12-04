@@ -18,7 +18,10 @@ Settled: no license for now (all rights reserved); the rest are recorded in CLAU
 - [ ] 1. Rooms, WebSocket, reconnect, quiz (no database, no login).
   Done when 5 real phones finish a game and a locked phone recovers mid-game
 - [ ] 2. CI, deployment, monitoring, load test with 50 bots. Done when a group of friends has played it.
-  One Fly.io machine in Tokyo; CI deploys every push to main. Left: the load test, monitoring. Deploys
+  One Fly.io machine in Tokyo; CI deploys every push to main. Left: monitoring. `cmd/bot` on 2026-12-03, three
+  rooms of 50 playing flag memory at once: p95 from action to view 226 ms, CPU at most 9% of one core (a
+  shared-cpu-1x machine may use 6.25% for as long as it likes and bursts above that), 85 MB of memory, no
+  disconnects. Loading a round's images took up to 4.5 s with 150 bots on one laptop's connection. Deploys
   that do not end running games need draining (new rooms go to a new machine, the old one stops when its rooms
   close) and a directory of which machine holds each room; recovering from a crash needs step 5
 - [ ] 3. Flag memory, as a check of the game interface. Done when it needs no change in `room`.
