@@ -8,6 +8,8 @@ import { RankLine } from "@/games/RankLine";
 import type { ScreenProps, SettingsProps } from "@/games/registry";
 import { t, type MessageKey } from "@/lib/i18n";
 import { useRemainingMs } from "@/lib/useCountdown";
+import { Back, Face, PICTURES } from "./cards";
+import { reasonText } from "./reason";
 import { CHOICES, PICKS, letter, type Card, type Category, type DejaPokeView, type Pairing } from "./views";
 
 /** Each series length has its own name, and the typecheck fails when a choice lacks one. */
@@ -217,6 +219,9 @@ function Reveal({ view, you }: { view: DejaPokeView; you: string }) {
           data-testid="outcome"
         >
           <p className="ink-text-sm font-display text-2xl font-bold">{t(`dejapoke.outcome.${r.outcome}`)}</p>
+          <p className="mt-1 text-sm font-bold" data-testid="reason">
+            {r.outcome === "loss" ? reasonText(r.reason, r.theirHand, r.yourHand) : reasonText(r.reason, r.yourHand, r.theirHand)}
+          </p>
           {view.series && <p className="mt-1 font-bold">{t(`dejapoke.series.${view.series}`)}</p>}
           {r.byTies && <p className="mt-1 text-sm font-bold">{t("dejapoke.byTies")}</p>}
         </div>
@@ -358,107 +363,5 @@ function OrderBadge({ n }: { n: number }) {
     <span className="absolute -top-1.5 -right-1.5 grid size-6 place-items-center rounded-full border-2 border-ink bg-mint text-xs font-black">
       {n}
     </span>
-  );
-}
-
-// Number cards are drawn here rather than taken from any card artwork. Rank marks are the same in every language,
-// so they are not translated.
-const RANKS = ["", "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
-
-// The duck cards are the maintainer's pictures: one per court rank, shared by all four suits, and the ace of spades.
-const PICTURES = {
-  jack: "/mascot/card-jack.png",
-  queen: "/mascot/card-queen.png",
-  king: "/mascot/card-king.png",
-  aceOfSpades: "/mascot/card-ace-spades.png",
-};
-
-function picture(card: Card): string | null {
-  if (card.rank === 11) return PICTURES.jack;
-  if (card.rank === 12) return PICTURES.queen;
-  if (card.rank === 13) return PICTURES.king;
-  if (card.rank === 1 && card.suit === "spades") return PICTURES.aceOfSpades;
-  return null;
-}
-
-/** Face is a face-up card. A large card is laid out like a printed one: the rank with its suit under it in the top
- * left corner, the same index turned upside down in the bottom right, and the suit or the duck picture in the middle.
- * Faces carry no grid letter: the letters label the face-down cards, and a face is recognised by the card itself.
- * Small cards are too small for a second index or a picture, so they show the rank and the suit only. */
-function Face({ card, small = false }: { card: Card; small?: boolean }) {
-  const red = card.suit === "hearts" || card.suit === "diamonds";
-  const color = { color: red ? "var(--color-bad)" : "var(--color-ink)" };
-  if (small) {
-    return (
-      <div className="relative aspect-[5/7] w-full rounded-lg border-2 border-ink bg-card" style={color} data-card={`${card.rank}-${card.suit}`}>
-        <span className="absolute top-0.5 left-1 font-display text-sm font-bold leading-none">{RANKS[card.rank]}</span>
-        <SuitIcon suit={card.suit} className="absolute inset-0 m-auto size-1/2 translate-y-1" />
-      </div>
-    );
-  }
-  const src = picture(card);
-  return (
-    <div
-      className="relative aspect-[5/7] w-full overflow-hidden rounded-lg border-[3px] border-ink bg-card"
-      style={color}
-      data-card={`${card.rank}-${card.suit}`}
-    >
-      {src ? (
-        <span className="absolute inset-x-[22%] inset-y-[4%]">
-          <img src={src} alt="" className="pointer-events-none size-full object-contain select-none" draggable={false} />
-        </span>
-      ) : (
-        <SuitIcon suit={card.suit} className="absolute inset-0 m-auto size-[45%]" />
-      )}
-      <Index card={card} />
-      <Index card={card} flipped />
-    </div>
-  );
-}
-
-/** Index is a corner mark: the rank with the suit under it. The flipped one sits in the opposite corner upside down,
- * so the card reads the same either way up. */
-function Index({ card, flipped = false }: { card: Card; flipped?: boolean }) {
-  return (
-    <span className={`absolute flex flex-col items-center gap-0.5 ${flipped ? "right-1 bottom-1 rotate-180" : "top-1 left-1"}`}>
-      <span className="font-display text-base font-bold leading-none tracking-tighter">{RANKS[card.rank]}</span>
-      <SuitIcon suit={card.suit} className="size-2.5" />
-    </span>
-  );
-}
-
-/** Back is a face-down card showing its grid letter. */
-function Back({ label, chosen }: { label: string; chosen: boolean }) {
-  return (
-    <div
-      className={`grid aspect-[5/7] w-full place-items-center rounded-lg border-[3px] border-ink ${
-        chosen ? "bg-sun shadow-[0_3px_0_var(--color-ink)]" : "bg-grape"
-      }`}
-      style={chosen ? undefined : { backgroundImage: "radial-gradient(var(--color-lilac-deep) 1.5px, transparent 1.5px)", backgroundSize: "10px 10px" }}
-    >
-      <span className="ink-text-sm font-display text-2xl font-bold text-card">{label}</span>
-    </div>
-  );
-}
-
-function SuitIcon({ suit, className }: { suit: Card["suit"]; className: string }) {
-  return (
-    <svg viewBox="0 0 100 100" className={className} fill="currentColor" aria-hidden>
-      {suit === "diamonds" && <path d="M50 4 L88 50 L50 96 L12 50 Z" />}
-      {suit === "hearts" && (
-        <path d="M50 90 C22 68 6 52 6 32 C6 17 17 7 30 7 C39 7 46 12 50 20 C54 12 61 7 70 7 C83 7 94 17 94 32 C94 52 78 68 50 90 Z" />
-      )}
-      {suit === "spades" && (
-        <path d="M50 4 C78 28 94 44 94 60 C94 74 84 82 72 82 C64 82 57 78 53 72 C54 82 58 90 65 96 L35 96 C42 90 46 82 47 72 C43 78 36 82 28 82 C16 82 6 74 6 60 C6 44 22 28 50 4 Z" />
-      )}
-      {suit === "clubs" && (
-        <>
-          <circle cx="50" cy="28" r="20" />
-          <circle cx="27" cy="58" r="20" />
-          <circle cx="73" cy="58" r="20" />
-          <path d="M45 55 C45 74 41 87 33 96 L67 96 C59 87 55 74 55 55 Z" />
-        </>
-      )}
-    </svg>
   );
 }

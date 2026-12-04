@@ -13,10 +13,13 @@ to make the best hand with the shared cards. Winners go on until one is left. Ru
 - D5 Submit, and the count of who has submitted
 - D6 Reveal: the 16 cards, both hands and the outcome
 - D7 Next hand of a series, next round, the bye and the end of the match. Not driven: needs three or more phones or several hands; backend/internal/game tests cover the rules.
+- D8 Rules: "How to play" in the lobby and on the game screen opens the rules over the room; the rules page; the "which hand wins" quiz
+- D9 Reveal reason: one line under the outcome says what decided the hand
 
 ## How to get to it (player's view)
 
 - Lobby, owner taps `game-dejapoke`, then `setting-<key>-<value>` buttons, then `start`
+- D8: `rules-open` in the lobby or below the game screen; or home footer `rules-link` -> `rules-dejapoke`
 
 ## Driving it
 
@@ -31,8 +34,15 @@ Preconditions: `twoPhonesInARoom`.
 - D5: Alice picks `back-0..2` and `submit` -> Bob's `done` is `t("dejapoke.done", { done: 1, online: 2 })`
 - D6: Bob submits -> both `dejapoke-reveal` with `outcome`, `revealed-cards` (16 items) and 6 `[data-card]` in `hands`
 - D7: a bye shows `bye`; the end shows `dejapoke-finished`
+- D8: Bob taps `rules-open` in the lobby -> `rules-sheet` with `ladder` (9 items) -> `rules-close` -> the lobby again.
+  On the rules page, `quiz-1-a` -> `quiz-1-result` is `t("dejapoke.rules.quiz.right")` and `quiz-score` appears;
+  `quiz-4-a` -> `quiz-4-result` is `t("dejapoke.rules.quiz.wrong")`
+- D9: in D6's reveal both phones show a non-empty `reason`
 
 ## Gotchas
+
+- The quiz answers come from `frontend/games/dejapoke/examples.json`: changing its order changes which `quiz-N` is
+  right, and the Go test `TestRulesExamples` fails when an example's winner or reason is wrong
 
 - Counting `[data-card]` during the pick is the hidden-information check (rulebook: Fairness): a face that leaks
   into the view shows up as an extra card

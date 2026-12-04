@@ -33,6 +33,12 @@ export type Category =
   | "fourOfAKind"
   | "straightFlush";
 
+/** Reason is what decided a hand, the same from either side. For "rank", high is the winner's rank where the
+ * hands first differ and low the loser's, in a group: four, three, pair, single, or a straight's top card. */
+export type Reason =
+  | { kind: "category" | "tie" | "incomplete" }
+  | { kind: "rank"; group: "four" | "three" | "pair" | "single" | "top"; high: number; low: number };
+
 /** A hand of "" means fewer than 3 cards were picked. */
 export type Result = {
   yourPick: Card[] | null;
@@ -40,6 +46,7 @@ export type Result = {
   theirPick: Card[] | null;
   theirHand: Category | "";
   outcome: "win" | "loss" | "tie";
+  reason: Reason;
   byTies: boolean;
 };
 

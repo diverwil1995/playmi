@@ -169,7 +169,7 @@ export function Star({ className = "" }: { className?: string }) {
   );
 }
 
-/** Footer links to the changelog and the privacy policy, and switches the language; a dot marks a version the
+/** Footer links to the changelog, the privacy policy and the game rules, and switches the language; a dot marks a version the
  * phone has not seen. The switch is named in the language it switches to. */
 export function Footer() {
   const unseen = useHasUnseenChangelog();
@@ -185,6 +185,9 @@ export function Footer() {
       </Link>
       <Link href="/privacy" className="underline-offset-4 hover:underline" data-testid="privacy-link">
         {t("footer.privacy")}
+      </Link>
+      <Link href="/rules" className="underline-offset-4 hover:underline" data-testid="rules-link">
+        {t("footer.rules")}
       </Link>
       <button
         type="button"

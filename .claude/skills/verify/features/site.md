@@ -1,7 +1,7 @@
 # Site
 
 The pages around the rooms: the home page footer switches the language, and links to the changelog and the
-privacy policy. Each choice and "seen" mark is kept on the phone.
+privacy policy, and to the game rules (D8 in deja-poke.md). Each choice and "seen" mark is kept on the phone.
 
 ## Sub-features
 

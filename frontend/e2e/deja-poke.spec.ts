@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
 import { t } from "../lib/i18n";
-import { expectFitsScreen, twoPhonesInARoom } from "./phones";
+import { expectFitsScreen, newPhone, twoPhonesInARoom } from "./phones";
 
 // Tags are the sub-feature IDs in .claude/skills/verify/features/deja-poke.md.
 
-test("two phones play a hand of Deja Poke", { tag: ["@D1", "@D2", "@D3", "@D4", "@D5", "@D6"] }, async ({ browser }, info) => {
+test("two phones play a hand of Deja Poke", { tag: ["@D1", "@D2", "@D3", "@D4", "@D5", "@D6", "@D8", "@D9"] }, async ({ browser }, info) => {
   const { alice, bob } = await twoPhonesInARoom(browser, info);
   await alice.getByTestId("game-dejapoke").click();
   await expect(bob.getByTestId("selected-game")).toHaveText(t("game.dejapoke"));
@@ -14,6 +14,16 @@ test("two phones play a hand of Deja Poke", { tag: ["@D1", "@D2", "@D3", "@D4", 
   await expect(bob.getByTestId("setting-bestOf-3")).toHaveCount(0);
   await expectFitsScreen(alice);
   await alice.screenshot({ path: info.outputPath("poke-1-lobby.png"), fullPage: true });
+
+  // The rules open over the lobby and close back to it, without leaving the room.
+  await bob.getByTestId("rules-open").click();
+  await expect(bob.getByTestId("rules-sheet")).toBeVisible();
+  await expect(bob.getByTestId("ladder").getByRole("listitem")).toHaveCount(9);
+  await expectFitsScreen(bob);
+  await bob.screenshot({ path: info.outputPath("poke-1-rules.png"), fullPage: true });
+  await bob.getByTestId("rules-close").click();
+  await expect(bob.getByTestId("rules-sheet")).toHaveCount(0);
+  await expect(bob.getByTestId("selected-game")).toBeVisible();
 
   await alice.getByTestId("start").click();
   // Each round opens with the pairings, so both see who they play.
@@ -50,7 +60,26 @@ test("two phones play a hand of Deja Poke", { tag: ["@D1", "@D2", "@D3", "@D4", 
     await expect(phone.getByTestId("outcome")).toBeVisible();
     await expect(phone.getByTestId("revealed-cards").getByRole("listitem")).toHaveCount(16);
     await expect(phone.getByTestId("hands").locator("[data-card]")).toHaveCount(6);
+    await expect(phone.getByTestId("reason")).not.toBeEmpty();
   }
   await expectFitsScreen(bob);
   await bob.screenshot({ path: info.outputPath("poke-5-reveal.png"), fullPage: true });
+});
+
+// The quiz's answers are in games/dejapoke/examples.json: question 1 is won by A, question 4 by B.
+test("the rules page explains Deja Poke and checks the reader's guesses", { tag: "@D8" }, async ({ browser }, info) => {
+  const phone = await newPhone(browser, info);
+  await phone.goto("/");
+  await phone.getByTestId("rules-link").click();
+  await phone.getByTestId("rules-dejapoke").click();
+  await expect(phone.getByTestId("rules-title")).toHaveText(t("rules.title", { game: t("game.dejapoke") }));
+
+  await phone.getByTestId("quiz-1-a").click();
+  await expect(phone.getByTestId("quiz-1-result")).toContainText(t("dejapoke.rules.quiz.right"));
+  await phone.getByTestId("quiz-4-a").click();
+  await expect(phone.getByTestId("quiz-4-result")).toContainText(t("dejapoke.rules.quiz.wrong"));
+  await expect(phone.getByTestId("quiz-score")).toHaveText(t("dejapoke.rules.quiz.score", { correct: 1, answered: 2, total: 8 }));
+  await expectFitsScreen(phone);
+  await phone.getByTestId("quiz-4").screenshot({ path: info.outputPath("poke-rules-quiz.png") });
+  await phone.screenshot({ path: info.outputPath("poke-rules-page.png"), fullPage: true });
 });

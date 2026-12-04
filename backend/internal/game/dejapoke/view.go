@@ -54,6 +54,7 @@ type Result struct {
 	TheirPick []CardView `json:"theirPick"`
 	TheirHand string     `json:"theirHand"`
 	Outcome   string     `json:"outcome"` // win, loss or tie
+	Reason    Reason     `json:"reason"`  // what decided the hand
 	ByTies    bool       `json:"byTies"`  // the series was decided after too many ties
 }
 
@@ -201,6 +202,11 @@ func result(h *played, me int) *Result {
 		TheirPick: cardViews(h.picks[1-me]),
 		TheirHand: handName(h, 1-me),
 		ByTies:    h.byTies,
+	}
+	if h.picks[0] != nil && h.picks[1] != nil {
+		r.Reason = Explain(h.hands[0], h.hands[1])
+	} else {
+		r.Reason = Reason{Kind: ReasonIncomplete}
 	}
 	switch h.winner {
 	case -1:

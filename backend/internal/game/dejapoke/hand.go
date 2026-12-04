@@ -67,6 +67,8 @@ type Hand struct {
 	Category Category
 	// values are the cards' ranks in comparison order.
 	values [HandSize]uint8
+	// groups is the size of the group each value belongs to (4, 3, 2 or 1), or 0 throughout a straight.
+	groups [HandSize]uint8
 }
 
 var (
@@ -142,6 +144,7 @@ func groupedHand(cards [HandSize]Card, flush bool) Hand {
 	var h Hand
 	for i, c := range cards {
 		h.values[i] = c.Rank.strength()
+		h.groups[i] = uint8(count[c.Rank])
 	}
 	switch first, second := count[cards[0].Rank], count[cards[3].Rank]; {
 	case first == 4:
@@ -166,4 +169,58 @@ func groupedHand(cards [HandSize]Card, flush bool) Hand {
 // The category decides first, then the ranks in comparison order; suits never break a tie.
 func Compare(a, b Hand) int {
 	return cmp.Or(cmp.Compare(a.Category, b.Category), slices.Compare(a.values[:], b.values[:]))
+}
+
+// Reasons a hand was won or tied, as the reveal and the rules screen explain them.
+const (
+	ReasonCategory   = "category"   // the categories differ
+	ReasonRank       = "rank"       // the same category; Group, High and Low say which cards decided
+	ReasonTie        = "tie"        // the same ranks, whatever the suits
+	ReasonIncomplete = "incomplete" // a player picked fewer than 3 cards
+)
+
+// Groups name where two hands of one category first differ.
+const (
+	GroupFour   = "four"
+	GroupThree  = "three"
+	GroupPair   = "pair"
+	GroupSingle = "single"
+	GroupTop    = "top" // a straight's top card
+)
+
+// Reason says what decided between two hands, the same from either side: High is the winner's rank where the
+// hands first differ and Low the loser's. Ranks are card ranks, so an ace is 1 even where it counts high.
+type Reason struct {
+	Kind  string `json:"kind"`
+	Group string `json:"group,omitempty"`
+	High  Rank   `json:"high,omitempty"`
+	Low   Rank   `json:"low,omitempty"`
+}
+
+// Explain finds what Compare decided on.
+func Explain(a, b Hand) Reason {
+	if a.Category != b.Category {
+		return Reason{Kind: ReasonCategory}
+	}
+	i := 0
+	for i < HandSize && a.values[i] == b.values[i] {
+		i++
+	}
+	if i == HandSize {
+		return Reason{Kind: ReasonTie}
+	}
+	group := [...]string{0: GroupTop, 1: GroupSingle, 2: GroupPair, 3: GroupThree, 4: GroupFour}[a.groups[i]]
+	high, low := a.values[i], b.values[i]
+	if high < low {
+		high, low = low, high
+	}
+	return Reason{Kind: ReasonRank, Group: group, High: faceOf(high), Low: faceOf(low)}
+}
+
+// faceOf turns a comparison value back into a card rank: the ace counts 14 high and 1 low.
+func faceOf(v uint8) Rank {
+	if v == 14 {
+		return Ace
+	}
+	return Rank(v)
 }

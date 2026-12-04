@@ -236,3 +236,28 @@ func TestEvaluateRejects(t *testing.T) {
 		}
 	}
 }
+
+func TestExplain(t *testing.T) {
+	for _, c := range []struct {
+		a, b string
+		want Reason
+	}{
+		{"9s Th Jc Qd Ks", "9d 9c 9s Th 2h", Reason{Kind: ReasonCategory}},
+		{"Kh Kc 4c 7d 2s", "Kh Kc 4c 7d 3s", Reason{Kind: ReasonRank, Group: GroupSingle, High: 3, Low: 2}},
+		{"8s 8h Ac 5d 3s", "8s 8h Kd Qc Jh", Reason{Kind: ReasonRank, Group: GroupSingle, High: Ace, Low: King}},
+		{"Kh Kc 2c 2d 5s", "Qs Qh 5d 5h 2s", Reason{Kind: ReasonRank, Group: GroupPair, High: King, Low: Queen}},
+		{"Kh Kc 5c 5d 2s", "Kd Ks 3d 3h Qs", Reason{Kind: ReasonRank, Group: GroupPair, High: 5, Low: 3}},
+		{"Th Td Tc 4s 4h", "8h 8d 8c As Ah", Reason{Kind: ReasonRank, Group: GroupThree, High: 10, Low: 8}},
+		{"Qc Qd Qh Qs 3d", "Jc Jd Jh Js Ad", Reason{Kind: ReasonRank, Group: GroupFour, High: Queen, Low: Jack}},
+		{"Ah 2s 3c 4d 5c", "2d 3c 4d 5h 6s", Reason{Kind: ReasonRank, Group: GroupTop, High: 6, Low: 5}},
+		{"Ts Jd Qh Kc As", "9s Td Jh Qc Ks", Reason{Kind: ReasonRank, Group: GroupTop, High: Ace, Low: King}},
+		{"As Kd 7h 7c 2s", "As Kd 7d 7s 2h", Reason{Kind: ReasonTie}},
+	} {
+		a, b := evaluate(t, c.a), evaluate(t, c.b)
+		for _, got := range []Reason{Explain(a, b), Explain(b, a)} {
+			if got != c.want {
+				t.Errorf("Explain(%s, %s) = %+v, want %+v from either side", c.a, c.b, got, c.want)
+			}
+		}
+	}
+}

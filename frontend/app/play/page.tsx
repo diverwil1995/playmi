@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { QRCodeSVG } from "qrcode.react";
 import { GAMES, gameTitle } from "@/games/registry";
+import { RulesButton } from "@/games/RulesButton";
 import { ApiFailure, joinRoom } from "@/lib/api";
 import { t } from "@/lib/i18n";
 import { loadProfile, saveProfile } from "@/lib/profile";
@@ -172,6 +173,7 @@ function Game({ view, room }: { view: RoomView; room: Room }) {
           {!isOwner && <Notice>{t("room.waitOwner")}</Notice>}
         </div>
       )}
+      <RulesButton game={view.setup.game} />
       <RoomActions view={view} room={room} />
     </>
   );
@@ -308,6 +310,7 @@ function GamePicker({ view, room }: { view: RoomView; room: Room }) {
           change={(settings) => room.send({ type: "setup", game: view.setup.game, settings })}
         />
       )}
+      <RulesButton game={view.setup.game} />
     </Card>
   );
 }

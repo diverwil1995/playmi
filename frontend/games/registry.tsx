@@ -1,6 +1,7 @@
 import { isMessageKey, t } from "@/lib/i18n";
 import type { Room } from "@/lib/useRoom";
 import { DejaPokeScreen, DejaPokeSettings } from "./dejapoke/DejaPoke";
+import { DejaPokeRules } from "./dejapoke/Rules";
 import { FlagMemoryScreen, FlagMemorySettings } from "./flagmemory/FlagMemory";
 import { QuizScreen } from "./quiz/Quiz";
 
@@ -29,6 +30,9 @@ type Entry = {
   Screen: (props: ScreenProps) => React.ReactNode;
   /** Settings shows the game's settings in the lobby; a game without settings leaves it out. */
   Settings?: (props: SettingsProps) => React.ReactNode;
+  /** Rules explains the game; the lobby, the game screen and the rules page show it. A game without one leaves
+   * it out. */
+  Rules?: () => React.ReactNode;
 };
 
 /** GAMES maps each game's ID, as the server's Game.ID returns it, to its screens. Its title is the
@@ -36,7 +40,7 @@ type Entry = {
 export const GAMES: Record<string, Entry> = {
   quiz: { Screen: QuizScreen },
   flagmemory: { Screen: FlagMemoryScreen, Settings: FlagMemorySettings },
-  dejapoke: { Screen: DejaPokeScreen, Settings: DejaPokeSettings },
+  dejapoke: { Screen: DejaPokeScreen, Settings: DejaPokeSettings, Rules: DejaPokeRules },
 };
 
 /** gameTitle is the game's name for players, or its ID when this page does not know the game yet. */

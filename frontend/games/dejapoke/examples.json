@@ -1,0 +1,23 @@
+{
+  "ladder": [
+    { "category": "straightFlush", "cards": "5s 6s 7s 8s 9s" },
+    { "category": "fourOfAKind", "cards": "Qc Qd Qh Qs 3d" },
+    { "category": "fullHouse", "cards": "Ts Th Td 4c 4s" },
+    { "category": "flush", "cards": "Kd Jd 8d 5d 2d" },
+    { "category": "straight", "cards": "6c 7d 8h 9s Tc" },
+    { "category": "threeOfAKind", "cards": "7s 7h 7c Kd 2s" },
+    { "category": "twoPairs", "cards": "Jh Jc 4d 4s Ac" },
+    { "category": "onePair", "cards": "9d 9c As 6h 3c" },
+    { "category": "highCard", "cards": "Ad Js 8c 5h 3s" }
+  ],
+  "comparisons": [
+    { "shared": "9s Th", "a": "Jc Qd Ks", "b": "9d 9c 2h", "hands": ["straight", "threeOfAKind"], "winner": "a", "reason": { "kind": "category" } },
+    { "shared": "6h 9h", "a": "2h 4h Jh", "b": "7c 8d Ts", "hands": ["flush", "straight"], "winner": "a", "reason": { "kind": "category" } },
+    { "shared": "Kh 4c", "a": "Kc 7d 2s", "b": "9h 9s Ad", "hands": ["onePair", "onePair"], "winner": "a", "reason": { "kind": "rank", "group": "pair", "high": 13, "low": 9 } },
+    { "shared": "8s 8h", "a": "Kd Qc Jh", "b": "Ac 5d 3s", "hands": ["onePair", "onePair"], "winner": "b", "reason": { "kind": "rank", "group": "single", "high": 1, "low": 13 } },
+    { "shared": "5s 2d", "a": "Qs Qh 5d", "b": "Kh Kc 2c", "hands": ["twoPairs", "twoPairs"], "winner": "b", "reason": { "kind": "rank", "group": "pair", "high": 13, "low": 12 } },
+    { "shared": "3c 4d", "a": "2d 5h 6s", "b": "Ah 2s 5c", "hands": ["straight", "straight"], "winner": "a", "reason": { "kind": "rank", "group": "top", "high": 6, "low": 5 } },
+    { "shared": "Qc Kh", "a": "Jd As 2c", "b": "3s 3h 7d", "hands": ["highCard", "onePair"], "winner": "b", "reason": { "kind": "category" } },
+    { "shared": "As Kd", "a": "7h 7c 2s", "b": "7d 7s 2h", "hands": ["onePair", "onePair"], "winner": "tie", "reason": { "kind": "tie" } }
+  ]
+}
