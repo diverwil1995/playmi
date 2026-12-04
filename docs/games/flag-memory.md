@@ -30,6 +30,7 @@ the last player standing wins.
 | Nobody selects | The round is void, the game ends and the remaining players share the win | Default |
 | No elimination | After 3 rounds in a row that eliminate nobody (exact ties, a tied final), the remaining players share the win | Decided |
 | Repeats | A flag may appear again in a later round of the same match, as a distractor or as one of the 5 | Decided |
+| Rules screen | "How to play" opens the rules over the lobby and the game screen, and `/rules?game=flagmemory` shows them on a page of their own. They explain a round, offer a practice round on the phone alone (memorise 4 flags for 8 seconds, one pass, then find the 3 of them among 9 with no time limit; the result marks each flag without names) and explain ranking and elimination. The practice flags are in `frontend/games/flagmemory/examples.json`; a test checks they are drawable and never nearly identical | Default |
 | Final ranking | The winners first, sharing a place; then everyone else by the round they were eliminated in, later first, and within one round by that round's ranking | Decided |
 | Minimum players | 2 | Default |
 

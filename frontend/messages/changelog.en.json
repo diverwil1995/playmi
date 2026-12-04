@@ -1,5 +1,13 @@
 [
   {
+    "version": "v0.10",
+    "date": "2026-12-04",
+    "items": [
+      "Flag Memory has rules too: tap \"How to play\" in the lobby or during the game, or find them under \"Rules\" at the bottom of any page",
+      "The rules include a short practice round: memorise 4 flags in 8 seconds, then find 3 of them"
+    ]
+  },
+  {
     "version": "v0.9",
     "date": "2026-12-04",
     "items": [

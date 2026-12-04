@@ -11,10 +11,12 @@ eliminated each round until one is left. Rules, timings and fairness are in `doc
 - F4 Submit, and the count of who has submitted
 - F5 Reveal: own outcome, the memorised flags and the ranking
 - F6 Next round, elimination to spectator and the end of the match. Not driven: needs more than two phones or several rounds; backend/internal/game/flagmemory tests cover the rules.
+- F7 Rules: "How to play" in the lobby and on the game screen opens the rules over the room; the rules page; the practice round
 
 ## How to get to it (player's view)
 
 - Lobby, owner taps `game-flagmemory`, then `setting-<key>-<value>` buttons, then `start`
+- F7: `rules-open` in the lobby or below the game screen; or home footer `rules-link` -> `rules-flagmemory`
 
 ## Driving it
 
@@ -28,9 +30,16 @@ Preconditions: `twoPhonesInARoom`.
   `t("flagmemory.done", { done: 1, online: 2 })`
 - F5: Bob submits -> both `flagmemory-reveal` with `outcome`, `memorised` (8 items) and `ranking` (2 items)
 - F6: `flagmemory-finished` at the end; eliminated players see `eliminated`
+- F7: Bob taps `rules-open` in the lobby -> `rules-sheet` with `rules-flagmemory` -> `rules-close` -> the lobby again.
+  On the rules page, `practice-start` -> `practice-flag`, then after 8 s `practice-tiles` (9 items); tap
+  `[data-flag="ie"]`, `"is"`, `"ci"` and `practice-submit` -> `practice-score` is
+  `t("flagmemory.yourCorrect", { n: 2, total: 3 })` with one item in `practice-wrong`
 
 ## Gotchas
 
+- The practice flags come from `frontend/games/flagmemory/examples.json`; its grid is shuffled on every play, so
+  tap tiles by `data-flag`, not by position. The Go test `TestFlagMemoryRulesExamples` fails when a practice flag
+  is not drawable or two are nearly identical
 - Wait about 300 ms after a tap before reloading: the selection must reach the server first
 - The grid is shuffled per player, so tile N is a different flag on each phone
 - Memorise time is at least 20 s, so a round takes most of a minute; set the shortest values the test needs

@@ -3,6 +3,7 @@ import type { Room } from "@/lib/useRoom";
 import { DejaPokeScreen, DejaPokeSettings } from "./dejapoke/DejaPoke";
 import { DejaPokeRules } from "./dejapoke/Rules";
 import { FlagMemoryScreen, FlagMemorySettings } from "./flagmemory/FlagMemory";
+import { FlagMemoryRules } from "./flagmemory/Rules";
 import { QuizScreen } from "./quiz/Quiz";
 
 /** What every game's screen gets from the room page. view is the match's own view, as the game's server code
@@ -39,7 +40,7 @@ type Entry = {
  * translation "game.<ID>". */
 export const GAMES: Record<string, Entry> = {
   quiz: { Screen: QuizScreen },
-  flagmemory: { Screen: FlagMemoryScreen, Settings: FlagMemorySettings },
+  flagmemory: { Screen: FlagMemoryScreen, Settings: FlagMemorySettings, Rules: FlagMemoryRules },
   dejapoke: { Screen: DejaPokeScreen, Settings: DejaPokeSettings, Rules: DejaPokeRules },
 };
 

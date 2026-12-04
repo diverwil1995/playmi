@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
 import { t } from "../lib/i18n";
-import { expectFitsScreen, twoPhonesInARoom } from "./phones";
+import { expectFitsScreen, newPhone, twoPhonesInARoom } from "./phones";
 
 // Tags are the sub-feature IDs in .claude/skills/verify/features/flag-memory.md.
 
-test("two phones play a round of flag memory with the owner's settings", { tag: ["@F1", "@F2", "@F3", "@F4", "@F5"] }, async ({ browser }, info) => {
+test("two phones play a round of flag memory with the owner's settings", { tag: ["@F1", "@F2", "@F3", "@F4", "@F5", "@F7"] }, async ({ browser }, info) => {
   const { alice, bob } = await twoPhonesInARoom(browser, info);
   await alice.getByTestId("game-flagmemory").click();
   await expect(bob.getByTestId("selected-game")).toHaveText(t("game.flagmemory"));
@@ -16,6 +16,14 @@ test("two phones play a round of flag memory with the owner's settings", { tag: 
   await expect(bob.getByTestId("setting-flags-6")).toHaveCount(0);
   await expectFitsScreen(alice);
   await alice.screenshot({ path: info.outputPath("flags-1-lobby.png"), fullPage: true });
+
+  // The rules open over the lobby and close back to it, without leaving the room.
+  await bob.getByTestId("rules-open").click();
+  await expect(bob.getByTestId("rules-sheet")).toBeVisible();
+  await expect(bob.getByTestId("rules-flagmemory")).toBeVisible();
+  await bob.getByTestId("rules-close").click();
+  await expect(bob.getByTestId("rules-sheet")).toHaveCount(0);
+  await expect(bob.getByTestId("selected-game")).toBeVisible();
 
   await alice.getByTestId("start").click();
   // The countdown starts once both phones have loaded the round's images.
@@ -51,4 +59,31 @@ test("two phones play a round of flag memory with the owner's settings", { tag: 
   }
   await expectFitsScreen(bob);
   await bob.screenshot({ path: info.outputPath("flags-4-reveal.png"), fullPage: true });
+});
+
+// The practice flags are in games/flagmemory/examples.json: ie, is and de are in the grid, be is not, and ci is a
+// distractor.
+test("the rules page explains flag memory and plays a practice round", { tag: "@F7" }, async ({ browser }, info) => {
+  const phone = await newPhone(browser, info);
+  await phone.goto("/");
+  await phone.getByTestId("rules-link").click();
+  await phone.getByTestId("rules-flagmemory").click();
+  await expect(phone.getByTestId("rules-title")).toHaveText(t("rules.title", { game: t("game.flagmemory") }));
+
+  await phone.getByTestId("practice-start").click();
+  await expect(phone.getByTestId("practice-flag")).toBeVisible();
+  await phone.getByTestId("practice").screenshot({ path: info.outputPath("flags-rules-memorise.png") });
+  // Memorising takes 8 seconds.
+  await expect(phone.getByTestId("practice-tiles").getByRole("listitem")).toHaveCount(9, { timeout: 12_000 });
+  for (const code of ["ie", "is", "ci"]) await phone.locator(`[data-flag="${code}"]`).click();
+  await phone.getByTestId("practice-submit").click();
+  await expect(phone.getByTestId("practice-score")).toHaveText(t("flagmemory.yourCorrect", { n: 2, total: 3 }));
+  await expect(phone.getByTestId("practice-memorised").getByRole("listitem")).toHaveCount(4);
+  await expect(phone.getByTestId("practice-wrong").getByRole("listitem")).toHaveCount(1);
+  await expectFitsScreen(phone);
+  await phone.getByTestId("practice").screenshot({ path: info.outputPath("flags-rules-result.png") });
+  await phone.screenshot({ path: info.outputPath("flags-rules-page.png"), fullPage: true });
+
+  await phone.getByTestId("practice-again").click();
+  await expect(phone.getByTestId("practice-flag")).toBeVisible();
 });
