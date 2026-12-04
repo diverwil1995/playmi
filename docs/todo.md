@@ -3,11 +3,47 @@
 ## Open questions
 
 - [ ] Question banks: when starting a quiz, the owner picks one of several banks, such as the built-in general
-  knowledge one or a bank made for one event (a company year-end party with jokes about the hosts). Roadmap step 4
-  has custom questions with PostgreSQL; decide whether event banks come earlier, for example as a file the owner
-  uploads, kept in memory with the room. Also open: the file format and limits, how a bank is named and listed,
-  and whether whoever wrote a bank must moderate it (decision 6: whoever knows the answers cannot compete). Event
-  banks never go into logs or this public repository
+  knowledge one or a bank made for one event (a company year-end party with jokes about the hosts). Event banks
+  never go into logs or this public repository. Direction discussed on 2026-12-04, not yet decided:
+  - Only the maintainer publishes and edits banks, so a published bank works like a built-in one that can be
+    edited online, not like player uploads. Questions may show an image, a video or an audio clip
+  - Admin access: an `/admin` area behind one password kept as a Fly secret, with its own HttpOnly cookie and a
+    rate limit on failed logins. Not an IP allowlist: the maintainer's address changes between home, the venue
+    and mobile data, and decision 7 keeps players free of IP limits
+  - Storage without PostgreSQL: media in object storage (Tigris, S3 compatible, on Fly) under
+    `media/<sha256>.<ext>`, publicly readable with unguessable keys and `Cache-Control: immutable` so the CDN and
+    phones cache them; banks as `banks/<id>.json` in the same bucket (one writer, so no conflicts). Uploads go from
+    the browser straight to storage with a presigned PUT; media bytes never pass through the Go server. Plain public
+    URLs rather than presigned GETs, because a URL that changes defeats caching. The room reads a snapshot of the
+    bank when a match starts. The built-in bank stays embedded as the default and fallback. PostgreSQL comes with
+    results and login, and the media keys stay the same
+  - Media: converted on the maintainer's computer by a `scripts/media.sh` around ffmpeg (H.264 and AAC MP4 at
+    720p, AAC m4a, WebP); the admin page rejects files outside the limits and the server never transcodes.
+    Limits to tune after playtesting: image 300 KB, audio 30 s, video 15 s and 3 MB
+  - Party Wi-Fi is the bottleneck (50 phones x 3 MB = 150 MB, about 25 s at 50 Mbit/s), so phones download the
+    whole match's question media in the background from the start; each question's prepare phase still waits for
+    `loaded` (decision 3)
+  - Playback in sync: the server sends a start time. iOS needs a tap before sound plays: unlock one video and one
+    audio element on the join tap and reuse them; verify on real iPhones. The silent switch mutes web audio, so
+    audio and video questions ask players to turn it off
+  - Decision 2: question media is preloaded, so players may see it early, but never the answer; an optional reveal
+    media is sent only at the reveal
+  - Moderator: only the maintainer knows a published bank's answers, so the system runs it like the built-in bank
+    and the owner may play; the maintainer simply does not compete. This keeps moderators out of the game
+    interface for now; the quiz rulebook's "owner supplies the questions" rule is left for player-made questions
+  - Admin pages, usable on a phone at the venue: banks (create, rename, delete, listed in the lobby or hidden),
+    questions (text, optional question media, four options, the answer, optional reveal media, order, delete),
+    files (storage used, and removing files no question references; a file may be shared by several questions
+    since keys are content hashes, so deleting a question does not delete its files)
+  - Steps: (1) bucket, admin password, bank JSON, text-only editor, choosing a bank in the lobby `setup`; done when
+    a bank made on a phone is played by friends. (2) Images, preloading, reveal media; done when 50 bots preload
+    in acceptable time. (3) Audio and video, `scripts/media.sh`, synced playback, iOS unlock, silent switch hint;
+    done when 5 real phones including an iPhone play in sync. (4) Storage use and cleanup of unused files.
+    Each step writes its rules into the rulebook and appends decisions to CLAUDE.md before implementing
+  - To decide: (a) password and cookie instead of an IP allowlist; (b) published banks run by the system with the
+    owner playing; (c) how an owner reaches a hidden bank, for example a bank code typed in the lobby, or only
+    rooms opened by the logged-in maintainer; (d) answer time with media: 15 s after the media ends, or timing
+    from the start of playback for media length plus 15 s so players may answer while it plays (suggested)
 
 Settled: no license for now (all rights reserved); the rest are recorded in CLAUDE.md decisions 9 to 11 and the rulebooks.
 
