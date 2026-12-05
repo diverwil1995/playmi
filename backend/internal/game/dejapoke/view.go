@@ -26,8 +26,12 @@ type View struct {
 	Losses   int    `json:"losses"`
 	Series   string `json:"series"` // "won" or "lost" once the viewer's series is decided
 
-	Online int `json:"online"` // players in this hand who are online: the "everyone" that ends the pick early
-	Done   int `json:"done"`   // pick: players in this hand who have submitted
+	// Online is the "everyone" that ends a phase early: players in this hand who are online, or in the reveal the
+	// players who played it.
+	Online  int  `json:"online"`
+	Done    int  `json:"done"`    // pick: players in this hand who have submitted
+	Read    int  `json:"read"`    // reveal: online players of the hand who are done reading it
+	YouRead bool `json:"youRead"` // reveal: the viewer is done reading
 
 	Cards     []CardView `json:"cards"`     // memorise and reveal: in the viewer's own layout, or the deal's
 	Shared    []CardView `json:"shared"`    // pick and reveal
@@ -112,17 +116,25 @@ func (s state) View(viewer string) any {
 		Remaining: len(s.remaining),
 		Status:    s.status(viewer),
 	}
+	in := s.playing
+	if s.phase == PhaseReveal {
+		in = s.revealing
+	}
 	for _, id := range s.remaining {
-		if !s.playing(id) {
+		if !in(id) {
 			continue
 		}
 		if !s.offline[id] {
 			v.Online++
+			if s.read[id] {
+				v.Read++
+			}
 		}
 		if _, ok := s.submitted[id]; ok {
 			v.Done++
 		}
 	}
+	v.YouRead = s.read[viewer]
 	p := s.pairOf(viewer)
 	if p != nil {
 		me := 0

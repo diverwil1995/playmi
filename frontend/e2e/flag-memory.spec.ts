@@ -4,14 +4,17 @@ import { expectFitsScreen, newPhone, twoPhonesInARoom } from "./phones";
 
 // Tags are the sub-feature IDs in .claude/skills/verify/features/flag-memory.md.
 
-test("two phones play a round of flag memory with the owner's settings", { tag: ["@F1", "@F2", "@F3", "@F4", "@F5", "@F7"] }, async ({ browser }, info) => {
+test("two phones play a round of flag memory with the owner's settings", { tag: ["@F1", "@F2", "@F3", "@F4", "@F5", "@F7", "@F8"] }, async ({ browser }, info) => {
   const { alice, bob } = await twoPhonesInARoom(browser, info);
   await alice.getByTestId("game-flagmemory").click();
   await expect(bob.getByTestId("selected-game")).toHaveText(t("game.flagmemory"));
-  await alice.getByTestId("setting-memorise-20").click();
+  // 8 flags shown 1 second each, once: 8 seconds to memorise.
+  await alice.getByTestId("setting-showMs-1000").click();
+  await alice.getByTestId("setting-loops-1").click();
   await alice.getByTestId("setting-flags-8").click();
   // Everyone sees the choices; only the owner sees the alternatives.
-  await expect(bob.getByTestId("setting-memorise-20")).toBeVisible();
+  await expect(bob.getByTestId("setting-showMs-1000")).toBeVisible();
+  await expect(bob.getByTestId("setting-loops-1")).toBeVisible();
   await expect(bob.getByTestId("setting-flags-8")).toBeVisible();
   await expect(bob.getByTestId("setting-flags-6")).toHaveCount(0);
   await expectFitsScreen(alice);
@@ -26,8 +29,12 @@ test("two phones play a round of flag memory with the owner's settings", { tag: 
   await expect(bob.getByTestId("selected-game")).toBeVisible();
 
   await alice.getByTestId("start").click();
-  // The countdown starts once both phones have loaded the round's images.
+  // Once both phones have loaded the round's images, the last of the prepare phase's 3 seconds count down.
+  await expect(alice.getByTestId("prepare-countdown")).toBeVisible({ timeout: 10_000 });
+  await alice.screenshot({ path: info.outputPath("flags-1b-prepare.png"), fullPage: true });
   for (const phone of [alice, bob]) await expect(phone.getByTestId("memorise-flag")).toBeVisible({ timeout: 15_000 });
+  // The rules are not offered during a match.
+  await expect(alice.getByTestId("rules-open")).toHaveCount(0);
   await expectFitsScreen(alice);
   await alice.screenshot({ path: info.outputPath("flags-2-memorise.png"), fullPage: true });
 
@@ -59,6 +66,15 @@ test("two phones play a round of flag memory with the owner's settings", { tag: 
   }
   await expectFitsScreen(bob);
   await bob.screenshot({ path: info.outputPath("flags-4-reveal.png"), fullPage: true });
+
+  // Once both have read the reveal, the match moves on without waiting for the reveal time: with two players one
+  // is eliminated, so the match ends, and the rules are offered again.
+  await alice.getByTestId("read").click();
+  await expect(alice.getByTestId("read")).toHaveCount(0);
+  await expect(bob.getByTestId("read-count")).toHaveText(t("reveal.readCount", { read: 1, online: 2 }));
+  await bob.getByTestId("read").click();
+  for (const phone of [alice, bob]) await expect(phone.getByTestId("flagmemory-finished")).toBeVisible({ timeout: 3_000 });
+  await expect(bob.getByTestId("rules-open")).toBeVisible();
 });
 
 // The practice flags are in games/flagmemory/examples.json: ie, is and de are in the grid, be is not, and ci is a

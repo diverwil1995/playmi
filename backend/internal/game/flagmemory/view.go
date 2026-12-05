@@ -12,7 +12,9 @@ type View struct {
 	Phase     string `json:"phase"`
 	Round     int    `json:"round"`     // 1-based
 	Remaining int    `json:"remaining"` // players still in
-	Online    int    `json:"online"`    // remaining players online: the "everyone" that ends a phase early
+	// Online is the "everyone" that ends a phase early: remaining players online, or in the reveal the players of
+	// the round who are online.
+	Online int `json:"online"`
 	// Spectator is true for anyone not competing in this round: eliminated earlier, or joined after the start.
 	Spectator bool `json:"spectator"`
 
@@ -29,6 +31,8 @@ type View struct {
 	YourCorrect *int    `json:"yourCorrect"` // reveal and finished: for players of the last round
 	Ranking     []Rank  `json:"ranking"`     // reveal and finished: the last round
 	Eliminated  []Named `json:"eliminated"`  // reveal and finished: who the last round eliminated
+	Read        int     `json:"read"`        // reveal: online players of the round who are done reading it
+	YouRead     bool    `json:"youRead"`     // reveal: the viewer is done reading
 
 	Final []FinalRank `json:"final"` // finished
 }
@@ -100,6 +104,19 @@ func (s state) View(viewer string) any {
 	}
 	if s.result != nil {
 		s.revealTo(&v, viewer)
+	}
+	if s.phase == PhaseReveal {
+		v.Online = 0
+		for _, id := range s.result.players() {
+			if s.offline[id] {
+				continue
+			}
+			v.Online++
+			if s.read[id] {
+				v.Read++
+			}
+		}
+		v.YouRead = s.read[viewer]
 	}
 	if s.phase == PhaseFinished {
 		v.Final = s.final(viewer)

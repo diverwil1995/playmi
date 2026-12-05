@@ -2,17 +2,23 @@
 
 export type Phase = "prepare" | "memorise" | "pick" | "reveal" | "finished";
 
-export type Settings = { memorise: number; pick: number; flags: number };
+/** showMs is how long each memorised flag is on screen, loops how many times they are all shown; pick and reveal
+ * are in seconds. */
+export type Settings = { showMs: number; loops: number; pick: number; flags: number; reveal: number };
 
 /** The owner's choices, as flagmemory.Configure accepts them. */
 export const CHOICES = {
-  memorise: [20, 30, 40],
-  pick: [15, 20, 30, 45, 60],
   flags: [6, 8, 10],
+  showMs: [1000, 1500, 2000],
+  loops: [1, 2, 3],
+  pick: [15, 20, 30, 45, 60],
+  reveal: [10, 20, 30],
 } as const;
 
-/** Each memorised flag stays on screen this long before the next one. */
-export const SHOW_EACH_MS = 2000;
+/** memoriseMs is the length of the memorise phase, as the server works it out from the settings. */
+export function memoriseMs(s: Settings): number {
+  return s.flags * s.showMs * s.loops;
+}
 
 /** How many of the memorised flags are among the tiles. */
 export const ANSWERS = 5;
@@ -42,6 +48,9 @@ export type FlagMemoryView = {
   yourCorrect: number | null;
   ranking: Rank[] | null;
   eliminated: Named[] | null;
+  /** reveal: online players of the round who are done reading it */
+  read: number;
+  youRead: boolean;
   final: FinalRank[] | null;
 };
 

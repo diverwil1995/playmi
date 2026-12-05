@@ -4,18 +4,21 @@ import { useEffect, useState } from "react";
 import { Button, Mascot, Notice, SectionLabel } from "@/app/ui";
 import { ChoiceSettings } from "@/games/ChoiceSettings";
 import { RankLine } from "@/games/RankLine";
+import { ReadButton } from "@/games/ReadButton";
 import type { ScreenProps, SettingsProps } from "@/games/registry";
 import { DEFAULT_LANGUAGE, language, t } from "@/lib/i18n";
 import { useRemainingMs } from "@/lib/useCountdown";
-import { ANSWERS, CHOICES, SHOW_EACH_MS, flagUrl, type FlagMemoryView, type Settings } from "./views";
+import { ANSWERS, CHOICES, flagUrl, memoriseMs, type FlagMemoryView, type Settings } from "./views";
 
 /** FlagMemorySettings shows the owner's choices in the lobby. */
 export function FlagMemorySettings(props: SettingsProps) {
   const seconds = (s: number) => t("flagmemory.seconds", { s });
   const rows = [
     { key: "flags", label: t("flagmemory.settings.flags"), values: CHOICES.flags, show: (n: number) => t("flagmemory.settings.count", { n }) },
-    { key: "memorise", label: t("flagmemory.settings.memorise"), values: CHOICES.memorise, show: seconds },
+    { key: "showMs", label: t("flagmemory.settings.showEach"), values: CHOICES.showMs, show: (ms: number) => seconds(ms / 1000) },
+    { key: "loops", label: t("flagmemory.settings.loops"), values: CHOICES.loops, show: (n: number) => t("flagmemory.settings.times", { n }) },
     { key: "pick", label: t("flagmemory.settings.pick"), values: CHOICES.pick, show: seconds },
+    { key: "reveal", label: t("flagmemory.settings.reveal"), values: CHOICES.reveal, show: seconds },
   ];
   return <ChoiceSettings {...props} rows={rows} />;
 }
@@ -31,10 +34,10 @@ export function FlagMemoryScreen({ view, you, avatars, deadline, settings, send 
     <section className="flex flex-1 flex-col gap-4" data-testid={`flagmemory-${v.phase}`}>
       <Header view={v} deadline={deadline} />
       {v.spectator && v.phase !== "reveal" && <Notice>{t("flagmemory.spectating")}</Notice>}
-      {v.phase === "prepare" && <Prepare key={key} view={v} send={send} />}
-      {v.phase === "memorise" && <Memorise view={v} deadline={deadline} memoriseMs={s.memorise * 1000} />}
+      {v.phase === "prepare" && <Prepare key={key} view={v} deadline={deadline} send={send} />}
+      {v.phase === "memorise" && <Memorise view={v} deadline={deadline} settings={s} />}
       {v.phase === "pick" && <Pick key={key} view={v} send={send} />}
-      {v.phase === "reveal" && <Reveal view={v} you={you} avatars={avatars} />}
+      {v.phase === "reveal" && <Reveal view={v} you={you} avatars={avatars} send={send} />}
     </section>
   );
 }
@@ -60,8 +63,10 @@ function Header({ view, deadline }: { view: FlagMemoryView; deadline: number | n
 }
 
 /** Prepare loads every image of the round, then tells the server, so the countdown starts only once the flags
- * can be shown (decision 3). */
-function Prepare({ view, send }: { view: FlagMemoryView; send: ScreenProps["send"] }) {
+ * can be shown (decision 3). The server keeps the phase for at least 3 seconds even when the images are cached,
+ * and once everyone has loaded, those last seconds count down here. */
+function Prepare({ view, deadline, send }: { view: FlagMemoryView; deadline: number | null; send: ScreenProps["send"] }) {
+  const remaining = useRemainingMs(deadline);
   const [count, setCount] = useState(0);
   const preload = view.preload;
   // Every view carries a new array; the joined list changes only when the images do.
@@ -86,19 +91,34 @@ function Prepare({ view, send }: { view: FlagMemoryView; send: ScreenProps["send
     <div className="flex flex-1 flex-col items-center justify-center gap-2 text-center">
       <Mascot pose="stand" width={150} />
       <p className="font-display text-2xl font-bold">{t("flagmemory.getReady")}</p>
-      {preload && (
-        <p className="font-bold text-muted tabular-nums" data-testid="preload-progress">
-          {t("flagmemory.loadingImages", { n: count, total: preload.length })}
+      {view.online > 0 && view.loaded >= view.online ? (
+        <p className="ink-text-lg font-display text-7xl font-bold tabular-nums" data-testid="prepare-countdown">
+          {Math.max(1, Math.ceil(remaining / 1000))}
         </p>
+      ) : (
+        <>
+          {preload && (
+            <div className="flex w-full max-w-xs flex-col gap-1.5" data-testid="preload-progress">
+              {/* One element with one background, so no second layer can show through at the rounded edge. */}
+              <div
+                className="h-5 rounded-full border-[3px] border-ink"
+                style={{
+                  background: `linear-gradient(to right, var(--color-mint) ${(100 * count) / preload.length}%, var(--color-card) 0)`,
+                }}
+              />
+              <p className="font-bold text-muted tabular-nums">{t("flagmemory.loadingImages", { n: count, total: preload.length })}</p>
+            </div>
+          )}
+          <p className="text-sm font-bold text-muted">{t("flagmemory.loaded", { loaded: view.loaded, online: view.online })}</p>
+        </>
       )}
-      <p className="text-sm font-bold text-muted">{t("flagmemory.loaded", { loaded: view.loaded, online: view.online })}</p>
     </div>
   );
 }
 
 /** Memorise shows one flag at a time. Which one is worked out from the time left, which every phone gets from
- * the server, so all phones show the same flag without a message every two seconds. */
-function Memorise({ view, deadline, memoriseMs }: { view: FlagMemoryView; deadline: number | null; memoriseMs: number }) {
+ * the server, so all phones show the same flag without a message for every flag. */
+function Memorise({ view, deadline, settings }: { view: FlagMemoryView; deadline: number | null; settings: Settings }) {
   const remaining = useRemainingMs(deadline);
   const flags = view.memorise;
   if (!flags) {
@@ -109,8 +129,8 @@ function Memorise({ view, deadline, memoriseMs }: { view: FlagMemoryView; deadli
       </div>
     );
   }
-  const elapsed = Math.max(0, memoriseMs - remaining);
-  const index = Math.floor(elapsed / SHOW_EACH_MS) % flags.length;
+  const elapsed = Math.max(0, memoriseMs(settings) - remaining);
+  const index = Math.floor(elapsed / settings.showMs) % flags.length;
   const code = flags[index]!;
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-5">
@@ -196,7 +216,7 @@ function Pick({ view, send }: { view: FlagMemoryView; send: ScreenProps["send"] 
   );
 }
 
-function Reveal({ view, you, avatars }: { view: FlagMemoryView; you: string; avatars: Record<string, string> }) {
+function Reveal({ view, you, avatars, send }: { view: FlagMemoryView; you: string; avatars: Record<string, string>; send: ScreenProps["send"] }) {
   const out = view.eliminated?.some((p) => p.player === you) ?? false;
   const played = view.yourCorrect !== null;
   const picked = new Set(view.selection ?? []);
@@ -252,6 +272,7 @@ function Reveal({ view, you, avatars }: { view: FlagMemoryView; you: string; ava
           ? t("flagmemory.eliminated", { names: view.eliminated.map((p) => p.name).join(t("flagmemory.nameSeparator")) })
           : t("flagmemory.nobodyOut")}
       </p>
+      <ReadButton read={view.read} online={view.online} youRead={view.youRead} canRead={played} send={send} />
     </>
   );
 }

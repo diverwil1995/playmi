@@ -90,6 +90,15 @@ type result struct {
 	eliminated []ranked // best first
 }
 
+// players lists everyone who was in the round, best first.
+func (r *result) players() []string {
+	ids := make([]string, len(r.ranking))
+	for i, p := range r.ranking {
+		ids[i] = p.id
+	}
+	return ids
+}
+
 // score ranks the round, eliminates players and decides whether the match is over. at is when the pick
 // phase ended; selections that were not submitted are locked then.
 func (s state) score(at time.Time) state {

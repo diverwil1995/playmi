@@ -16,7 +16,6 @@ const (
 	SharedCards     = 2
 	Picks           = HandSize - SharedCards
 	PairingFor      = 5 * time.Second
-	RevealFor       = 8 * time.Second
 	TiesToDecide    = 3 // tied hands in a row that end a series
 	LeaderboardSize = 5
 )
@@ -26,6 +25,7 @@ var (
 	MemoriseSeconds = []int{20, 30, 45, 60}
 	PickSeconds     = []int{15, 20, 30, 45}
 	BestOf          = []int{1, 3, 5}
+	RevealSeconds   = []int{10, 20, 30}
 )
 
 // Phases. A round starts with pairing; each hand goes memorise, pick, reveal.
@@ -42,9 +42,10 @@ type Settings struct {
 	Memorise int `json:"memorise"`
 	Pick     int `json:"pick"`
 	BestOf   int `json:"bestOf"`
+	Reveal   int `json:"reveal"`
 }
 
-var defaults = Settings{Memorise: 30, Pick: 30, BestOf: 3}
+var defaults = Settings{Memorise: 30, Pick: 30, BestOf: 3, Reveal: 20}
 
 // Game is Deja Poke.
 type Game struct{}
@@ -70,6 +71,8 @@ func (Game) Configure(raw json.RawMessage) (game.Settings, error) {
 		return nil, fmt.Errorf("pick %d is not one of %v", s.Pick, PickSeconds)
 	case !slices.Contains(BestOf, s.BestOf):
 		return nil, fmt.Errorf("bestOf %d is not one of %v", s.BestOf, BestOf)
+	case !slices.Contains(RevealSeconds, s.Reveal):
+		return nil, fmt.Errorf("reveal %d is not one of %v", s.Reveal, RevealSeconds)
 	}
 	return s, nil
 }
@@ -113,6 +116,7 @@ type state struct {
 
 	selections map[string][]int     // by player: positions in the player's own grid, this hand
 	submitted  map[string]time.Time // when each player locked their selection, this hand
+	read       map[string]bool      // players of this hand who are done with its reveal
 
 	out    [][]string // players eliminated in each round so far
 	winner string     // set once the match is over
@@ -121,6 +125,7 @@ type state struct {
 func (s state) clone() state {
 	s.selections = maps.Clone(s.selections)
 	s.submitted = maps.Clone(s.submitted)
+	s.read = maps.Clone(s.read)
 	s.offline = maps.Clone(s.offline)
 	return s
 }
@@ -165,7 +170,7 @@ func (s state) advance(at time.Time) state {
 	case PhasePick:
 		s = s.score(at)
 		s.phase = PhaseReveal
-		s.phaseEnds = at.Add(RevealFor)
+		s.phaseEnds = at.Add(time.Duration(s.m.settings.Reveal) * time.Second)
 	case PhaseReveal:
 		if slices.ContainsFunc(s.pairs, func(p pair) bool { return p.winner == "" }) {
 			return s.startHand(at)
@@ -181,6 +186,7 @@ func (s state) startHand(at time.Time) state {
 	s.deal = s.m.deal(s.round, s.hand)
 	s.selections = map[string][]int{}
 	s.submitted = map[string]time.Time{}
+	s.read = map[string]bool{}
 	s.phase = PhaseMemorise
 	s.phaseEnds = at.Add(time.Duration(s.m.settings.Memorise) * time.Second)
 	return s
@@ -213,19 +219,33 @@ func (s state) playing(id string) bool {
 	return p != nil && p.winner == "" && s.hand > 0
 }
 
-// endEarly ends the pick phase once every online player in this hand has submitted. With nobody online the
-// phase runs to its deadline.
+// revealing reports whether a player played the hand being revealed, including a series it just decided.
+func (s state) revealing(id string) bool {
+	p := s.pairOf(id)
+	return s.phase == PhaseReveal && p != nil && p.last != nil && p.last.hand == s.hand
+}
+
+// endEarly ends the pick phase once every online player in this hand has submitted, and the reveal once every
+// online player of the hand has read it. With nobody online the phase runs to its deadline.
 func (s state) endEarly(now time.Time) state {
-	if s.phase != PhasePick {
+	var in, done func(string) bool
+	switch s.phase {
+	case PhasePick:
+		in = s.playing
+		done = func(id string) bool { _, ok := s.submitted[id]; return ok }
+	case PhaseReveal:
+		in = s.revealing
+		done = func(id string) bool { return s.read[id] }
+	default:
 		return s
 	}
 	online := 0
 	for _, id := range s.remaining {
-		if !s.playing(id) || s.offline[id] {
+		if !in(id) || s.offline[id] {
 			continue
 		}
 		online++
-		if _, ok := s.submitted[id]; !ok {
+		if !done(id) {
 			return s
 		}
 	}
@@ -236,7 +256,15 @@ func (s state) endEarly(now time.Time) state {
 }
 
 func (s state) act(a game.Action, now time.Time) state {
-	if s.phase != PhasePick || !s.playing(a.Player) || !now.Before(s.phaseEnds) {
+	if !now.Before(s.phaseEnds) {
+		return s
+	}
+	if a.Type == "read" && s.revealing(a.Player) {
+		next := s.clone()
+		next.read[a.Player] = true
+		return next.endEarly(now)
+	}
+	if s.phase != PhasePick || !s.playing(a.Player) {
 		return s
 	}
 	if _, locked := s.submitted[a.Player]; locked {

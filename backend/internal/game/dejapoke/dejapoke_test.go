@@ -126,10 +126,10 @@ func TestConfigure(t *testing.T) {
 		t.Fatalf("defaults: got %v, %v", got, err)
 	}
 	got, err = Game{}.Configure(json.RawMessage(`{"bestOf":5}`))
-	if err != nil || got != (Settings{Memorise: 30, Pick: 30, BestOf: 5}) {
+	if err != nil || got != (Settings{Memorise: 30, Pick: 30, BestOf: 5, Reveal: 20}) {
 		t.Fatalf("partial settings: got %v, %v", got, err)
 	}
-	for _, raw := range []string{`{"bestOf":2}`, `{"memorise":10}`, `{"pick":60}`, `nope`} {
+	for _, raw := range []string{`{"bestOf":2}`, `{"memorise":10}`, `{"pick":60}`, `{"reveal":8}`, `nope`} {
 		if _, err := (Game{}).Configure(json.RawMessage(raw)); err == nil {
 			t.Errorf("%s: want an error", raw)
 		}
@@ -283,6 +283,53 @@ func TestTiesWithoutPicksDrawAWinner(t *testing.T) {
 	}
 	if len(winners) != 2 {
 		t.Errorf("the draw should pick either player, got %v", winners)
+	}
+}
+
+// The reveal lasts as the owner set it, and ends once every online player of the hand has read it. In a round
+// where one pairing is decided, its players still read the hand that decided it; the others' taps do not count.
+func TestRevealEndsOnceEveryOnePlayerOfTheHandHasRead(t *testing.T) {
+	settings := defaults
+	settings.Reveal = 10
+	s := start(t, 5, 8, settings)
+	a, b := s.pairs[0].players, s.pairs[1].players
+	s = toPick(t, s)
+	submitted := s.phaseEnds.Add(-time.Duration(settings.Pick)*time.Second + time.Millisecond) // as win submits
+	s = win(t, win(t, s, a[0], a[1]), b[0], b[1])
+	if want := submitted.Add(10 * time.Second); s.phase != PhaseReveal || !s.phaseEnds.Equal(want) {
+		t.Fatalf("got %s until %v, want the reveal until %v", s.phase, s.phaseEnds, want)
+	}
+	at := s.phaseEnds.Add(-time.Second)
+	s = apply(t, s, game.Presence{Player: b[1], Online: false}, at)
+	for _, id := range []string{s.bye, "late", a[0], a[0], a[1]} {
+		s = apply(t, s, action(t, id, "read", nil), at)
+	}
+	if v := view(t, s, b[0]); s.phase != PhaseReveal || v.Read != 2 || v.Online != 3 || v.YouRead {
+		t.Fatalf("got %s with %d of %d read, read %v; want the reveal with 2 of 3", s.phase, v.Read, v.Online, v.YouRead)
+	}
+	s = apply(t, s, action(t, b[0], "read", nil), at)
+	if s.phase != PhaseMemorise || s.hand != 2 {
+		t.Fatalf("got %s of hand %d, want hand 2 from when the last player read", s.phase, s.hand)
+	}
+	if v := view(t, s, a[0]); v.Read != 0 || v.YouRead {
+		t.Fatal("the next hand starts with reads left over")
+	}
+
+	// Pairing 0 wins again and is decided; its players still read the hand that decided it.
+	s = toPick(t, s)
+	s = win(t, win(t, s, a[0], a[1]), b[1], b[0])
+	at = s.phaseEnds.Add(-time.Second)
+	if s = apply(t, s, action(t, b[0], "read", nil), s.phaseEnds); s.read[b[0]] {
+		t.Fatal("read at the deadline")
+	}
+	for _, id := range []string{a[0], a[1], b[0]} {
+		s = apply(t, s, action(t, id, "read", nil), at)
+	}
+	if s = apply(t, s, action(t, b[1], "read", nil), at); s.phase != PhaseMemorise || s.hand != 3 {
+		t.Fatalf("got %s of hand %d, want hand 3", s.phase, s.hand)
+	}
+	if s = apply(t, s, action(t, a[0], "read", nil), at); s.read[a[0]] {
+		t.Fatal("read outside the reveal")
 	}
 }
 

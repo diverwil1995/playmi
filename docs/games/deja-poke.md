@@ -30,23 +30,25 @@ Players meet one on one in a knockout bracket; each pairing plays the best of 3 
 | Incomplete hand | A player who has not chosen 3 cards when time runs out loses the hand; if both have not, the hand is a tie | Default |
 | Tie | Both hands tie (the same ranks, such as a pair of 7s in different suits with the same other cards), or both are incomplete: the hand is dealt again and not counted | Default |
 | Repeated ties | After 3 tied hands in a row in one pairing, the player who locked their picks first in the last of them advances; a selection of 3 left unsubmitted locks when time runs out. If neither picked 3 cards, or both locked at the same moment, one is drawn at random | Default |
-| Reveal | 8 seconds: every card face up, both players' picks and hand categories, who won the hand and the series score. Everyone also sees every pairing's score and the categories of the hand just played | Default |
+| Reveal | 20 seconds, and the owner picks 10, 20 or 30: every card face up, both players' picks and hand categories, who won the hand and the series score. Everyone also sees every pairing's score and the categories of the hand just played | Default |
+| Done reading | The reveal has a "Done reading" button; it ends early once every online player of the hand has tapped it, including a pairing the hand just decided. Players who did not play the hand only see the count | Default |
 | Reveal reason | The reveal says in one line what decided the hand: a better category; within one category the first group that differs (four of a kind, three of a kind, pair, single card, or a straight's top card) with both ranks; equal ranks, which tie; or fewer than 3 cards picked | Default |
-| Rules screen | "How to play" opens the rules over the lobby and the game screen, and `/rules?game=dejapoke` shows them on a page of its own to send before a party. They explain a hand, rank the categories with real cards, ask which of two hands wins with the same one-line reasons as the reveal, and explain the knockout. The hands are in `frontend/games/dejapoke/examples.json`; a test plays each through the real comparison | Default |
+| Rules screen | "How to play" opens the rules over the lobby and below a finished match, never during one, and `/rules?game=dejapoke` shows them on a page of its own to send before a party. They explain a hand, rank the categories with real cards, ask which of two hands wins with the same one-line reasons as the reveal, and explain the knockout. The hands are in `frontend/games/dejapoke/examples.json`; a test plays each through the real comparison | Default |
 | Prepare | None (CLAUDE.md, decision 3): the four duck pictures are fetched when the game screen opens, during the pairing, and a card whose picture has not arrived still shows its rank and suit | Default |
-| Card art | Number cards are drawn in code (rank and suit symbols). Every jack, queen and king, and the ace of spades, shows the maintainer's duck picture for that card; one picture per rank serves all four suits. Large cards are laid out like printed ones: the rank with its suit under it in the top left corner and the same index upside down in the bottom right. Face-up cards carry no grid letter; the letters appear only on the face-down cards. Small cards (hands and shared cards) show rank and suit only. No third-party artwork | Default |
+| Card art | Number cards are drawn in code: an ace shows one big suit, and 2 to 10 show as many suit pips as their rank in the pattern of printed cards, those below the middle upside down, so rank and suit read at a glance. Every jack, queen and king, and the ace of spades, shows the maintainer's duck picture for that card; one picture per rank serves all four suits. Large cards are laid out like printed ones: the rank with its suit under it in the top left corner and the same index upside down in the bottom right. Face-up cards carry no grid letter; the letters appear only on the face-down cards. Small cards (hands and shared cards) show rank and suit only. No third-party artwork | Default |
 | Final ranking | The winner first, then everyone else by the round they were eliminated in, later first; players eliminated in the same round share a place | Default |
 | Minimum players | 2 | Default |
 
 ## Length
 
-A hand is about 70 seconds (30 to memorise, up to 30 to pick, the reveal). A round lasts as long as its longest
+A hand is at most about 80 seconds (30 to memorise, up to 30 to pick, up to 20 for the reveal), less when
+everyone submits or finishes reading early. A round lasts as long as its longest
 series, so with lockstep a best of 3 round takes 2 or 3 hands.
 
 | Players | Rounds | Best of 1 | Best of 3 (at most) |
 |---|---|---|---|
-| 8 | 3 | about 4 minutes | about 11 minutes |
-| 50 | 6 | about 7 minutes | about 21 minutes |
+| 8 | 3 | about 4 minutes | about 12 minutes |
+| 50 | 6 | about 9 minutes | about 25 minutes |
 
 Tied hands add more. This is accepted: the owner can choose best of 1 for a large room. Whether a full room needs a
 format of its own, such as best of 1 until the last few rounds, is decided after playtesting.

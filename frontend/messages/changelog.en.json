@@ -1,5 +1,16 @@
 [
   {
+    "version": "v0.11",
+    "date": "2026-12-05",
+    "items": [
+      "Flag Memory: \"Get ready!\" now stays for at least 3 seconds with a countdown instead of flashing by, and shows a progress bar while flags are still loading",
+      "Flag Memory: the owner sets how long each flag is shown (1, 1.5 or 2 seconds) and how many times (1 to 3); the memorise time follows, and every flag is shown equally often",
+      "Flag Memory and Deja Poke: the owner sets the reveal time (10, 20 or 30 seconds, 20 by default), and the reveal has a \"Done reading\" button that moves on once everyone has tapped it",
+      "Deja Poke: number cards show their suit as many times as their rank, like printed cards, so the five of hearts has five hearts",
+      "\"How to play\" is now a big button, shown in the lobby and after a match but no longer during one"
+    ]
+  },
+  {
     "version": "v0.10",
     "date": "2026-12-04",
     "items": [

@@ -2,13 +2,14 @@
 
 export type Phase = "pairing" | "memorise" | "pick" | "reveal" | "finished";
 
-export type Settings = { memorise: number; pick: number; bestOf: number };
+export type Settings = { memorise: number; pick: number; bestOf: number; reveal: number };
 
 /** The owner's choices, as dejapoke.Configure accepts them. */
 export const CHOICES = {
   memorise: [20, 30, 45, 60],
   pick: [15, 20, 30, 45],
   bestOf: [1, 3, 5],
+  reveal: [10, 20, 30],
 } as const;
 
 export const GRID_SIZE = 16;
@@ -77,6 +78,9 @@ export type DejaPokeView = {
   series: "" | "won" | "lost";
   online: number;
   done: number;
+  /** reveal: online players of the hand who are done reading it */
+  read: number;
+  youRead: boolean;
   /** In the viewer's own layout while memorising and at the reveal; positions are indexes into it. */
   cards: Card[] | null;
   shared: Card[] | null;

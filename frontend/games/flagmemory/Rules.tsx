@@ -5,7 +5,7 @@ import { Button, SecondaryButton, SectionLabel } from "@/app/ui";
 import { t } from "@/lib/i18n";
 import { useRemainingMs } from "@/lib/useCountdown";
 import examples from "./examples.json" with { type: "json" };
-import { SHOW_EACH_MS, flagUrl } from "./views";
+import { flagUrl } from "./views";
 
 // The practice flags come from examples.json, which a Go test in backend/internal/content checks against the real
 // flag set, so the practice never shows a flag or a pair of lookalikes that a real round could not.
@@ -14,6 +14,7 @@ const MEMORISE = examples.memorise;
 const TILES = examples.tiles;
 const ANSWERS = MEMORISE.filter((code) => TILES.includes(code));
 /** One pass through the flags, 2 seconds each, as in the game. */
+const SHOW_EACH_MS = 2000; // the default of a real round
 const MEMORISE_MS = MEMORISE.length * SHOW_EACH_MS;
 
 /** FlagMemoryRules explains the game: how a round goes, a small round to practise, and how players are ranked and

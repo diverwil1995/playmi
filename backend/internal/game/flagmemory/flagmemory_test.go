@@ -119,27 +119,25 @@ func TestConfigure(t *testing.T) {
 		t.Fatalf("defaults: %+v, %v", got, err)
 	}
 	got, err = Game{}.Configure(json.RawMessage(`{"flags": 8}`))
-	if err != nil || got != (Settings{Memorise: 30, Pick: 30, Flags: 8}) {
+	if err != nil || got != (Settings{ShowMs: 2000, Loops: 2, Pick: 30, Flags: 8, Reveal: 20}) {
 		t.Fatalf("partial settings: %+v, %v; want the rest filled in", got, err)
 	}
-	for _, raw := range []string{`{"memorise": 10}`, `{"pick": 25}`, `{"flags": 5}`, `{"flags": 7}`, `{`, `[]`} {
+	for _, raw := range []string{
+		`{"showMs": 1200}`, `{"showMs": 2}`, `{"loops": 0}`, `{"loops": 4}`, `{"pick": 25}`, `{"flags": 5}`,
+		`{"flags": 7}`, `{"reveal": 8}`, `{`, `[]`,
+	} {
 		if _, err := (Game{}).Configure(json.RawMessage(raw)); err == nil {
 			t.Errorf("%s accepted", raw)
 		}
 	}
 }
 
-// Every memorised flag can be shown at least once at the shortest memorise time.
-func TestShortestMemoriseShowsEveryFlag(t *testing.T) {
-	if time.Duration(slices.Min(MemoriseSeconds))*time.Second < time.Duration(slices.Max(MemorisedFlags))*ShowEach {
-		t.Fatal("the shortest memorise time cannot show the most flags once each")
-	}
-}
-
 func TestDrawFollowsTheRules(t *testing.T) {
 	for _, flags := range MemorisedFlags {
 		for seed := range uint64(200) {
-			s := startWith(t, 2, seed, Settings{Memorise: 30, Pick: 30, Flags: flags})
+			settings := defaults
+			settings.Flags = flags
+			s := startWith(t, 2, seed, settings)
 			for round := 1; round <= 3; round++ {
 				d := s.m.draw(round)
 				if len(d.memorised) != flags || len(d.tiles) != Tiles || !slices.IsSorted(d.tiles) {
@@ -218,25 +216,26 @@ func TestEachPlayerHasTheirOwnTileOrder(t *testing.T) {
 }
 
 func TestPhasesFollowTheSettings(t *testing.T) {
-	s := startWith(t, 2, 1, Settings{Memorise: 20, Pick: 45, Flags: 6})
-	if s.phase != PhasePrepare || !s.phaseEnds.Equal(t0.Add(PrepareFor)) {
+	// 8 flags shown 1.5 seconds each, 3 times over: 36 seconds.
+	s := startWith(t, 2, 1, Settings{ShowMs: 1500, Loops: 3, Pick: 45, Flags: 8, Reveal: 10})
+	if s.phase != PhasePrepare || !s.phaseEnds.Equal(t0.Add(PrepareAtMost)) {
 		t.Fatalf("starts in %s until %v", s.phase, s.phaseEnds)
 	}
 	if apply(t, s, game.TimeUp{}, s.phaseEnds.Add(-time.Millisecond)).phase != PhasePrepare {
 		t.Fatal("an early TimeUp moved on")
 	}
 	s = timeUp(t, s, PhaseMemorise)
-	if want := t0.Add(PrepareFor + 20*time.Second); !s.phaseEnds.Equal(want) {
+	if want := t0.Add(PrepareAtMost + 36*time.Second); !s.phaseEnds.Equal(want) {
 		t.Fatalf("memorise ends %v, want %v", s.phaseEnds, want)
 	}
 	// A late timer does not stretch the next phase.
 	s = apply(t, s, game.TimeUp{}, s.phaseEnds.Add(time.Second))
-	if want := t0.Add(PrepareFor + 65*time.Second); s.phase != PhasePick || !s.phaseEnds.Equal(want) {
+	if want := t0.Add(PrepareAtMost + 81*time.Second); s.phase != PhasePick || !s.phaseEnds.Equal(want) {
 		t.Fatalf("%s ends %v, want pick until %v", s.phase, s.phaseEnds, want)
 	}
 	s = choose(t, s, "p1", answers(s, 5), s.phaseEnds.Add(-time.Second))
 	s = timeUp(t, s, PhaseReveal)
-	if want := t0.Add(PrepareFor + 65*time.Second + RevealFor); !s.phaseEnds.Equal(want) {
+	if want := t0.Add(PrepareAtMost + 91*time.Second); !s.phaseEnds.Equal(want) {
 		t.Fatalf("reveal ends %v, want %v", s.phaseEnds, want)
 	}
 }
@@ -257,9 +256,35 @@ func TestPrepareEndsOnceEveryOnlinePlayerHasLoaded(t *testing.T) {
 	}
 	s = apply(t, s, game.Presence{Player: "p2", Online: true}, at)
 	s = apply(t, s, game.Presence{Player: "p1", Online: true}, at)
-	s = act(t, s, "p2", "loaded", `{}`, at.Add(time.Second))
-	if s.phase != PhaseMemorise || !s.phaseEnds.Equal(at.Add(time.Second+30*time.Second)) {
+	// Everyone online has loaded after 4 seconds, past the minimum, so the memorise phase starts then.
+	s = act(t, s, "p2", "loaded", `{}`, t0.Add(4*time.Second))
+	if s.phase != PhaseMemorise || !s.phaseEnds.Equal(t0.Add(4*time.Second+defaults.memorise())) {
 		t.Fatalf("%s until %v, want memorise from when p2 loaded", s.phase, s.phaseEnds)
+	}
+}
+
+// Loading at once does not cut the prepare phase short of PrepareAtLeast, so it never just flashes by.
+func TestPrepareLastsAtLeastItsMinimum(t *testing.T) {
+	s := start(t, 3)
+	at := t0.Add(time.Second)
+	s = apply(t, s, game.Presence{Player: "p3", Online: false}, at)
+	s = act(t, s, "p1", "loaded", `{}`, at)
+	s = act(t, s, "p2", "loaded", `{}`, at)
+	if s.phase != PhasePrepare || !s.phaseEnds.Equal(t0.Add(PrepareAtLeast)) {
+		t.Fatalf("%s until %v, want prepare until the minimum", s.phase, s.phaseEnds)
+	}
+	// p3 comes back without the images: the phase waits for them again, up to the maximum.
+	s = apply(t, s, game.Presence{Player: "p3", Online: true}, at.Add(time.Second))
+	if !s.phaseEnds.Equal(t0.Add(PrepareAtMost)) {
+		t.Fatalf("prepare until %v after p3 came back, want the maximum wait", s.phaseEnds)
+	}
+	s = act(t, s, "p3", "loaded", `{}`, at.Add(time.Second))
+	if !s.phaseEnds.Equal(t0.Add(PrepareAtLeast)) {
+		t.Fatalf("prepare until %v, want the minimum again", s.phaseEnds)
+	}
+	s = timeUp(t, s, PhaseMemorise)
+	if !s.phaseEnds.Equal(t0.Add(PrepareAtLeast + defaults.memorise())) {
+		t.Fatalf("memorise until %v", s.phaseEnds)
 	}
 }
 
@@ -312,8 +337,49 @@ func TestPickEndsOnceEveryOnlinePlayerHasSubmitted(t *testing.T) {
 		t.Fatal("ended before p2 submitted")
 	}
 	s = choose(t, s, "p2", wrong(s, 5), at.Add(time.Second))
-	if s.phase != PhaseReveal || !s.phaseEnds.Equal(at.Add(time.Second+RevealFor)) {
+	if s.phase != PhaseReveal || !s.phaseEnds.Equal(at.Add(time.Second+time.Duration(defaults.Reveal)*time.Second)) {
 		t.Fatalf("%s until %v, want the reveal from p2's submission", s.phase, s.phaseEnds)
+	}
+}
+
+// The reveal ends once every online player of the round has read it, those it eliminated included.
+func TestRevealEndsOnceEveryOnlinePlayerHasRead(t *testing.T) {
+	s := round(t, start(t, 4), play{5, 1}, play{4, 1}, play{3, 1}, play{2, 1}) // p3 and p4 go
+	at := s.phaseEnds.Add(-10 * time.Second)
+	s = apply(t, s, game.Presence{Player: "p2", Online: false}, at)
+	s = act(t, s, "late", "read", `{}`, at) // a spectator who joined late does not count
+	s = act(t, s, "p1", "read", `{}`, at)
+	s = act(t, s, "p1", "read", `{}`, at) // reading twice counts once
+	s = act(t, s, "p3", "read", `{}`, at)
+	if v := view(t, s, "p4"); s.phase != PhaseReveal || v.Read != 2 || v.Online != 3 || v.YouRead {
+		t.Fatalf("%s, p4 sees %d of %d read, read %v; want the reveal with 2 of 3", s.phase, v.Read, v.Online, v.YouRead)
+	}
+	if !view(t, s, "p1").YouRead {
+		t.Fatal("p1 does not see they have read")
+	}
+	s = act(t, s, "p4", "read", `{}`, at)
+	if s.phase != PhasePrepare || !s.prepared.Equal(at) {
+		t.Fatalf("%s from %v, want the next round from when p4 read", s.phase, s.prepared)
+	}
+	if v := view(t, s, "p3"); v.Read != 0 || v.YouRead {
+		t.Fatalf("the next round starts with %d read", v.Read)
+	}
+}
+
+// Reading is only for the reveal, and a player who goes offline is not waited for.
+func TestReadingOutsideTheRevealAndGoingOffline(t *testing.T) {
+	s := toPick(t, start(t, 2))
+	if s = act(t, s, "p1", "read", `{}`, s.phaseEnds.Add(-time.Second)); s.read["p1"] {
+		t.Fatal("read counted in the pick phase")
+	}
+	s = round(t, start(t, 2), play{5, 1}, play{3, 1})
+	if !slices.Equal(s.winners, []string{"p1"}) {
+		t.Fatalf("winners %v", s.winners)
+	}
+	at := s.phaseEnds.Add(-5 * time.Second)
+	s = act(t, s, "p1", "read", `{}`, at)
+	if s = apply(t, s, game.Presence{Player: "p2", Online: false}, at); !s.Finished() {
+		t.Fatalf("%s after the last reader went offline, want finished", s.phase)
 	}
 }
 

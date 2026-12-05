@@ -5,6 +5,7 @@ import { Avatar } from "@/app/avatar";
 import { Button, Mascot, Notice, SectionLabel } from "@/app/ui";
 import { ChoiceSettings } from "@/games/ChoiceSettings";
 import { RankLine } from "@/games/RankLine";
+import { ReadButton } from "@/games/ReadButton";
 import type { ScreenProps, SettingsProps } from "@/games/registry";
 import { t, type MessageKey } from "@/lib/i18n";
 import { useRemainingMs } from "@/lib/useCountdown";
@@ -26,6 +27,7 @@ export function DejaPokeSettings(props: SettingsProps) {
     { key: "bestOf", label: t("dejapoke.settings.bestOf"), values: CHOICES.bestOf, show: (n: number) => t(BEST_OF[n as keyof typeof BEST_OF]) },
     { key: "memorise", label: t("dejapoke.settings.memorise"), values: CHOICES.memorise, show: seconds },
     { key: "pick", label: t("dejapoke.settings.pick"), values: CHOICES.pick, show: seconds },
+    { key: "reveal", label: t("dejapoke.settings.reveal"), values: CHOICES.reveal, show: seconds },
   ];
   return <ChoiceSettings {...props} rows={rows} />;
 }
@@ -48,7 +50,7 @@ export function DejaPokeScreen({ view, you, avatars, deadline, send }: ScreenPro
       {v.phase === "pairing" && <PairingPhase view={v} you={you} avatars={avatars} />}
       {v.phase === "memorise" && <Memorise view={v} />}
       {v.phase === "pick" && <Pick key={key} view={v} send={send} />}
-      {v.phase === "reveal" && <Reveal view={v} you={you} />}
+      {v.phase === "reveal" && <Reveal view={v} you={you} send={send} />}
     </section>
   );
 }
@@ -206,7 +208,7 @@ function Pick({ view, send }: { view: DejaPokeView; send: ScreenProps["send"] })
   );
 }
 
-function Reveal({ view, you }: { view: DejaPokeView; you: string }) {
+function Reveal({ view, you, send }: { view: DejaPokeView; you: string; send: ScreenProps["send"] }) {
   const r = view.result;
   const picked = new Set(view.selection ?? []);
   return (
@@ -247,6 +249,7 @@ function Reveal({ view, you }: { view: DejaPokeView; you: string }) {
         ))}
       </Grid>
       <Pairings view={view} you={you} />
+      <ReadButton read={view.read} online={view.online} youRead={view.youRead} canRead={r !== null} send={send} />
     </>
   );
 }

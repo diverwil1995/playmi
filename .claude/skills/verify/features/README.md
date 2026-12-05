@@ -47,7 +47,7 @@ Write the player's path, stable test ids, the state needed and the visible resul
 | [room.md](room.md) | R1 to R15: create, join by QR or code, profile, lobby, reconnect, leave, remove, close, match end, spectators, owner handover | `room.spec.ts` (R1, R2, R6 in `quiz.spec.ts`) |
 | [site.md](site.md) | S1 to S3: language, changelog, privacy | `site.spec.ts` |
 | [quiz.md](quiz.md) | Q1 to Q5: answer, reload, reveal, next question, final ranking | `quiz.spec.ts` |
-| [flag-memory.md](flag-memory.md) | F1 to F6: settings, preload and memorise, pick, submit, reveal, rounds and end | `flag-memory.spec.ts` |
-| [deja-poke.md](deja-poke.md) | D1 to D7: settings, pairing, memorise, pick, submit, reveal, hands and end | `deja-poke.spec.ts` |
+| [flag-memory.md](flag-memory.md) | F1 to F8: settings, preload and memorise, pick, submit, reveal, rounds and end, rules, done reading | `flag-memory.spec.ts` |
+| [deja-poke.md](deja-poke.md) | D1 to D11: settings, pairing, memorise, pick, submit, reveal, hands and end, rules, reveal reason, done reading, card faces | `deja-poke.spec.ts` |
 
 A new game adds a feature file here and a `<game>.spec.ts`, with a letter of its own for its IDs.

@@ -14,18 +14,19 @@ import (
 const (
 	Tiles           = 25 // flags in the pick phase
 	Answers         = 5  // memorised flags that are among the tiles
-	ShowEach        = 2 * time.Second
-	PrepareFor      = 10 * time.Second
-	RevealFor       = 8 * time.Second
+	PrepareAtLeast  = 3 * time.Second
+	PrepareAtMost   = 10 * time.Second
 	LeaderboardSize = 5
 	QuietRounds     = 3 // rounds in a row without elimination that end the match
 )
 
 // The owner's choices.
 var (
-	MemoriseSeconds = []int{20, 30, 40}
-	PickSeconds     = []int{15, 20, 30, 45, 60}
-	MemorisedFlags  = []int{6, 8, 10}
+	ShowMillis     = []int{1000, 1500, 2000}
+	Loops          = []int{1, 2, 3}
+	PickSeconds    = []int{15, 20, 30, 45, 60}
+	MemorisedFlags = []int{6, 8, 10}
+	RevealSeconds  = []int{10, 20, 30}
 )
 
 // mostPerRound is how many different flags a round can need: the memorised flags that are not among the tiles,
@@ -41,14 +42,22 @@ const (
 	PhaseFinished = "finished"
 )
 
-// Settings are the owner's choices for a match. Times are in seconds.
+// Settings are the owner's choices for a match.
 type Settings struct {
-	Memorise int `json:"memorise"`
-	Pick     int `json:"pick"`
-	Flags    int `json:"flags"` // how many flags to memorise
+	ShowMs int `json:"showMs"` // milliseconds each memorised flag is on screen
+	Loops  int `json:"loops"`  // times the memorised flags are shown in turn
+	Pick   int `json:"pick"`   // seconds
+	Flags  int `json:"flags"`  // how many flags to memorise
+	Reveal int `json:"reveal"` // seconds
 }
 
-var defaults = Settings{Memorise: 30, Pick: 30, Flags: 6}
+var defaults = Settings{ShowMs: 2000, Loops: 2, Pick: 30, Flags: 6, Reveal: 20}
+
+// memorise is the length of the memorise phase: every flag shown for the same time in every loop, so no flag is
+// seen more often than another.
+func (s Settings) memorise() time.Duration {
+	return time.Duration(s.Flags*s.ShowMs*s.Loops) * time.Millisecond
+}
 
 // Game is flag memory with a pool from LoadFlags.
 type Game struct {
@@ -70,12 +79,16 @@ func (Game) Configure(raw json.RawMessage) (game.Settings, error) {
 		}
 	}
 	switch {
-	case !slices.Contains(MemoriseSeconds, s.Memorise):
-		return nil, fmt.Errorf("memorise %d is not one of %v", s.Memorise, MemoriseSeconds)
+	case !slices.Contains(ShowMillis, s.ShowMs):
+		return nil, fmt.Errorf("showMs %d is not one of %v", s.ShowMs, ShowMillis)
+	case !slices.Contains(Loops, s.Loops):
+		return nil, fmt.Errorf("loops %d is not one of %v", s.Loops, Loops)
 	case !slices.Contains(PickSeconds, s.Pick):
 		return nil, fmt.Errorf("pick %d is not one of %v", s.Pick, PickSeconds)
 	case !slices.Contains(MemorisedFlags, s.Flags):
 		return nil, fmt.Errorf("flags %d is not one of %v", s.Flags, MemorisedFlags)
+	case !slices.Contains(RevealSeconds, s.Reveal):
+		return nil, fmt.Errorf("reveal %d is not one of %v", s.Reveal, RevealSeconds)
 	}
 	return s, nil
 }
@@ -133,10 +146,12 @@ type state struct {
 	remaining []string // players still in, in roster order
 	round     int      // 1-based
 	phase     string
+	prepared  time.Time // when this round's prepare phase started
 	phaseEnds time.Time // zero once finished
 	draw      draw
 
 	loaded     map[string]bool      // remaining players whose images are loaded, this round
+	read       map[string]bool      // players of the round who are done with its reveal
 	selections map[string][]string  // by player, this round
 	submitted  map[string]time.Time // when each player's selection was locked, this round
 	offline    map[string]bool      // roster players who are offline now; absent means online
@@ -149,6 +164,7 @@ type state struct {
 
 func (s state) clone() state {
 	s.loaded = maps.Clone(s.loaded)
+	s.read = maps.Clone(s.read)
 	s.selections = maps.Clone(s.selections)
 	s.submitted = maps.Clone(s.submitted)
 	s.offline = maps.Clone(s.offline)
@@ -187,9 +203,11 @@ func (s state) Apply(ev game.Event, now time.Time) game.State {
 func (s state) startRound(round int, at time.Time) state {
 	s.round = round
 	s.phase = PhasePrepare
-	s.phaseEnds = at.Add(PrepareFor)
+	s.prepared = at
+	s.phaseEnds = at.Add(PrepareAtMost)
 	s.draw = s.m.draw(round)
 	s.loaded = map[string]bool{}
+	s.read = map[string]bool{}
 	s.selections = map[string][]string{}
 	s.submitted = map[string]time.Time{}
 	s.result = nil
@@ -202,14 +220,14 @@ func (s state) advance(at time.Time) state {
 	switch s.phase {
 	case PhasePrepare:
 		s.phase = PhaseMemorise
-		s.phaseEnds = at.Add(time.Duration(s.m.settings.Memorise) * time.Second)
+		s.phaseEnds = at.Add(s.m.settings.memorise())
 	case PhaseMemorise:
 		s.phase = PhasePick
 		s.phaseEnds = at.Add(time.Duration(s.m.settings.Pick) * time.Second)
 	case PhasePick:
 		s = s.score(at)
 		s.phase = PhaseReveal
-		s.phaseEnds = at.Add(RevealFor)
+		s.phaseEnds = at.Add(time.Duration(s.m.settings.Reveal) * time.Second)
 	case PhaseReveal:
 		if s.winners != nil {
 			s.phase = PhaseFinished
@@ -221,39 +239,60 @@ func (s state) advance(at time.Time) state {
 	return s
 }
 
-// endEarly ends the prepare phase once every online remaining player has loaded, and the pick phase once every
-// one has submitted. With nobody online the phase runs to its deadline.
+// endEarly ends a phase before its deadline once everyone it waits for is done: the prepare phase once every
+// online remaining player has loaded, but not before PrepareAtLeast, so it never just flashes by; the pick phase
+// once every one has submitted; the reveal once every online player of the round has read it. With nobody online
+// the phase runs to its deadline.
 func (s state) endEarly(now time.Time) state {
-	var done func(string) bool
 	switch s.phase {
 	case PhasePrepare:
-		done = func(id string) bool { return s.loaded[id] }
-	case PhasePick:
-		done = func(id string) bool { _, ok := s.submitted[id]; return ok }
-	default:
-		return s
-	}
-	online := 0
-	for _, id := range s.remaining {
-		if s.offline[id] {
-			continue
-		}
-		online++
-		if !done(id) {
+		if !s.allOnline(s.remaining, func(id string) bool { return s.loaded[id] }) {
+			// A player who comes back online without the images puts the maximum wait back.
+			s.phaseEnds = s.prepared.Add(PrepareAtMost)
 			return s
 		}
-	}
-	if online == 0 {
+		if earliest := s.prepared.Add(PrepareAtLeast); now.Before(earliest) {
+			s.phaseEnds = earliest
+			return s
+		}
+	case PhasePick:
+		if !s.allOnline(s.remaining, func(id string) bool { _, ok := s.submitted[id]; return ok }) {
+			return s
+		}
+	case PhaseReveal:
+		if !s.allOnline(s.result.players(), func(id string) bool { return s.read[id] }) {
+			return s
+		}
+	default:
 		return s
 	}
 	return s.advance(now)
 }
 
+// allOnline reports whether every online player among ids is done, and at least one is online.
+func (s state) allOnline(ids []string, done func(string) bool) bool {
+	online := 0
+	for _, id := range ids {
+		if s.offline[id] {
+			continue
+		}
+		online++
+		if !done(id) {
+			return false
+		}
+	}
+	return online > 0
+}
+
 func (s state) act(a game.Action, now time.Time) state {
-	if !slices.Contains(s.remaining, a.Player) || !now.Before(s.phaseEnds) {
+	if !s.inRound(a.Player) || !now.Before(s.phaseEnds) {
 		return s
 	}
 	switch {
+	case a.Type == "read" && s.phase == PhaseReveal:
+		next := s.clone()
+		next.read[a.Player] = true
+		return next.endEarly(now)
 	case a.Type == "loaded" && s.phase == PhasePrepare:
 		next := s.clone()
 		next.loaded[a.Player] = true

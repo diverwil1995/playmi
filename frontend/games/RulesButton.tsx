@@ -6,21 +6,17 @@ import { t } from "@/lib/i18n";
 import { GAMES, gameTitle } from "./registry";
 
 /** RulesButton opens a game's rules over the room page and closes them again, so nobody leaves the room or misses
- * a view to read them. A game without rules shows nothing. */
+ * a view to read them. A game without rules shows nothing. It is a big button like the room's other actions: the
+ * small rounded style is the lobby's chosen setting, and players took it for one. */
 export function RulesButton({ game }: { game: string }) {
   const [open, setOpen] = useState(false);
   const Rules = GAMES[game]?.Rules;
   if (!Rules) return null;
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="self-center rounded-full border-[3px] border-ink bg-lilac px-4 py-1.5 font-bold"
-        data-testid="rules-open"
-      >
+      <SecondaryButton type="button" onClick={() => setOpen(true)} data-testid="rules-open">
         {t("rules.open")}
-      </button>
+      </SecondaryButton>
       {open && (
         <div role="dialog" aria-modal="true" aria-label={t("rules.title", { game: gameTitle(game) })} className="fixed inset-0 z-20 overflow-y-auto bg-cream" data-testid="rules-sheet">
           <div className="mx-auto flex max-w-md flex-col gap-5 px-4 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]">

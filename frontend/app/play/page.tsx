@@ -171,9 +171,9 @@ function Game({ view, room }: { view: RoomView; room: Room }) {
             </SecondaryButton>
           )}
           {!isOwner && <Notice>{t("room.waitOwner")}</Notice>}
+          <RulesButton game={view.setup.game} />
         </div>
       )}
-      <RulesButton game={view.setup.game} />
       <RoomActions view={view} room={room} />
     </>
   );

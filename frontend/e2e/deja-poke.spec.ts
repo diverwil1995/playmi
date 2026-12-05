@@ -4,7 +4,7 @@ import { expectFitsScreen, newPhone, twoPhonesInARoom } from "./phones";
 
 // Tags are the sub-feature IDs in .claude/skills/verify/features/deja-poke.md.
 
-test("two phones play a hand of Deja Poke", { tag: ["@D1", "@D2", "@D3", "@D4", "@D5", "@D6", "@D8", "@D9"] }, async ({ browser }, info) => {
+test("two phones play a hand of Deja Poke", { tag: ["@D1", "@D2", "@D3", "@D4", "@D5", "@D6", "@D8", "@D9", "@D10", "@D11"] }, async ({ browser }, info) => {
   const { alice, bob } = await twoPhonesInARoom(browser, info);
   await alice.getByTestId("game-dejapoke").click();
   await expect(bob.getByTestId("selected-game")).toHaveText(t("game.dejapoke"));
@@ -36,6 +36,12 @@ test("two phones play a hand of Deja Poke", { tag: ["@D1", "@D2", "@D3", "@D4", 
   }
   await expectFitsScreen(alice);
   await alice.screenshot({ path: info.outputPath("poke-3-memorise.png"), fullPage: true });
+  // A number card shows as many suit pips as its rank, besides the two suits of its corner indices.
+  for (const card of await alice.getByTestId("memorise-cards").locator("[data-card]").all()) {
+    const rank = Number((await card.getAttribute("data-card"))?.split("-")[0]);
+    if (rank >= 2 && rank <= 10) await expect(card.locator("svg")).toHaveCount(rank + 2);
+  }
+  await expect(alice.getByTestId("rules-open")).toHaveCount(0);
 
   // Once the cards turn over, the views carry no faces: only the backs and the shared cards.
   for (const phone of [alice, bob]) await expect(phone.getByTestId("backs")).toBeVisible({ timeout: 30_000 });
@@ -64,6 +70,12 @@ test("two phones play a hand of Deja Poke", { tag: ["@D1", "@D2", "@D3", "@D4", 
   }
   await expectFitsScreen(bob);
   await bob.screenshot({ path: info.outputPath("poke-5-reveal.png"), fullPage: true });
+
+  // Once both have read the reveal, the match moves on without waiting for the reveal time.
+  await alice.getByTestId("read").click();
+  await expect(bob.getByTestId("read-count")).toHaveText(t("reveal.readCount", { read: 1, online: 2 }));
+  await bob.getByTestId("read").click();
+  for (const phone of [alice, bob]) await expect(phone.getByTestId("dejapoke-reveal")).toHaveCount(0, { timeout: 3_000 });
 });
 
 // The quiz's answers are in games/dejapoke/examples.json: question 1 is won by A, question 4 by B.

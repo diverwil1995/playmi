@@ -21,7 +21,8 @@ function picture(card: Card): string | null {
 }
 
 /** Face is a face-up card. A large card is laid out like a printed one: the rank with its suit under it in the top
- * left corner, the same index turned upside down in the bottom right, and the suit or the duck picture in the middle.
+ * left corner, the same index turned upside down in the bottom right, and in the middle the duck picture, one big
+ * suit for an ace, or as many suit pips as the rank in the usual pattern, so the rank and suit read at a glance.
  * Faces carry no grid letter: the letters label the face-down cards, and a face is recognised by the card itself.
  * Small cards are too small for a second index or a picture, so they show the rank and the suit only. */
 export function Face({ card, small = false }: { card: Card; small?: boolean }) {
@@ -46,13 +47,45 @@ export function Face({ card, small = false }: { card: Card; small?: boolean }) {
         <span className="absolute inset-x-[22%] inset-y-[4%]">
           <img src={src} alt="" className="pointer-events-none size-full object-contain select-none" draggable={false} />
         </span>
-      ) : (
+      ) : card.rank === 1 ? (
         <SuitIcon suit={card.suit} className="absolute inset-0 m-auto size-[45%]" />
+      ) : (
+        <Pips card={card} />
       )}
       <Index card={card} />
       <Index card={card} flipped />
     </div>
   );
+}
+
+// Pip centres for each rank as [column, row]: columns are left, middle and right, rows run from 0 (top) to 6
+// (bottom) in sixths, as on printed cards. Pips below the middle row are drawn upside down.
+const PIPS: Record<number, [number, number][]> = {
+  2: [[1, 0], [1, 6]],
+  3: [[1, 0], [1, 3], [1, 6]],
+  4: [[0, 0], [2, 0], [0, 6], [2, 6]],
+  5: [[0, 0], [2, 0], [1, 3], [0, 6], [2, 6]],
+  6: [[0, 0], [2, 0], [0, 3], [2, 3], [0, 6], [2, 6]],
+  7: [[0, 0], [2, 0], [1, 1.5], [0, 3], [2, 3], [0, 6], [2, 6]],
+  8: [[0, 0], [2, 0], [1, 1.5], [0, 3], [2, 3], [1, 4.5], [0, 6], [2, 6]],
+  9: [[0, 0], [2, 0], [0, 2], [2, 2], [1, 3], [0, 4], [2, 4], [0, 6], [2, 6]],
+  10: [[0, 0], [2, 0], [1, 1], [0, 2], [2, 2], [0, 4], [2, 4], [1, 5], [0, 6], [2, 6]],
+};
+
+// Where the pip columns and the top and bottom rows sit, in percent of the card, clear of the corner indices.
+const PIP_X = [38, 50, 62];
+const PIP_TOP = 16;
+const PIP_BOTTOM = 84;
+
+function Pips({ card }: { card: Card }) {
+  return (PIPS[card.rank] ?? []).map(([column, row], i) => (
+    <SuitIcon
+      key={i}
+      suit={card.suit}
+      className={`absolute w-[16%] -translate-x-1/2 -translate-y-1/2 ${row > 3 ? "rotate-180" : ""}`}
+      style={{ left: `${PIP_X[column]}%`, top: `${PIP_TOP + ((PIP_BOTTOM - PIP_TOP) * row) / 6}%` }}
+    />
+  ));
 }
 
 /** Index is a corner mark: the rank with the suit under it. The flipped one sits in the opposite corner upside down,
@@ -80,9 +113,9 @@ export function Back({ label, chosen }: { label: string; chosen: boolean }) {
   );
 }
 
-function SuitIcon({ suit, className }: { suit: Card["suit"]; className: string }) {
+function SuitIcon({ suit, className, style }: { suit: Card["suit"]; className: string; style?: React.CSSProperties }) {
   return (
-    <svg viewBox="0 0 100 100" className={className} fill="currentColor" aria-hidden>
+    <svg viewBox="0 0 100 100" className={className} style={style} fill="currentColor" aria-hidden>
       {suit === "diamonds" && <path d="M50 4 L88 50 L50 96 L12 50 Z" />}
       {suit === "hearts" && (
         <path d="M50 90 C22 68 6 52 6 32 C6 17 17 7 30 7 C39 7 46 12 50 20 C54 12 61 7 70 7 C83 7 94 17 94 32 C94 52 78 68 50 90 Z" />
