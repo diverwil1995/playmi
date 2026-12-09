@@ -40,10 +40,39 @@
     in acceptable time. (3) Audio and video, `scripts/media.sh`, synced playback, iOS unlock, silent switch hint;
     done when 5 real phones including an iPhone play in sync. (4) Storage use and cleanup of unused files.
     Each step writes its rules into the rulebook and appends decisions to CLAUDE.md before implementing
-  - To decide: (a) password and cookie instead of an IP allowlist; (b) published banks run by the system with the
-    owner playing; (c) how an owner reaches a hidden bank, for example a bank code typed in the lobby, or only
-    rooms opened by the logged-in maintainer; (d) answer time with media: 15 s after the media ends, or timing
-    from the start of playback for media length plus 15 s so players may answer while it plays (suggested)
+  - To decide, with the suggestions from 2026-12-09 (none decided yet). (a) to (c), (e) and (f) are enough to
+    start step 1; (d) and (h) can wait for steps 2 and 3:
+    - (a) Password and cookie instead of an IP allowlist. Suggested: yes; the admin cookie is `SameSite=Strict`,
+      scoped to `/admin` and separate from the player cookie; the failed-login limit counts across all
+      addresses, not per IP, which decision 7 rules out and which a changing address would bypass anyway
+    - (b) Published banks run by the system with the owner playing. Suggested: yes
+    - (c) How an owner reaches a hidden bank. Options: a bank code typed in the lobby (no login, anyone given the
+      code can open it, for example the event's host); only rooms opened by the logged-in maintainer (strictest,
+      but the maintainer must be there as owner); a link or QR code that opens a room with the bank chosen (a code
+      in another form). Suggested: a random code of about 8 characters per hidden bank, which the admin page can
+      replace to retire a leaked one; once the owner enters it in `setup`, the room sees the bank's title; wrong
+      codes are rate limited. A link can carry the code later
+    - (d) Answer time with media: 15 s after the media ends, or timing from the start of playback for media length
+      plus 15 s so players may answer while it plays. Suggested: the latter, with scoring by the fraction of time
+      left as today; waiting for the media to end is fairer but leaves everyone idle
+    - (e) How a bank reaches the game without leaking answers. Games are pure, so neither `Configure` nor `Start`
+      may read storage, and everyone sees the `setup` settings, so questions in the settings would break
+      decision 2. Suggested: the settings hold only a bank ID (or nothing for the built-in bank); the server loads
+      every bank into an immutable in-memory snapshot at startup and on each publish, swapped with an atomic
+      pointer; quiz is registered with a read-only lookup by ID, `Configure` checks the ID and `Start` takes the
+      questions. Tests pass a fake lookup, and the storage reading lives outside `internal/game` (for example a
+      new `internal/bank` used by `cmd/server`), so the layering stays as it is
+    - (f) Order within a bank. The built-in bank draws 10 at random and shuffles the options; an event bank may
+      have a planned order (a closing joke) or an option such as "all of the above". Suggested: each bank sets
+      its draw (N at random, or all in order) and whether options are shuffled
+    - (g) Editing during an event: the match takes its snapshot at the start, so an edit takes effect from the
+      next match. To be written into the rulebook
+    - (h) Media privacy: media URLs are public and protected only by unguessable keys, so a forwarded URL shows an
+      event photo of real people. Acceptable, or should the admin page warn? Either way the privacy texts
+      (`frontend/messages/privacy.*.json`) need a line on where bank media is kept, since this changes what is
+      stored and where
+    - (i) English questions: once banks exist, language can be a property of a bank and the lobby lists banks by
+      it, which would settle "English quiz questions" under Interface
 
 Settled: no license for now (all rights reserved); the rest are recorded in CLAUDE.md decisions 9 to 11 and the rulebooks.
 
@@ -99,6 +128,24 @@ Settled: no license for now (all rights reserved); the rest are recorded in CLAU
   gzipped). The server sends them gzipped with an ETag; consider svgo, and measure the per-round total again
   after any change
 - [ ] Later: distractors that look more alike in later rounds, for example by dominant colors read from the SVGs
+
+## Game ideas
+
+- [ ] Word matching game, proposed on 2026-12-09, name not chosen. Nothing decided; no rulebook yet:
+  - Each round shows a prompt with a blank, such as "___ train" or "hot ___"; every player secretly types one
+    word to fill it, without talking, and all answers are revealed at once
+  - Points by how many players gave the same answer: exactly 2 score 3 each (the best match), 3 or more score 1
+    each (too obvious), a lone answer scores 0. First to 25 points wins
+  - Originality: the mechanic is common, but the name, the prompts and the artwork must be our own; prompts are
+    written by us, not copied from an existing card set
+  - To decide: (a) when two answers count as the same: free text needs normalizing (case, spaces, full-width
+    and half-width forms, Traditional and Simplified characters) and still misses synonyms; options are exact
+    match after normalizing, players or the owner merging near matches at the reveal, or a vote; (b) room size:
+    the mechanic suits 3 to 8 players, while a room holds up to 50, where "exactly 2" gets rare and "3 or more"
+    common; for example scale the thresholds with the player count, or split a large room into tables;
+    (c) end of the match: first to 25 points, or a fixed number of rounds so the length is known; (d) minimum
+    players and the answer time; (e) prompts as content files in both languages, which ties in with question
+    banks
 
 ## Later
 
