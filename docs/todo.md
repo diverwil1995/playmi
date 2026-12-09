@@ -118,6 +118,47 @@ Settled: no license for now (all rights reserved); the rest are recorded in CLAU
   iphone project runs only in CI (Linux) until then; real iPhones are part of the step 1 check anyway
 - [ ] Availability of the `playmi` app name and the Deja Poke game name, and conflicts with existing brands
 
+## Development quality
+
+- [ ] Shared principles with go-dutch, all settled on 2026-12-09 and not yet applied. The principles and what
+  changes:
+  1. Decided: a recurring correction becomes a check, placed by kind: general Go rules in
+     `backend/.golangci.yml`, playmi's own rules in archtest, frontend code in oxlint, repository-wide file and
+     text rules in archtest (new ones; today they are also in `scripts/check.sh` and `check-features.sh`, which
+     stay), what players see in the browser tests. Each message says what to do instead. Text in CLAUDE.md goes
+     only once its check exists. Both CLAUDE.md files keep the same kind-to-place table
+  2. Decided: one entry point, `scripts/check.sh`, runs everything CI runs except the browser tests, and CI calls
+     it. Already true here
+  3. Secrets are stopped before the commit: the pre-commit hook runs gitleaks on staged changes and CI scans the
+     whole history. Decided: `scripts/check.sh` fails when `core.hooksPath` is not `.githooks` and prints the
+     command that sets it (skipped in CI); no automatic setup. The hook is not enabled in every clone today
+  4. Same baseline checks in both repositories: golangci-lint, `go test -race`, govulncheck, `go mod tidy`;
+     frontend lint, typecheck, build, audit; generated code matches its source; actions pinned to a SHA; the
+     feature map matches the tests. playmi lacks a frontend linter. Decided: existing findings are fixed before a
+     check is turned on, none are excluded. Here that means oxlint (the same linter as go-dutch): a trial run on
+     2026-12-09 found no errors and 14 warnings. Turn off `no-img-element` with the reason (a static export cannot
+     use next/image optimization) and review the other six (`set-state-in-effect`, `immutability`, `purity`)
+  5. Decided: tool versions are pinned in the repository, the same locally and in CI. Already true here
+  6. Decided: CI checks every push; a push that changes only documents (md) skips the browser tests and the
+     deploy. Today a documents-only push here deploys and ends running games. A job lists the files changed in
+     `github.event.before..HEAD`, so checkout needs `fetch-depth: 0` (with depth 1 such a check always sees
+     changes)
+  7. Browser tests gate the deploy (already true here). Decided: go-dutch's tests become a CI job too
+  8. Decided: before a commit, `scripts/check.sh` and doc-sync; document edits go into the commit that caused
+     them; pushed history is never rewritten. Already true here
+  9. Decided: commit and push only when asked. When asked to push: (1) `git fetch`, and `git pull --rebase` when
+     behind (work moves between laptops, so this is common); (2) after a rebase, run `scripts/check.sh` again;
+     (3) list `git log origin/main..HEAD`, name any commit not made under item 8 and run doc-sync on it; (4) state
+     the deploy's risk and wait for the maintainer: a documents-only push does not deploy. Ending running games
+     is not a concern while the maintainer is iterating, since nobody plays then; (5) after the push, follow CI with `gh run watch` until the deploy ends and report; on a
+     failure read `gh run view --log-failed` first. The active `gh` account may be another one, so prefix
+     commands with `GH_TOKEN=$(gh auth token --user <personal account>)` instead of switching it; document this
+     in CLAUDE.md
+  10. Decided: commit straight on main; skills never mention branches, pull requests or force pushes
+  11. Decided: same skill structure, project-specific content: verify, doc-sync and maintain-verify in both.
+     playmi ports go-dutch's maintain-verify in English, without branches or pull requests (item 10), run only
+     when the maintainer types /maintain-verify
+
 ## Flag memory
 
 - [ ] Settings taps: the owner's panel builds each change on its own latest taps, but a view from the server
