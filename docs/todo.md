@@ -116,15 +116,24 @@ Settled: no license for now (all rights reserved); the rest are recorded in CLAU
   fails with a layered fill
 - [ ] Browser tests on WebKit: the Playwright WebKit build for macOS 14 does not run with Playwright 1.65, so the
   iphone project runs only in CI (Linux) until then; real iPhones are part of the step 1 check anyway
+- [ ] Flaky browser test: iphone `frontend/e2e/flag-memory.spec.ts:48` (after `bob.reload()`, `tile-3` is not
+  found within 5 s) failed once in CI run 48455756551 on 2026-12-10 and passed on the rerun. Reproduce it first
+  with `--repeat-each` on that test; find the cause and fix the app or the test's waiting, never loosen the test
+  to make it pass
 - [ ] Availability of the `playmi` app name and the Deja Poke game name, and conflicts with existing brands
 
 ## Development quality
 
-- [ ] Shared principles with go-dutch, settled on 2026-12-09. go-dutch applies them first (its `docs/todo.md`
-  lists what is left there); most already hold here. What is left, in one push:
+- [ ] Shared principles with go-dutch, settled on 2026-12-09. go-dutch finished them on 2026-12-10; copy from its
+  files rather than starting over: the `changes` job and the `needs` of the e2e and deploy jobs in
+  `.github/workflows/ci.yml`, the `core.hooksPath` check at the top of `scripts/check.sh`, section 4 of `CLAUDE.md`
+  (the check table and the push steps), and `.claude/skills/maintain-verify/SKILL.md`. Most principles already
+  hold here. What is left, in one push (it also carries the commits made since the last push):
   - [ ] CI: a push that changes only `*.md` still runs `scripts/check.sh` but skips the browser tests and the
     deploy, so a documents-only push no longer ends running games. A job lists the files changed in
-    `github.event.before..HEAD`; its checkout needs `fetch-depth: 0` (with depth 1 the check always sees changes)
+    `github.event.before..HEAD` (the base SHA for a pull request); its checkout needs `fetch-depth: 0` (with depth 1
+    the check always sees changes). No base to compare (manual run, new branch, force push) counts as changed.
+    Deploy needs the check, the browser tests and this job, and runs only when it reports changes
   - [ ] `scripts/check.sh` fails when `core.hooksPath` is not `.githooks` and prints the command that sets it
     (skipped in CI), so a new clone cannot commit without the gitleaks hook. No automatic setup
   - [ ] Frontend lint with oxlint (the same linter as go-dutch), run by `scripts/check.sh`. Existing findings are
