@@ -133,6 +133,7 @@ backend/
 frontend/                 Next.js app: app/ pages, games/<name>/, lib/, messages/ (all UI text), e2e/
 .claude/skills/verify/    how to verify a change in the browsers; features/ maps what players see to tests
 .claude/skills/doc-sync/  before a commit: which documents, comments and player-facing texts the change affects
+.claude/skills/maintain-verify/  on request: checks the feature map against the app and the browser tests
 docs/
   games/                  rulebooks
   todo.md                 open questions and roadmap
@@ -175,18 +176,18 @@ scripts/e2e.sh --project=android                 # browser tests; first run: npx
 Each browser test is tagged with the sub-feature IDs it drives (`{ tag: "@Q3" }`); `scripts/e2e.sh --grep @Q3`
 runs one. The IDs are defined in `.claude/skills/verify/features/`.
 
-`scripts/check.sh` runs everything CI runs except the browser tests: pinned actions, CI's Playwright image matching
-`@playwright/test`, the feature map matching the browser tests' tags, `go mod tidy`, generated code up to date,
-golangci-lint (gofumpt and vet included), tests with the race detector in random order, govulncheck, the frontend
-typecheck, static build and npm audit, and gitleaks. Run it and the doc-sync skill before asking for a commit;
-doc-sync's edits go into the commit that caused them. CI also runs `scripts/e2e.sh`. Each Go tool is pinned in its
-own modfile under `backend/tools/`; run one directly with `go tool -modfile=tools/<name>.mod <name>`. Frontend
-packages are pinned to exact versions.
+`scripts/check.sh` runs everything CI runs except the browser tests: the pre-commit hook enabled (skipped in CI),
+pinned actions, CI's Playwright image matching `@playwright/test`, the feature map matching the browser tests' tags,
+`go mod tidy`, generated code up to date, golangci-lint (gofumpt and vet included), tests with the race detector in
+random order, govulncheck, the frontend's oxlint, typecheck, static build and npm audit, and gitleaks. Run it and
+the doc-sync skill before asking for a commit; doc-sync's edits go into the commit that caused them. CI also runs
+`scripts/e2e.sh`. Each Go tool is pinned in its own modfile under `backend/tools/`; run one directly with
+`go tool -modfile=tools/<name>.mod <name>`. Frontend packages are pinned to exact versions.
 
 Production is one always-on Fly.io machine; `fly.toml` says why. The `Dockerfile` builds the static export and
-embeds it like `scripts/build.sh`. CI deploys every push to main once the checks and browser tests pass. A deploy
-replaces the machine and ends every game in progress (decision 5), so push to main only when nobody is playing.
-Deploying by hand does the same:
+embeds it like `scripts/build.sh`. CI deploys every push to main once the checks and browser tests pass; a push
+that changes only Markdown files runs `scripts/check.sh` but skips the browser tests and the deploy. A deploy
+replaces the machine and ends every game in progress (decision 5). Deploying by hand does the same:
 
 ```bash
 fly deploy --remote-only                         # from the repository root; builds on Fly, not locally
@@ -200,7 +201,8 @@ CPU and memory for the same minutes in Fly's Grafana:
 cd backend && go run ./cmd/bot -url https://playmi-wilson.fly.dev -game flagmemory -players 50
 ```
 
-After cloning, enable the pre-commit hook that blocks secrets: `git config core.hooksPath .githooks`.
+After cloning, enable the pre-commit hook that blocks secrets: `git config core.hooksPath .githooks`;
+`scripts/check.sh` fails until it is enabled.
 
 ---
 
@@ -214,11 +216,31 @@ After cloning, enable the pre-commit hook that blocks secrets: `git config core.
   `frontend/messages/privacy.*.json` in the same commit
 - Discuss details before implementing, and work in small steps
 - Prefer a test or an automated check over a rule that exists only in a document
-- When a mistake recurs, turn the correction into a check: playmi's own rules go in `backend/internal/archtest`,
-  general Go rules in `backend/.golangci.yml`, each with a message that says what to do instead
+- When Claude is corrected or hits a new trap, first ask whether it can become a check; only what cannot goes into
+  this file. Where a check goes:
+
+  | Kind | Place |
+  |---|---|
+  | General Go rules | `backend/.golangci.yml` |
+  | playmi's own rules (layering, game purity) and new repository-wide file and text rules | `backend/internal/archtest` |
+  | Frontend code | `frontend/.oxlintrc.json` |
+  | What players see | the browser tests (`frontend/e2e/`) |
+
+  The existing rules in `scripts/check.sh` and `scripts/check-features.sh` stay where they are. A check's message
+  says why and what to do instead, so the rule is not repeated here; the same goes for comments that say "must"
+  or "never". Text in a document is removed only once its check exists
 - Comments explain why, never justify a workaround: code that needs one should change instead. No TODO comments;
   record open work in `docs/todo.md`
-- Commit and push only when the maintainer asks
+- Commit and push only when the maintainer asks. When asked to push (a push to main deploys):
+  1. `git fetch`, and `git pull --rebase` when behind (work moves between laptops, so this is common)
+  2. After a rebase, run `scripts/check.sh` again
+  3. List `git log origin/main..HEAD`; name any commit made without doc-sync and run doc-sync on its range
+  4. State the deploy's risk and wait for the maintainer: a documents-only push does not deploy; otherwise the
+     running games end, which is no concern while the maintainer is iterating
+  5. After the push, follow CI with `gh run watch` until the deploy ends and report; on a failure read
+     `gh run view --log-failed` first
+- The active `gh` account may be another one: prefix commands with
+  `GH_TOKEN=$(gh auth token --user diverwil1995)` instead of switching it
 
 ---
 

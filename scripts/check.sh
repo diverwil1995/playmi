@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs every check that CI runs except the browser tests (scripts/e2e.sh). Run it and the doc-sync skill before
-# asking for a commit.
+# asking for a commit. CI runs it too, with CI=true, which skips the checks that only make sense on a laptop.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -14,6 +14,14 @@ tool() {
 }
 
 step() { printf '\n== %s\n' "$1"; }
+
+if [ "${CI:-}" != "true" ]; then
+  step "the pre-commit hook is enabled"
+  if [ "$(git config core.hooksPath || true)" != ".githooks" ]; then
+    echo "The pre-commit hook that blocks secrets is off; from the repository root run: git config core.hooksPath .githooks"
+    exit 1
+  fi
+fi
 
 step "GitHub Actions are pinned to a commit SHA"
 if grep -rnE '^\s*-?\s*uses:' "$root/.github" | grep -vE 'uses:\s*[^@]+@[0-9a-f]{40}(\s|$)'; then
@@ -64,6 +72,9 @@ if ! diff -q "$api_types" "$root/frontend/lib/api.gen.ts" >/dev/null; then
   echo "frontend/lib/api.gen.ts is out of date; run npm run api-types in frontend"
   exit 1
 fi
+
+step "frontend: oxlint"
+(cd "$root/frontend" && npm run --silent lint)
 
 step "frontend: typecheck and static build"
 (cd "$root/frontend" && npx tsc --noEmit && npx next build >/dev/null)

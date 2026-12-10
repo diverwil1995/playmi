@@ -122,42 +122,6 @@ Settled: no license for now (all rights reserved); the rest are recorded in CLAU
   to make it pass
 - [ ] Availability of the `playmi` app name and the Deja Poke game name, and conflicts with existing brands
 
-## Development quality
-
-- [ ] Shared principles with go-dutch, settled on 2026-12-09. go-dutch finished them on 2026-12-10; copy from its
-  files rather than starting over: the `changes` job and the `needs` of the e2e and deploy jobs in
-  `.github/workflows/ci.yml`, the `core.hooksPath` check at the top of `scripts/check.sh`, section 4 of `CLAUDE.md`
-  (the check table and the push steps), and `.claude/skills/maintain-verify/SKILL.md`. Most principles already
-  hold here. What is left, in one push (it also carries the commits made since the last push):
-  - [ ] CI: a push that changes only `*.md` still runs `scripts/check.sh` but skips the browser tests and the
-    deploy, so a documents-only push no longer ends running games. A job lists the files changed in
-    `github.event.before..HEAD` (the base SHA for a pull request); its checkout needs `fetch-depth: 0` (with depth 1
-    the check always sees changes). No base to compare (manual run, new branch, force push) counts as changed.
-    Deploy needs the check, the browser tests and this job, and runs only when it reports changes
-  - [ ] `scripts/check.sh` fails when `core.hooksPath` is not `.githooks` and prints the command that sets it
-    (skipped in CI), so a new clone cannot commit without the gitleaks hook. No automatic setup
-  - [ ] Frontend lint with oxlint (the same linter as go-dutch), run by `scripts/check.sh`. Existing findings are
-    fixed before it is turned on, none excluded. A trial run on 2026-12-09 found no errors and 14 warnings: turn
-    off `no-img-element` with the reason (a static export cannot use next/image optimization) and review the
-    other six (`set-state-in-effect`, `immutability`, `purity`)
-  - [ ] CLAUDE.md, Conventions and Development:
-    - When asked to push: (1) `git fetch`, and `git pull --rebase` when behind (work moves between laptops, so
-      this is common); (2) after a rebase, run `scripts/check.sh` again; (3) list `git log origin/main..HEAD`,
-      name any commit made without doc-sync and run doc-sync on its range; (4) state the deploy's risk and wait
-      for the maintainer: a documents-only push does not deploy; ending running games is not a concern while
-      the maintainer is iterating; (5) after the push, follow CI with `gh run watch` until the deploy ends and
-      report; on a failure read `gh run view --log-failed` first
-    - The active `gh` account may be another one: prefix commands with
-      `GH_TOKEN=$(gh auth token --user <personal account>)` instead of switching it
-    - Replace the "turn the correction into a check" line with a kind-to-place table, the same table as
-      go-dutch's CLAUDE.md with its own places: general Go rules in `backend/.golangci.yml`, playmi's own rules
-      and new repository-wide file and text rules in `backend/internal/archtest` (the existing ones in
-      `scripts/check.sh` and `scripts/check-features.sh` stay), frontend code in oxlint, what players see in the
-      browser tests. Text in a document goes only once its check exists
-  - [ ] Port go-dutch's `maintain-verify` skill: in English, no branches or pull requests (changes stay
-    uncommitted for the maintainer), run only when the maintainer types /maintain-verify
-  - Remove this item when all are done
-
 ## Flag memory
 
 - [ ] Settings taps: the owner's panel builds each change on its own latest taps, but a view from the server

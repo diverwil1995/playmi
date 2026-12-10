@@ -8,6 +8,30 @@ permissions:
   contents: read
 
 jobs:
+  # A push that changes only Markdown still runs check.sh but skips the browser tests and the deploy, so updating a
+  # document does not end the games in progress (decision 5).
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the base commit must be present; with depth 1 every push would count as changed
+      # Without a base to compare (a manual run, a new branch, a force push) everything counts as changed.
+      - id: diff
+        run: |
+          if [[ -z "$BASE" || "$BASE" =~ ^0+$ ]] || ! git cat-file -e "${BASE}^{commit}" 2>/dev/null; then
+            echo "No base commit to compare with; counting as changed"
+            echo "code=true" >>"$GITHUB_OUTPUT"
+            exit 0
+          fi
+          other=$(git diff --name-only "$BASE...HEAD" | grep -vE '\.md$' || true)
+          echo "$other"
+          if [ -n "$other" ]; then echo "code=true" >>"$GITHUB_OUTPUT"; else echo "code=false" >>"$GITHUB_OUTPUT"; fi
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+
   check:
     runs-on: ubuntu-latest
     steps:
@@ -27,6 +51,8 @@ jobs:
       - run: ./scripts/check.sh
 
   e2e:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     # The image already holds the browsers and the system libraries they need, so the job never waits on an apt
     # mirror; a slow one once took 17 minutes. Its version must match @playwright/test, which check.sh enforces.
@@ -48,11 +74,11 @@ jobs:
         working-directory: frontend
       - run: ./scripts/e2e.sh
 
-  # Every push to main that passes both jobs goes live. A deploy ends the games in progress (decision 5), so the
-  # maintainer pushes to main only when nobody is playing.
+  # Every push to main that passes both checks goes live unless it changes only Markdown. A deploy ends the games
+  # in progress (decision 5), so the maintainer pushes such changes only when nobody is playing.
   deploy:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [check, e2e]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.changes.outputs.code == 'true'
+    needs: [changes, check, e2e]
     runs-on: ubuntu-latest
     concurrency:
       group: deploy
