@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { SettingsProps } from "@/games/registry";
 
 /** One setting: the key in the game's settings, its label, its allowed values and how to show a value. */
@@ -16,8 +16,13 @@ export type ChoiceRow = {
  * start from the same view, and the second would undo the first. */
 export function ChoiceSettings({ settings, canChange, change, rows }: SettingsProps & { rows: readonly ChoiceRow[] }) {
   const [current, setCurrent] = useState(settings as Record<string, number>);
+  // A new view from the server replaces the taps; compared as JSON because every view carries a new object.
   const fromServer = JSON.stringify(settings);
-  useEffect(() => setCurrent(JSON.parse(fromServer) as Record<string, number>), [fromServer]);
+  const [synced, setSynced] = useState(fromServer);
+  if (synced !== fromServer) {
+    setSynced(fromServer);
+    setCurrent(settings as Record<string, number>);
+  }
   return (
     <div className="flex flex-col gap-3" data-testid="settings">
       {rows.map((row) => (

@@ -62,18 +62,12 @@ function Play() {
 /** JoinForm appears when this phone is not a member yet: after scanning the QR code, typing the room code, or
  * when the server no longer knows it, for example after a deploy (decision 5). */
 function JoinForm({ code, onJoined }: { code: string; onJoined: () => void }) {
-  const [name, setName] = useState("");
-  const [avatar, setAvatar] = useState(DEFAULT_AVATAR);
+  // Read during render: this form appears only after the server answered, never in the static export's HTML.
+  const [saved] = useState(loadProfile);
+  const [name, setName] = useState(saved?.name ?? "");
+  const [avatar, setAvatar] = useState(saved && AVATARS.includes(saved.avatar) ? saved.avatar : DEFAULT_AVATAR);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    const saved = loadProfile();
-    if (saved) {
-      setName(saved.name);
-      if (AVATARS.includes(saved.avatar)) setAvatar(saved.avatar);
-    }
-  }, []);
 
   return (
     <>
@@ -180,13 +174,10 @@ function Game({ view, room }: { view: RoomView; room: Room }) {
 }
 
 function Lobby({ view, room }: { view: RoomView; room: Room }) {
-  const [joinUrl, setJoinUrl] = useState("");
-  const [localOnly, setLocalOnly] = useState(false);
-  useEffect(() => {
-    setJoinUrl(`${location.origin}/play?code=${view.room}`);
-    // localhost in a QR code means the scanning phone itself, so the code cannot work.
-    setLocalOnly(["localhost", "127.0.0.1", "[::1]"].includes(location.hostname));
-  }, [view.room]);
+  // The lobby needs a view from the server, so it never renders in the static export and may read location.
+  const joinUrl = `${location.origin}/play?code=${view.room}`;
+  // localhost in a QR code means the scanning phone itself, so the code cannot work.
+  const localOnly = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
   const online = view.members.filter((m) => m.online).length;
   const isOwner = view.you === view.owner;
 
@@ -204,23 +195,19 @@ function Lobby({ view, room }: { view: RoomView; room: Room }) {
             {view.room}
           </span>
         </div>
-        {joinUrl && (
-          <>
-            <QRCodeSVG
-              value={joinUrl}
-              size={168}
-              marginSize={2}
-              fgColor="#24133f"
-              className="rounded-2xl border-4 border-ink bg-white"
-              data-testid="qr"
-            />
-            <p className="text-sm font-bold text-muted">{t("room.scan")}</p>
-            {localOnly && (
-              <p className="text-sm font-bold text-bad" data-testid="localhost-warning">
-                {t("room.scanLocalhost")}
-              </p>
-            )}
-          </>
+        <QRCodeSVG
+          value={joinUrl}
+          size={168}
+          marginSize={2}
+          fgColor="#24133f"
+          className="rounded-2xl border-4 border-ink bg-white"
+          data-testid="qr"
+        />
+        <p className="text-sm font-bold text-muted">{t("room.scan")}</p>
+        {localOnly && (
+          <p className="text-sm font-bold text-bad" data-testid="localhost-warning">
+            {t("room.scanLocalhost")}
+          </p>
         )}
       </Card>
 

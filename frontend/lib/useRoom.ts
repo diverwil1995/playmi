@@ -45,7 +45,8 @@ export function useRoom(code: string): Room {
   const attempts = useRef(0);
   const stopped = useRef(false); // set by a final close code or by unmounting
 
-  const connect = useCallback(() => {
+  // A named function so the retry timer can schedule it while `connect` is still being initialized.
+  const connect = useCallback(function connect() {
     clearTimeout(retryTimer.current);
     if (stopped.current) return;
     if (socket.current && socket.current.readyState <= WebSocket.OPEN) return;

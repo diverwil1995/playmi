@@ -1,0 +1,8 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["react", "typescript", "nextjs", "oxc"],
+  "rules": {
+    // A static export cannot use next/image optimization, so plain <img> is the right element here.
+    "nextjs/no-img-element": "off"
+  }
+}

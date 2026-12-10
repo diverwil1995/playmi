@@ -11,6 +11,8 @@ export function useRemainingMs(deadline: number | null): number {
   const running = deadline !== null;
   useEffect(() => {
     if (!running) return;
+    // The clock is the external system this effect subscribes to; without it the first render shows a stale time.
+    // oxlint-disable-next-line react/set-state-in-effect
     setNow(performance.now());
     const timer = setInterval(() => setNow(performance.now()), 200);
     return () => clearInterval(timer);

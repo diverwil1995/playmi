@@ -142,7 +142,8 @@ function Header({ view, deadline }: { view: QuizView; deadline: number | null })
   // length, and a phone that reconnects mid-question simply starts from a full bar.
   const key = `${view.number}-${view.phase}`;
   const [span, setSpan] = useState({ key: "", total: 1 });
-  // Measured from the clock, not from `remaining`, which may lag by one tick.
+  // Measured from the clock, not from `remaining`, which may lag by one tick; read once per phase.
+  // oxlint-disable-next-line react/purity
   if (deadline !== null && span.key !== key) setSpan({ key, total: Math.max(deadline - performance.now(), 1) });
   const fraction = deadline === null ? 0 : Math.min(1, remaining / span.total);
 
