@@ -248,7 +248,13 @@ function Lobby({ view, room }: { view: RoomView; room: Room }) {
         </Button>
       ) : (
         <Notice>
-          {isOwner && online < view.minPlayers ? t("room.needPlayers", { min: view.minPlayers }) : t("room.waitOwner")}
+          {!isOwner
+            ? t("room.waitOwner")
+            : online < view.minPlayers
+              ? t("room.needPlayers", { min: view.minPlayers })
+              : online > view.maxPlayers
+                ? t("room.tooManyPlayers", { max: view.maxPlayers })
+                : t("room.waitOwner")}
         </Notice>
       )}
       <RoomActions view={view} room={room} />

@@ -14,6 +14,7 @@ import (
 type fakeGame struct {
 	id   string        // "fake" if empty
 	min  int           // minimum players; 2 if zero
+	max  int           // maximum players; 50 if zero
 	tick time.Duration // if set, the match always has a deadline this far after the last event
 }
 
@@ -29,6 +30,13 @@ func (g fakeGame) MinPlayers() int {
 		return 2
 	}
 	return g.min
+}
+
+func (g fakeGame) MaxPlayers() int {
+	if g.max == 0 {
+		return 50
+	}
+	return g.max
 }
 
 // fakeSettings has one number, Rounds, that defaults to 1 and must be positive.

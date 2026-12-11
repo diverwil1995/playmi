@@ -304,7 +304,8 @@ func (st *state) applyToMatch(ev game.Event, now time.Time) bool {
 
 func (st *state) canStart() bool {
 	running := st.match != nil && !st.match.Finished()
-	return !running && st.onlineCount() >= st.game.MinPlayers()
+	n := st.onlineCount()
+	return !running && n >= st.game.MinPlayers() && n <= st.game.MaxPlayers()
 }
 
 func (st *state) matchDeadline() (time.Time, bool) {

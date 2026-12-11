@@ -17,6 +17,8 @@ export type RoomView<Game = unknown> = {
   setup: Setup;
   /** Of the selected game. */
   minPlayers: number;
+  /** Of the selected game; online members count, spectators included. */
+  maxPlayers: number;
   canStart: boolean;
   /** A match is on screen and over. */
   finished: boolean;

@@ -12,6 +12,7 @@ type View struct {
 	Games       []string `json:"games"`       // IDs of the games the owner may select, in lobby order
 	Setup       Setup    `json:"setup"`       // the selected game and its settings; a match is of this game
 	MinPlayers  int      `json:"minPlayers"`  // of the selected game
+	MaxPlayers  int      `json:"maxPlayers"`  // of the selected game
 	CanStart    bool     `json:"canStart"`    // true only for the owner, when a match may start
 	Finished    bool     `json:"finished"`    // a match is on screen and over, so it may start again
 	RemainingMs int64    `json:"remainingMs"` // until the game's next deadline; 0 if none
@@ -41,6 +42,7 @@ func (st *state) viewFor(viewer *member, now time.Time) View {
 		Games:      st.games.ids,
 		Setup:      Setup{Game: st.game.ID(), Settings: st.settings},
 		MinPlayers: st.game.MinPlayers(),
+		MaxPlayers: st.game.MaxPlayers(),
 		CanStart:   viewer == st.owner && st.canStart(),
 		Members:    make([]Member, 0, len(st.members)),
 	}

@@ -23,6 +23,7 @@
   "room.again": "Play again",
   "room.waitOwner": "Waiting for the host to start",
   "room.needPlayers": "Needs at least {min} players online to start",
+  "room.tooManyPlayers": "At most {max} players can be online to start: remove someone or open a second room",
   "room.spectator": "You are watching; you can play in the next match",
   "room.leave": "Home",
   "conn.connecting": "Connecting...",

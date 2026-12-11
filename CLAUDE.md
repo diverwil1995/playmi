@@ -80,7 +80,8 @@ PostgreSQL (question sets, results, event log)
 
 ### Game modules
 
-A game declares its ID and minimum player count, checks the settings the owner chose (`Configure`, which fills in
+A game declares its ID and its minimum and maximum player counts (online members at the start, spectators
+included; the room refuses to start outside them), checks the settings the owner chose (`Configure`, which fills in
 defaults), and starts a match from the roster, the current time, a random seed and those settings. The room offers
 every registered game in its lobby: the owner selects one and its settings there with a `setup` message, everyone
 sees the choice, and the room keeps the settings without reading them. A match state never changes once created

@@ -23,6 +23,7 @@
   "room.again": "再玩一次",
   "room.waitOwner": "等房主開始",
   "room.needPlayers": "至少要 {min} 人在線才能開始",
+  "room.tooManyPlayers": "最多 {max} 人在線才能開始：請移除成員，或另開一個房間",
   "room.spectator": "你在觀戰，下一場就能參加",
   "room.leave": "回首頁",
   "conn.connecting": "連線中…",

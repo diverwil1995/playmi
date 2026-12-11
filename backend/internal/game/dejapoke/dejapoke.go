@@ -56,6 +56,9 @@ func (Game) ID() string { return "dejapoke" }
 // MinPlayers is the rulebook minimum.
 func (Game) MinPlayers() int { return 2 }
 
+// MaxPlayers is the room's limit: the rulebook sets none of its own.
+func (Game) MaxPlayers() int { return 50 }
+
 // Configure fills in the defaults for what raw leaves out and accepts only the rulebook's choices.
 func (Game) Configure(raw json.RawMessage) (game.Settings, error) {
 	s := defaults

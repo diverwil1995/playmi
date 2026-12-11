@@ -11,7 +11,7 @@ import (
 // Two games, so selecting one is visible: the second needs only one player and a different ID.
 func newSetupState(t *testing.T) *state {
 	t.Helper()
-	games := fakeCatalog(t, fakeGame{}, fakeGame{id: "solo", min: 1})
+	games := fakeCatalog(t, fakeGame{}, fakeGame{id: "solo", min: 1, max: 2})
 	return newState("1234", games, Config{MaxMembers: 50, OwnerGrace: grace})
 }
 
@@ -35,8 +35,8 @@ func TestNewRoomSelectsFirstGameWithDefaults(t *testing.T) {
 	if len(v.Games) != 2 || v.Games[0] != "fake" || v.Games[1] != "solo" {
 		t.Fatalf("games %v, want [fake solo]", v.Games)
 	}
-	if v.Setup.Game != "fake" || v.Setup.Settings != (fakeSettings{Rounds: 1}) || v.MinPlayers != 2 {
-		t.Fatalf("setup %+v, min %d; want fake with defaults, min 2", v.Setup, v.MinPlayers)
+	if v.Setup.Game != "fake" || v.Setup.Settings != (fakeSettings{Rounds: 1}) || v.MinPlayers != 2 || v.MaxPlayers != 50 {
+		t.Fatalf("setup %+v, players %d to %d; want fake with defaults, 2 to 50", v.Setup, v.MinPlayers, v.MaxPlayers)
 	}
 }
 
@@ -49,8 +49,8 @@ func TestOwnerSelectsGameAndSettings(t *testing.T) {
 		t.Fatal("the owner's setup was refused")
 	}
 	v := viewOf(st, bob)
-	if v.Setup.Game != "solo" || v.Setup.Settings != (fakeSettings{Rounds: 3}) || v.MinPlayers != 1 {
-		t.Fatalf("bob sees setup %+v, min %d; want solo with 3 rounds, min 1", v.Setup, v.MinPlayers)
+	if v.Setup.Game != "solo" || v.Setup.Settings != (fakeSettings{Rounds: 3}) || v.MinPlayers != 1 || v.MaxPlayers != 2 {
+		t.Fatalf("bob sees setup %+v, players %d to %d; want solo with 3 rounds, 1 to 2", v.Setup, v.MinPlayers, v.MaxPlayers)
 	}
 
 	if !message(st, alice, "start") {
@@ -59,6 +59,22 @@ func TestOwnerSelectsGameAndSettings(t *testing.T) {
 	view, _ := st.match.View("").(fakeView)
 	if view.Game != "solo" || view.Settings != (fakeSettings{Rounds: 3}) {
 		t.Fatalf("match is %q with %+v, want solo with 3 rounds", view.Game, view.Settings)
+	}
+}
+
+func TestStartNeedsAtMostMaxPlayersOnline(t *testing.T) {
+	st := newSetupState(t)
+	alice := connect(t, st, join(t, st, "alice"))
+	connect(t, st, join(t, st, "bob"))
+	carol := connect(t, st, join(t, st, "carol"))
+	setup(st, alice, "solo", "")
+
+	if viewOf(st, alice).CanStart || message(st, alice, "start") || st.match != nil {
+		t.Fatal("started with three online; solo allows two")
+	}
+	goOffline(st, carol, time.Now())
+	if !viewOf(st, alice).CanStart || !message(st, alice, "start") {
+		t.Fatal("start was refused with two online")
 	}
 }
 

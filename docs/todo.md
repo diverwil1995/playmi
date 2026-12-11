@@ -144,16 +144,14 @@ Settled: no license for now (all rights reserved); the rest are recorded in CLAU
   normalizing, with no Traditional and Simplified folding, no merging at the reveal and no vote; no automatic
   submission when time runs out. Steps, each its own commit:
   1. Artwork: done; the six `pair-*.png` pictures are in `frontend/public/mascot/` and `docs/design.md`
-  2. Game interface: `MaxPlayers()` beside `MinPlayers()`; the room refuses to start above it, the lobby view
-     carries `maxPlayers` and the lobby says why the start button is disabled; quiz, flag memory and Deja Poke
-     return the room's limit of 50
+  2. Game interface: done; `MaxPlayers()`, and the lobby says why the start button is disabled
   3. Game interface: `Start` also receives this room's last finished match of the same game (nil if none), kept
      and handed over by the room without reading it, so the deck of prompts carries over; the other games ignore
      it. Decide then whether the room keeps the whole finished state or a value the state offers for this
   4. `backend/internal/game/quackcluck` with its loader and tests (pool size with spicy prompts off, no
      duplicates, exactly one side of the blank empty, normalizing), registered in `cmd/server`
   5. `frontend/games/quackcluck`, translation strings in both languages, the feature file and browser spec,
-     a changelog line, and CLAUDE.md: the Games product rule and the Game modules section (steps 2 and 3)
+     a changelog line, and CLAUDE.md's Games product rule
   - Still open in the rulebook: the rules screen's contents, choosing a question bank (waits for question banks
     above; prompts would become one more kind of bank), English prompts
 

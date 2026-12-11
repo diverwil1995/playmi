@@ -90,6 +90,9 @@ func (Game) ID() string { return "quiz" }
 // MinPlayers is the rulebook minimum.
 func (Game) MinPlayers() int { return 2 }
 
+// MaxPlayers is the room's limit: the rulebook sets none of its own.
+func (Game) MaxPlayers() int { return 50 }
+
 // Settings is empty: the rulebook gives the owner nothing to choose yet.
 type Settings struct{}
 

@@ -17,6 +17,9 @@ type Game interface {
 	// it. It never changes once players may have seen it.
 	ID() string
 	MinPlayers() int
+	// MaxPlayers counts every online member at the start, spectators included, because they all join the
+	// roster. A game without a limit of its own returns the room's, 50.
+	MaxPlayers() int
 	// Configure checks the settings the owner chose in the lobby and returns them complete, filling in what
 	// raw leaves out. A nil raw asks for the defaults, which must always succeed.
 	Configure(raw json.RawMessage) (Settings, error)
