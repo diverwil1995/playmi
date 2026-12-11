@@ -251,6 +251,7 @@ After cloning, enable the pre-commit hook that blocks secrets: `git config core.
 | `docs/games/quiz.md` | Quiz rulebook | Working on quiz |
 | `docs/games/flag-memory.md` | Flag memory rulebook | Working on flag memory |
 | `docs/games/deja-poke.md` | Deja Poke rulebook | Working on Deja Poke |
+| `docs/games/quack-cluck.md` | Quack & Cluck rulebook (word matching) | Working on Quack & Cluck |
 | `docs/design.md` | Visual design: style, tokens, type, mascot | Working on the frontend's look |
 | `docs/todo.md` | Open questions, roadmap | Planning the next step |
 | `.claude/skills/verify/features/README.md` | Feature map: what players see, how to reach and test it | Verifying a change players can see; finding a feature by what is on screen |

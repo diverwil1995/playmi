@@ -120,7 +120,8 @@ Settled: no license for now (all rights reserved); the rest are recorded in CLAU
   found within 5 s) failed once in CI run 48455756551 on 2026-12-10 and passed on the rerun. Reproduce it first
   with `--repeat-each` on that test; find the cause and fix the app or the test's waiting, never loosen the test
   to make it pass
-- [ ] Availability of the `playmi` app name and the Deja Poke game name, and conflicts with existing brands
+- [ ] Availability of the `playmi` app name and the Deja Poke and Quack & Cluck game names, and conflicts with
+  existing brands
 
 ## Flag memory
 
@@ -133,23 +134,28 @@ Settled: no license for now (all rights reserved); the rest are recorded in CLAU
   after any change
 - [ ] Later: distractors that look more alike in later rounds, for example by dominant colors read from the SVGs
 
-## Game ideas
+## Quack & Cluck
 
-- [ ] Word matching game, proposed on 2026-12-09, name not chosen. Nothing decided; no rulebook yet:
-  - Each round shows a prompt with a blank, such as "___ train" or "hot ___"; every player secretly types one
-    word to fill it, without talking, and all answers are revealed at once
-  - Points by how many players gave the same answer: exactly 2 score 3 each (the best match), 3 or more score 1
-    each (too obvious), a lone answer scores 0. First to 25 points wins
-  - Originality: the mechanic is common, but the name, the prompts and the artwork must be our own; prompts are
-    written by us, not copied from an existing card set
-  - To decide: (a) when two answers count as the same: free text needs normalizing (case, spaces, full-width
-    and half-width forms, Traditional and Simplified characters) and still misses synonyms; options are exact
-    match after normalizing, players or the owner merging near matches at the reveal, or a vote; (b) room size:
-    the mechanic suits 3 to 8 players, while a room holds up to 50, where "exactly 2" gets rare and "3 or more"
-    common; for example scale the thresholds with the player count, or split a large room into tables;
-    (c) end of the match: first to 25 points, or a fixed number of rounds so the length is known; (d) minimum
-    players and the answer time; (e) prompts as content files in both languages, which ties in with question
-    banks
+- [ ] Word matching game, Quack & Cluck (game ID `quackcluck`). Rules agreed with the maintainer on 2026-12-11 and
+  written in `docs/games/quack-cluck.md`; the prompts the maintainer approved are in
+  `backend/internal/content/quackcluck.zh-TW.json` (195: 124 general, 39 playful, 32 marked spicy), not yet
+  embedded or read by any code. Choices made there that are easy to undo by accident: a maximum of 8 players
+  instead of tables for large rooms; a fixed number of rounds instead of first to 25 points; exact match after
+  normalizing, with no Traditional and Simplified folding, no merging at the reveal and no vote; no automatic
+  submission when time runs out. Steps, each its own commit:
+  1. Artwork: done; the six `pair-*.png` pictures are in `frontend/public/mascot/` and `docs/design.md`
+  2. Game interface: `MaxPlayers()` beside `MinPlayers()`; the room refuses to start above it, the lobby view
+     carries `maxPlayers` and the lobby says why the start button is disabled; quiz, flag memory and Deja Poke
+     return the room's limit of 50
+  3. Game interface: `Start` also receives this room's last finished match of the same game (nil if none), kept
+     and handed over by the room without reading it, so the deck of prompts carries over; the other games ignore
+     it. Decide then whether the room keeps the whole finished state or a value the state offers for this
+  4. `backend/internal/game/quackcluck` with its loader and tests (pool size with spicy prompts off, no
+     duplicates, exactly one side of the blank empty, normalizing), registered in `cmd/server`
+  5. `frontend/games/quackcluck`, translation strings in both languages, the feature file and browser spec,
+     a changelog line, and CLAUDE.md: the Games product rule and the Game modules section (steps 2 and 3)
+  - Still open in the rulebook: the rules screen's contents, choosing a question bank (waits for question banks
+    above; prompts would become one more kind of bank), English prompts
 
 ## Later
 

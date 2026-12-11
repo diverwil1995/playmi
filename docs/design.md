@@ -8,7 +8,7 @@ with and tune after playtesting, **Open** is undecided.
 | Topic | Rule | Status |
 |---|---|---|
 | Style | Cartoon stickers: every shape has a thick dark outline, corners are round, colors are saturated | Decided |
-| Mascot | A white duck, from the artwork the maintainer supplied; the pictures are used as they are, not redrawn | Decided |
+| Mascot | A white duck, joined by a yellow chick in Quack & Cluck, from the artwork the maintainer supplied; the pictures are used as they are, not redrawn | Decided |
 | Backgrounds | Light: cream and lilac with a few lilac stars and yellow sparkles | Default |
 | Dark mode | None: the stickers are drawn for a light background | Default |
 | Language | One language across the whole interface, never mixed: Traditional Chinese by default, English when chosen in the footer; the phone remembers the choice | Decided |
@@ -78,6 +78,19 @@ raster images: keep them at or below about twice their pixel size on screen.
 | `duck-cheer.png` | Reveal, correct answer |
 | `duck-dizzy.png` | Reveal, wrong or no answer; ended screens |
 | `duck-crown.png` | Final results, above first place |
+
+Quack & Cluck's duck and chick come from a second sheet of six poses, cut the same way and scaled to 360px wide
+for about 180px on screen. The fill started outside the outlines, so the white duck and the speech bubbles keep
+their white.
+
+| Picture | Screen |
+|---|---|
+| `pair-talk.png` | Home page card and rules screen: turned away from each other, each with a different speech bubble |
+| `pair-peek.png` | Answer phase: the duck peeks from behind a blank card, the chick thinks |
+| `pair-cheer.png` | Reveal, the viewer matched exactly one other: a high five |
+| `pair-crowd.png` | Reveal, the viewer is in a group of 3 or more: three bored ducks |
+| `pair-dizzy.png` | Reveal, lone or no answer: the chick squawks, the duck is baffled |
+| `pair-hug.png` | End screen, best partners: cheek to cheek under a heart |
 
 ## Card pictures
 
