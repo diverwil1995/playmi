@@ -41,16 +41,18 @@ type state struct {
 	byToken    map[string]*member
 	nextID     int
 	ownerGrace time.Duration
-	owner      *member    // nil until the first member joins
-	ownerAway  time.Time  // when the owner went offline; zero while the owner is online
-	match      game.State // nil until the first start, and again after the owner returns to the lobby
-	closed     bool       // the owner closed the room; the room goroutine stops after this event
+	owner      *member               // nil until the first member joins
+	ownerAway  time.Time             // when the owner went offline; zero while the owner is online
+	match      game.State            // nil until the first start, and again after the owner returns to the lobby
+	finished   map[string]game.State // by game ID: the last finished match, which Start receives
+	closed     bool                  // the owner closed the room; the room goroutine stops after this event
 }
 
 func newState(code string, games catalog, cfg Config) *state {
 	return &state{
 		code: code, games: games, game: games.games[0], settings: games.defaults[0],
 		maxMembers: cfg.MaxMembers, ownerGrace: cfg.OwnerGrace, byToken: map[string]*member{},
+		finished: map[string]game.State{},
 	}
 }
 
@@ -122,7 +124,7 @@ func (st *state) apply(ev any, now time.Time) bool {
 			if m != st.owner || st.match == nil || !st.match.Finished() {
 				return false
 			}
-			st.match = nil
+			st.shelveMatch()
 			return true
 		case "setup":
 			return st.setup(m, ev.msg.Game, ev.msg.Settings)
@@ -271,8 +273,18 @@ func (st *state) start(by *member, now time.Time) bool {
 			roster = append(roster, game.Player{ID: m.id, Name: m.name})
 		}
 	}
-	st.match = st.game.Start(roster, now, mathrand.Uint64(), st.settings)
+	st.shelveMatch()
+	st.match = st.game.Start(roster, now, mathrand.Uint64(), st.settings, st.finished[st.game.ID()])
 	return true
+}
+
+// shelveMatch takes the finished match off the screen and keeps it for the next match of its game. A match
+// is always of the selected game, because setup is refused while one is on screen.
+func (st *state) shelveMatch() {
+	if st.match != nil {
+		st.finished[st.game.ID()] = st.match
+		st.match = nil
+	}
 }
 
 // setup selects a game and its settings. Only the owner may, and only in the lobby, so a match on screen is

@@ -28,7 +28,7 @@ little. The highest total after a fixed number of rounds wins.
 | Prompt format | `before` and `after` the blank, exactly one of them empty: the blank is always first or last. Blanks in the middle were tried and nearly all had a single answer | Decided |
 | Good prompts | Answers cluster on a few common words. Not one obvious answer (everyone matches) and not endless answers (nobody matches) | Decided |
 | Spicy prompts | Prompts with a double meaning are marked `"spicy": true`; a lobby setting includes them, off by default. When on, they are shuffled in with the rest, not grouped. Nothing explicit: the repository is public | Default |
-| Draw | Like a deck within one room: no prompt repeats until every drawable prompt has been used, then the deck is reshuffled; a new room starts a new deck. Needs a change to the game interface, see below | Default |
+| Draw | Like a deck within one room: no prompt repeats until every drawable prompt has been used, then the deck is reshuffled; a new room starts a new deck | Default |
 | Pool size | At least 120 drawable prompts with spicy prompts off; a test checks it, and that no prompt appears twice | Default |
 | Question banks | Only the built-in prompts. Choosing a bank waits for question banks (`docs/todo.md`) | Open |
 | Prepare | None (CLAUDE.md, decision 3): prompts are text, and the mascot pictures are fetched with the game screen | Default |
@@ -78,13 +78,3 @@ are listed in `docs/design.md`.
 
 Colors use the existing tokens: groups of exactly 2 in sun, 3 or more in mint, lone answers in silver, no answer in
 muted; the blank in the prompt is drawn like an input box.
-
-## Changes outside the game
-
-Two changes to the game interface and the room, recorded here because the rules above depend on them; the details
-are settled when they are built (`docs/todo.md`):
-
-- A game declares a maximum number of players, as it declares a minimum, and the room refuses to start above it.
-  The other games take the room's limit
-- `Start` also receives this room's last finished match of the same game, or nothing, so a game can carry state
-  such as the deck from one match to the next. The room keeps and hands it over without reading it

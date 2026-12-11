@@ -24,9 +24,11 @@ type Game interface {
 	// raw leaves out. A nil raw asks for the defaults, which must always succeed.
 	Configure(raw json.RawMessage) (Settings, error)
 	// Start begins a match with the players who are online and settings from Configure. seed is the match's
-	// only source of randomness, so the same roster, time, seed, settings and events always produce the same
-	// match.
-	Start(roster []Player, now time.Time, seed uint64, settings Settings) State
+	// only source of randomness, so the same roster, time, seed, settings, previous match and events always
+	// produce the same match. prev is this room's last finished match of this game, nil if none, so a game
+	// can carry something such as a deck of prompts from one match to the next; the room keeps it without
+	// reading it.
+	Start(roster []Player, now time.Time, seed uint64, settings Settings, prev State) State
 }
 
 // Settings is one game's match settings, such as how long a phase lasts. Only the game knows its fields: the

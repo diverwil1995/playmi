@@ -100,7 +100,7 @@ type Settings struct{}
 func (Game) Configure(json.RawMessage) (game.Settings, error) { return Settings{}, nil }
 
 // Start draws the match's questions and shuffles their options, all from seed, and announces question 1.
-func (g Game) Start(roster []game.Player, now time.Time, seed uint64, _ game.Settings) game.State {
+func (g Game) Start(roster []game.Player, now time.Time, seed uint64, _ game.Settings, _ game.State) game.State {
 	rng := rand.New(rand.NewPCG(seed, seed))
 	order := rng.Perm(len(g.Pool))
 	questions := make([]Question, 0, QuestionsPerMatch)

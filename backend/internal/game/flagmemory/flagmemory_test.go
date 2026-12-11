@@ -36,7 +36,7 @@ func roster(n int) []game.Player {
 
 func startWith(t *testing.T, players int, seed uint64, settings Settings) state {
 	t.Helper()
-	s, ok := Game{Pool: tightPool()}.Start(roster(players), t0, seed, settings).(state)
+	s, ok := Game{Pool: tightPool()}.Start(roster(players), t0, seed, settings, nil).(state)
 	if !ok {
 		t.Fatal("not a flag memory state")
 	}

@@ -22,7 +22,7 @@ func roster(n int) []game.Player {
 
 func start(t *testing.T, players int, seed uint64, settings Settings) state {
 	t.Helper()
-	s, ok := Game{}.Start(roster(players), t0, seed, settings).(state)
+	s, ok := Game{}.Start(roster(players), t0, seed, settings, nil).(state)
 	if !ok {
 		t.Fatal("Start did not return a state")
 	}

@@ -28,7 +28,7 @@ func (testGame) MinPlayers() int                                      { return 1
 func (testGame) MaxPlayers() int                                      { return 50 }
 func (testGame) Configure(raw json.RawMessage) (game.Settings, error) { return raw, nil }
 
-func (testGame) Start([]game.Player, time.Time, uint64, game.Settings) game.State {
+func (testGame) Start([]game.Player, time.Time, uint64, game.Settings, game.State) game.State {
 	return testState{Actions: []string{}}
 }
 

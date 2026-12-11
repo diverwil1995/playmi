@@ -145,9 +145,7 @@ Settled: no license for now (all rights reserved); the rest are recorded in CLAU
   submission when time runs out. Steps, each its own commit:
   1. Artwork: done; the six `pair-*.png` pictures are in `frontend/public/mascot/` and `docs/design.md`
   2. Game interface: done; `MaxPlayers()`, and the lobby says why the start button is disabled
-  3. Game interface: `Start` also receives this room's last finished match of the same game (nil if none), kept
-     and handed over by the room without reading it, so the deck of prompts carries over; the other games ignore
-     it. Decide then whether the room keeps the whole finished state or a value the state offers for this
+  3. Game interface: done; `Start` receives this room's last finished match of the same game
   4. `backend/internal/game/quackcluck` with its loader and tests (pool size with spicy prompts off, no
      duplicates, exactly one side of the blank empty, normalizing), registered in `cmd/server`
   5. `frontend/games/quackcluck`, translation strings in both languages, the feature file and browser spec,

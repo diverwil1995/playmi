@@ -23,11 +23,14 @@ import (
 // testGame is the smallest game a room can host.
 type testGame struct{}
 
-func (testGame) ID() string                                                       { return "test" }
-func (testGame) MinPlayers() int                                                  { return 1 }
-func (testGame) MaxPlayers() int                                                  { return 50 }
-func (testGame) Configure(json.RawMessage) (game.Settings, error)                 { return nil, nil }
-func (testGame) Start([]game.Player, time.Time, uint64, game.Settings) game.State { return nil }
+func (testGame) ID() string                                       { return "test" }
+func (testGame) MinPlayers() int                                  { return 1 }
+func (testGame) MaxPlayers() int                                  { return 50 }
+func (testGame) Configure(json.RawMessage) (game.Settings, error) { return nil, nil }
+
+func (testGame) Start([]game.Player, time.Time, uint64, game.Settings, game.State) game.State {
+	return nil
+}
 
 func newTestRegistry(t *testing.T, cfg room.Config) *room.Registry {
 	t.Helper()

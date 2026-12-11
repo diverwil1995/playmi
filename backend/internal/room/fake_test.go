@@ -55,13 +55,18 @@ func (fakeGame) Configure(raw json.RawMessage) (game.Settings, error) {
 	return s, nil
 }
 
-func (g fakeGame) Start(roster []game.Player, now time.Time, _ uint64, settings game.Settings) game.State {
-	return fakeState{tick: g.tick, game: g.ID(), settings: settings, roster: roster, last: now}
+func (g fakeGame) Start(roster []game.Player, now time.Time, _ uint64, settings game.Settings, prev game.State) game.State {
+	n := 1
+	if p, ok := prev.(fakeState); ok {
+		n = p.n + 1
+	}
+	return fakeState{tick: g.tick, game: g.ID(), n: n, settings: settings, roster: roster, last: now}
 }
 
 type fakeState struct {
 	tick     time.Duration
 	game     string
+	n        int // counts this game's matches in the room, through the previous match Start receives
 	settings game.Settings
 	roster   []game.Player
 	events   []game.Event
@@ -82,13 +87,14 @@ func (s fakeState) Apply(ev game.Event, now time.Time) game.State {
 type fakeView struct {
 	Viewer   string
 	Game     string
+	N        int
 	Settings game.Settings
 	Roster   []game.Player
 	Events   []game.Event
 }
 
 func (s fakeState) View(viewer string) any {
-	return fakeView{Viewer: viewer, Game: s.game, Settings: s.settings, Roster: s.roster, Events: s.events}
+	return fakeView{Viewer: viewer, Game: s.game, N: s.n, Settings: s.settings, Roster: s.roster, Events: s.events}
 }
 
 func (s fakeState) Deadline() (time.Time, bool) {

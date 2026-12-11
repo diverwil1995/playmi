@@ -78,6 +78,47 @@ func TestStartNeedsAtMostMaxPlayersOnline(t *testing.T) {
 	}
 }
 
+func TestStartReceivesLastFinishedMatchOfSameGame(t *testing.T) {
+	st := newSetupState(t)
+	alice := connect(t, st, join(t, st, "alice"))
+	connect(t, st, join(t, st, "bob"))
+	matchNumber := func() int {
+		t.Helper()
+		v, ok := st.match.View("").(fakeView)
+		if !ok {
+			t.Fatal("not a fake match")
+		}
+		return v.N
+	}
+	play := func(id string) int {
+		t.Helper()
+		if !setup(st, alice, id, "") || !message(st, alice, "start") {
+			t.Fatalf("could not start %s", id)
+		}
+		n := matchNumber()
+		message(st, alice, "finish")
+		message(st, alice, "lobby")
+		return n
+	}
+
+	if n := play("fake"); n != 1 {
+		t.Fatalf("first fake match is number %d, want 1", n)
+	}
+	if n := play("solo"); n != 1 {
+		t.Fatalf("solo received fake's match: number %d, want 1", n)
+	}
+	if n := play("fake"); n != 2 {
+		t.Fatalf("second fake match is number %d, want 2: the match in between was another game", n)
+	}
+	// Starting again straight from the final ranking, without the lobby, hands over the match on screen.
+	message(st, alice, "start")
+	message(st, alice, "finish")
+	message(st, alice, "start")
+	if n := matchNumber(); n != 4 {
+		t.Fatalf("match started from the final ranking is number %d, want 4", n)
+	}
+}
+
 func TestSetupWithoutSettingsRestoresDefaults(t *testing.T) {
 	st := newSetupState(t)
 	alice := connect(t, st, join(t, st, "alice"))

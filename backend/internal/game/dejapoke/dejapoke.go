@@ -88,7 +88,7 @@ type match struct {
 }
 
 // Start begins round 1 with everyone in the roster.
-func (Game) Start(roster []game.Player, now time.Time, seed uint64, settings game.Settings) game.State {
+func (Game) Start(roster []game.Player, now time.Time, seed uint64, settings game.Settings, _ game.State) game.State {
 	set, ok := settings.(Settings)
 	if !ok {
 		set = defaults // the room passes what Configure returned, so this is only a safe fallback
