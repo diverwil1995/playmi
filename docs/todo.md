@@ -138,18 +138,17 @@ Settled: no license for now (all rights reserved); the rest are recorded in CLAU
 
 - [ ] Word matching game, Quack & Cluck (game ID `quackcluck`). Rules agreed with the maintainer on 2026-12-11 and
   written in `docs/games/quack-cluck.md`; the prompts the maintainer approved are in
-  `backend/internal/content/quackcluck.zh-TW.json` (195: 124 general, 39 playful, 32 marked spicy), not yet
-  embedded or read by any code. Choices made there that are easy to undo by accident: a maximum of 8 players
-  instead of tables for large rooms; a fixed number of rounds instead of first to 25 points; exact match after
-  normalizing, with no Traditional and Simplified folding, no merging at the reveal and no vote; no automatic
-  submission when time runs out. Steps, each its own commit:
+  `backend/internal/content/quackcluck.zh-TW.json` (195: 124 general, 39 playful, 32 marked spicy). Choices made
+  there that are easy to undo by accident: a maximum of 8 players instead of tables for large rooms; a fixed number
+  of rounds instead of first to 25 points; exact match after normalizing, with no Traditional and Simplified
+  folding, no merging at the reveal and no vote; no automatic submission when time runs out. Steps, each its own commit:
   1. Artwork: done; the six `pair-*.png` pictures are in `frontend/public/mascot/` and `docs/design.md`
   2. Game interface: done; `MaxPlayers()`, and the lobby says why the start button is disabled
   3. Game interface: done; `Start` receives this room's last finished match of the same game
-  4. `backend/internal/game/quackcluck` with its loader and tests (pool size with spicy prompts off, no
-     duplicates, exactly one side of the blank empty, normalizing), registered in `cmd/server`
-  5. `frontend/games/quackcluck`, translation strings in both languages, the feature file and browser spec,
-     a changelog line, and CLAUDE.md's Games product rule
+  4. Backend: done; `backend/internal/game/quackcluck`, not yet registered, so the lobby does not offer a game
+     without a screen
+  5. `frontend/games/quackcluck`, the registration line in `cmd/server`, translation strings in both languages,
+     the feature file and browser spec, a changelog line, and CLAUDE.md's Games product rule
   - Still open in the rulebook: the rules screen's contents, choosing a question bank (waits for question banks
     above; prompts would become one more kind of bank), English prompts
 

@@ -3,6 +3,7 @@ package content
 import (
 	"testing"
 
+	"github.com/diverwil1995/playmi/internal/game/quackcluck"
 	"github.com/diverwil1995/playmi/internal/game/quiz"
 )
 
@@ -13,4 +14,12 @@ func TestQuizLoads(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Logf("%d quiz questions", len(pool))
+}
+
+func TestQuackCluckLoads(t *testing.T) {
+	pool, err := quackcluck.LoadPrompts(QuackCluck)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("%d Quack & Cluck prompts", len(pool))
 }

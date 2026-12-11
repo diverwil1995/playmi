@@ -8,6 +8,12 @@ import _ "embed"
 //go:embed quiz.zh-TW.json
 var Quiz []byte
 
+// QuackCluck is the built-in Quack & Cluck prompt pool in Traditional Chinese, in the format
+// quackcluck.LoadPrompts reads.
+//
+//go:embed quackcluck.zh-TW.json
+var QuackCluck []byte
+
 //go:embed flags.zh-TW.json
 var flagNamesZh []byte
 

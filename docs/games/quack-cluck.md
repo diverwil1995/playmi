@@ -32,7 +32,7 @@ little. The highest total after a fixed number of rounds wins.
 | Pool size | At least 120 drawable prompts with spicy prompts off; a test checks it, and that no prompt appears twice | Default |
 | Question banks | Only the built-in prompts. Choosing a bank waits for question banks (`docs/todo.md`) | Open |
 | Prepare | None (CLAUDE.md, decision 3): prompts are text, and the mascot pictures are fetched with the game screen | Default |
-| Reveal order | Groups of exactly 2 first, then 3 or more, then lone answers, then the names of those who did not answer. Each group shows the answer, its members and their points; the viewer's group is outlined | Default |
+| Reveal order | Groups of exactly 2 first, then 3 or more, then lone answers, each kind in order of its earliest submission, then the names of those who did not answer. Each group shows the answer, its members and their points; the viewer's group is outlined | Default |
 | Group label | A group's answer is shown as typed by its earliest submitter | Default |
 | Reveal animation | Groups appear one by one on the phone, lone answers first and pairs last, within 3 seconds; the server's timing does not change | Default |
 | Reveal content | Also every player's total and points this round, sorted by total, and the round number ("3 / 10") | Default |
