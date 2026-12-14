@@ -4,6 +4,8 @@ import { DejaPokeScreen, DejaPokeSettings } from "./dejapoke/DejaPoke";
 import { DejaPokeRules } from "./dejapoke/Rules";
 import { FlagMemoryScreen, FlagMemorySettings } from "./flagmemory/FlagMemory";
 import { FlagMemoryRules } from "./flagmemory/Rules";
+import { QuackCluckScreen, QuackCluckSettings } from "./quackcluck/QuackCluck";
+import { QuackCluckRules } from "./quackcluck/Rules";
 import { QuizScreen } from "./quiz/Quiz";
 
 /** What every game's screen gets from the room page. view is the match's own view, as the game's server code
@@ -42,6 +44,7 @@ export const GAMES: Record<string, Entry> = {
   quiz: { Screen: QuizScreen },
   flagmemory: { Screen: FlagMemoryScreen, Settings: FlagMemorySettings, Rules: FlagMemoryRules },
   dejapoke: { Screen: DejaPokeScreen, Settings: DejaPokeSettings, Rules: DejaPokeRules },
+  quackcluck: { Screen: QuackCluckScreen, Settings: QuackCluckSettings, Rules: QuackCluckRules },
 };
 
 /** gameTitle is the game's name for players, or its ID when this page does not know the game yet. */

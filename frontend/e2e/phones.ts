@@ -66,3 +66,12 @@ export async function twoPhonesInARoom(browser: Browser, info: TestInfo) {
   await expect(alice.getByText(t("room.members", { online: 2 }))).toBeVisible();
   return { alice, bob, code };
 }
+
+/** threePhonesInARoom adds Carol to twoPhonesInARoom, for games that need three players. */
+export async function threePhonesInARoom(browser: Browser, info: TestInfo) {
+  const { alice, bob, code } = await twoPhonesInARoom(browser, info);
+  const carol = await newPhone(browser, info);
+  await joinByQR(carol, code, "Carol");
+  await expect(alice.getByText(t("room.members", { online: 3 }))).toBeVisible();
+  return { alice, bob, carol, code };
+}

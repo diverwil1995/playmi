@@ -136,42 +136,17 @@ Settled: no license for now (all rights reserved); the rest are recorded in CLAU
 
 ## Quack & Cluck
 
-- [ ] Word matching game, Quack & Cluck (game ID `quackcluck`); rules in `docs/games/quack-cluck.md`, prompts in
-  `backend/internal/content/quackcluck.zh-TW.json` (195: 124 general, 39 playful, 32 marked spicy). Choices that
-  are easy to undo by accident: a maximum of 8 players instead of tables for large rooms; a fixed number of rounds
-  instead of first to 25 points; exact match after normalizing, with no Traditional and Simplified folding, no
-  merging at the reveal and no vote; no automatic submission when time runs out.
-  - Done, one commit each: the six `pair-*.png` poses (`docs/design.md`); `Game.MaxPlayers()`; `Start` receiving
-    the room's last finished match of the same game; the backend in `backend/internal/game/quackcluck` (tests
-    included) with the prompts embedded as `content.QuackCluck`. Not registered in `cmd/server` yet, so the lobby
-    does not offer a game without a screen
-  - Next, one commit (step 5), the frontend and the registration together:
-    1. The name is settled and already in both `frontend/messages/*.json` as `game.quackcluck`
-    2. `cmd/server/main.go`: `quackcluck.LoadPrompts(content.QuackCluck)` and `quackcluck.Game{Pool: ...}` in
-       `room.NewRegistry`; `frontend/games/registry.tsx`: Screen, Settings and Rules
-    3. `frontend/games/quackcluck/views.ts` mirroring `backend/internal/game/quackcluck/view.go` by hand. Actions
-       the backend accepts: `submit` with `{"answer": "..."}` in the answer phase, `read` in the reveal
-    4. Settings with `games/ChoiceSettings.tsx`: answer 20/30/45 s, rounds 5/10/15, reveal 10/15/20 s, and the
-       spicy prompts switch, off by default (field names in `Settings` in `quackcluck.go`)
-    5. Screens as the rulebook says: the answer phase (the blank drawn like an input box, submit disabled until
-       1 to 12 characters remain after trimming, the draft kept on the phone per room and round, who has
-       submitted); the reveal (groups appear one by one within 3 s, lone answers first and pairs last, the
-       viewer's group outlined, colors sun/mint/silver/muted, points and totals, "3 / 10", "Done reading"); the
-       end screen (standings, best partners). `Mascot` in `frontend/app/ui.tsx` only draws `duck-<pose>.png`:
-       extend it for the `pair-*.png` poses, which are all 360px wide (heights: talk 264, peek 245, cheer 305,
-       crowd 227, dizzy 239, hug 291)
-    6. `Rules.tsx` per the rulebook's Rules screen row, like `games/flagmemory/Rules.tsx`
-    7. Every string in both `frontend/messages/*.json`; a changelog line in both `changelog.*.json`; the room's
-       "too many players" message from `MaxPlayers` becomes visible with this game
-    8. `.claude/skills/verify/features/quack-cluck.md` with sub-feature IDs, and `frontend/e2e/quack-cluck.spec.ts`
-       tagged with them; the game needs 3 phones, and `e2e/phones.ts` has only `twoPhonesInARoom`
-    9. CLAUDE.md: add Quack & Cluck to the Games product rule; then `scripts/check.sh`, doc-sync and the verify
-       skill
-  - Traps met so far: archtest refuses non-ASCII in every file outside `backend/internal/content/` and
-    `frontend/messages/`, documents included, and `golangci-lint fmt` (gofumpt) turns `\u` escapes in Go strings
-    back into the characters, so tests build such strings from code points (`u()` in `quackcluck_test.go`)
-  - Still open in the rulebook: choosing a question bank (waits for question banks above; prompts would become
-    one more kind of bank), English prompts
+- [ ] Playtest Quack & Cluck (game ID `quackcluck`; rules in `docs/games/quack-cluck.md`, prompts in
+  `backend/internal/content/quackcluck.zh-TW.json`: 195, of which 124 general, 39 playful, 32 marked spicy).
+  Choices that are easy to undo by accident: a maximum of 8 players instead of tables for large rooms; a fixed
+  number of rounds instead of first to 25 points; exact match after normalizing, with no Traditional and
+  Simplified folding, no merging at the reveal and no vote; no automatic submission when time runs out
+- [ ] Quack & Cluck's "too many players" lobby message has no browser test: it needs nine phones
+- Traps met building Quack & Cluck: archtest refuses non-ASCII in every file outside `backend/internal/content/`
+  and `frontend/messages/`, documents included, and `golangci-lint fmt` (gofumpt) turns `\u` escapes in Go
+  strings back into the characters, so tests build such strings from code points (`u()` in `quackcluck_test.go`)
+- [ ] Still open in the rulebook: choosing a question bank (waits for question banks above; prompts would become
+  one more kind of bank), English prompts
 
 ## Later
 

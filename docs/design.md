@@ -85,7 +85,7 @@ their white.
 
 | Picture | Screen |
 |---|---|
-| `pair-talk.png` | Home page card and rules screen: turned away from each other, each with a different speech bubble |
+| `pair-talk.png` | Rules screen: turned away from each other, each with a different speech bubble |
 | `pair-peek.png` | Answer phase: the duck peeks from behind a blank card, the chick thinks |
 | `pair-cheer.png` | Reveal, the viewer matched exactly one other: a high five |
 | `pair-crowd.png` | Reveal, the viewer is in a group of 3 or more: three bored ducks |

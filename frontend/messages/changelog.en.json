@@ -1,5 +1,13 @@
 [
   {
+    "version": "v0.12",
+    "date": "2026-12-14",
+    "items": [
+      "New game, Quack & Cluck, for 3 to 8 players: everyone secretly fills in the same blank, and matching exactly one other player scores best",
+      "The lobby now says when too many players are online for the chosen game"
+    ]
+  },
+  {
     "version": "v0.11",
     "date": "2026-12-05",
     "items": [

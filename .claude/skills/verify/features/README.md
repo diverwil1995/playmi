@@ -49,5 +49,6 @@ Write the player's path, stable test ids, the state needed and the visible resul
 | [quiz.md](quiz.md) | Q1 to Q5: answer, reload, reveal, next question, final ranking | `quiz.spec.ts` |
 | [flag-memory.md](flag-memory.md) | F1 to F8: settings, preload and memorise, pick, submit, reveal, rounds and end, rules, done reading | `flag-memory.spec.ts` |
 | [deja-poke.md](deja-poke.md) | D1 to D11: settings, pairing, memorise, pick, submit, reveal, hands and end, rules, reveal reason, done reading, card faces | `deja-poke.spec.ts` |
+| [quack-cluck.md](quack-cluck.md) | C1 to C9: settings, answer, draft, submitted, reveal, done reading, end, rules, too many players | `quack-cluck.spec.ts` |
 
 A new game adds a feature file here and a `<game>.spec.ts`, with a letter of its own for its IDs.

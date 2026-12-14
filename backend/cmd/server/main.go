@@ -18,6 +18,7 @@ import (
 	"github.com/diverwil1995/playmi/internal/content"
 	"github.com/diverwil1995/playmi/internal/game/dejapoke"
 	"github.com/diverwil1995/playmi/internal/game/flagmemory"
+	"github.com/diverwil1995/playmi/internal/game/quackcluck"
 	"github.com/diverwil1995/playmi/internal/game/quiz"
 	"github.com/diverwil1995/playmi/internal/httpapi"
 	"github.com/diverwil1995/playmi/internal/realtime"
@@ -44,7 +45,12 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	rooms, err := room.NewRegistry(room.DefaultConfig, quiz.Game{Pool: pool}, flagmemory.Game{Pool: flags}, dejapoke.Game{})
+	prompts, err := quackcluck.LoadPrompts(content.QuackCluck)
+	if err != nil {
+		return err
+	}
+	rooms, err := room.NewRegistry(room.DefaultConfig, quiz.Game{Pool: pool}, flagmemory.Game{Pool: flags}, dejapoke.Game{},
+		quackcluck.Game{Pool: prompts})
 	if err != nil {
 		return err
 	}

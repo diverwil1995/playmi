@@ -27,14 +27,15 @@ The iphone project (WebKit) runs only in CI for now (`docs/todo.md`, To verify),
 ## Drive
 
 - Specs are `frontend/e2e/<feature>.spec.ts`, one per feature file; shared phone helpers are in `e2e/phones.ts`
-  (`test`, `newPhone`, `createRoom`, `joinByQR`, `twoPhonesInARoom`, `fillProfile`,
+  (`test`, `newPhone`, `createRoom`, `joinByQR`, `twoPhonesInARoom`, `threePhonesInARoom`, `fillProfile`,
   `expectFitsScreen`)
 - Every test carries the sub-feature IDs it drives as Playwright tags (`{ tag: ["@F3", "@F4"] }`).
   `scripts/check-features.sh` (part of `scripts/check.sh`) fails when an ID in features/ has no test, or a tag
   names no ID
 - Find elements by `getByTestId`; compare text through `t()` and `translate()` from `lib/i18n`, never a literal
   string, because the interface has two languages (decision 11). The test ids are in the feature files
-- A game needs two phones in the room before the owner can start; `twoPhonesInARoom` gives Alice (owner) and Bob
+- A game needs two phones in the room before the owner can start, Quack & Cluck three; `twoPhonesInARoom` gives
+  Alice (owner) and Bob, `threePhonesInARoom` adds Carol
 - Exploring something once: write a test, run it, delete it. Do not leave exploration in `e2e/`
 
 ## Evidence

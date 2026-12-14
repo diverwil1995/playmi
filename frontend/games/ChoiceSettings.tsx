@@ -3,25 +3,29 @@
 import { useState } from "react";
 import type { SettingsProps } from "@/games/registry";
 
-/** One setting: the key in the game's settings, its label, its allowed values and how to show a value. */
+/** A setting's value: a number such as seconds, or a switch. */
+export type Choice = number | boolean;
+
+/** One setting: the key in the game's settings, its label, its allowed values and how to show a value. show is a
+ * method so that a row of numbers can pass a function that takes only numbers. */
 export type ChoiceRow = {
   key: string;
   label: string;
-  values: readonly number[];
-  show: (value: number) => string;
+  values: readonly Choice[];
+  show(value: Choice): string;
 };
 
 /** ChoiceSettings shows a game's settings in the lobby as rows of fixed choices. Every change sends the whole
  * settings, built on the owner's latest taps rather than the last view: two quick taps would otherwise both
  * start from the same view, and the second would undo the first. */
 export function ChoiceSettings({ settings, canChange, change, rows }: SettingsProps & { rows: readonly ChoiceRow[] }) {
-  const [current, setCurrent] = useState(settings as Record<string, number>);
+  const [current, setCurrent] = useState(settings as Record<string, Choice>);
   // A new view from the server replaces the taps; compared as JSON because every view carries a new object.
   const fromServer = JSON.stringify(settings);
   const [synced, setSynced] = useState(fromServer);
   if (synced !== fromServer) {
     setSynced(fromServer);
-    setCurrent(settings as Record<string, number>);
+    setCurrent(settings as Record<string, Choice>);
   }
   return (
     <div className="flex flex-col gap-3" data-testid="settings">
@@ -34,7 +38,7 @@ export function ChoiceSettings({ settings, canChange, change, rows }: SettingsPr
               if (!canChange && !chosen) return null; // the others only need to see the choice
               return (
                 <button
-                  key={value}
+                  key={String(value)}
                   type="button"
                   disabled={!canChange}
                   aria-pressed={chosen}
