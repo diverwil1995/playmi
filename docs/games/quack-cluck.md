@@ -41,7 +41,7 @@ little. The highest total after a fixed number of rounds wins.
 | Offline | A submitted answer counts; a player who returns before time runs out may still answer; offline players do not hold up the early end. A member who leaves or is removed counts as offline for the rest of the match and keeps their points (CLAUDE.md, decision 13) | Decided |
 | Too few online | When fewer than 2 players are online as a round would start, the match ends with the current totals | Default |
 | Joining mid-match | As a spectator (CLAUDE.md, decision 10), who sees the prompt and the reveal | Decided |
-| Rules screen | Like the other games' "How to play"; contents not yet discussed | Open |
+| Rules screen | Like the other games' "How to play", with `pair-talk.png` and three points: read the prompt and secretly fill in one word; matching exactly one other player scores 3, three or more score 1 each; no talking | Default |
 
 ## Length
 
