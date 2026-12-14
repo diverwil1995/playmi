@@ -39,9 +39,11 @@
     a bank made on a phone is played by friends. (2) Images, preloading, reveal media; done when 50 bots preload
     in acceptable time. (3) Audio and video, `scripts/media.sh`, synced playback, iOS unlock, silent switch hint;
     done when 5 real phones including an iPhone play in sync. (4) Storage use and cleanup of unused files.
-    Each step writes its rules into the rulebook and appends decisions to CLAUDE.md before implementing
-  - To decide, with the suggestions from 2026-12-09 (none decided yet). (a) to (c), (e) and (f) are enough to
-    start step 1; (d) and (h) can wait for steps 2 and 3:
+    Each step writes its rules into the rulebook and appends decisions to CLAUDE.md before implementing. Before
+    step 1, the quiz rulebook's "custom questions come after the database" (marked Decided) must change, since
+    this direction needs no database
+  - To decide, with the suggestions from 2026-12-09 (none decided yet). (a) to (c), (e), (f) and (j) are enough
+    to start step 1; (d) and (h) can wait for steps 2 and 3:
     - (a) Password and cookie instead of an IP allowlist. Suggested: yes; the admin cookie is `SameSite=Strict`,
       scoped to `/admin` and separate from the player cookie; the failed-login limit counts across all
       addresses, not per IP, which decision 7 rules out and which a changing address would bypass anyway
@@ -64,15 +66,23 @@
       new `internal/bank` used by `cmd/server`), so the layering stays as it is
     - (f) Order within a bank. The built-in bank draws 10 at random and shuffles the options; an event bank may
       have a planned order (a closing joke) or an option such as "all of the above". Suggested: each bank sets
-      its draw (N at random, or all in order) and whether options are shuffled
+      its draw (N at random, or all in order) and whether options are shuffled. The pool minimums in the code
+      were set for the built-in banks (quiz 10 questions, Quack & Cluck 120 prompts without spicy ones) and would
+      refuse a small event bank, so event banks need their own check, or a match as long as the bank
     - (g) Editing during an event: the match takes its snapshot at the start, so an edit takes effect from the
       next match. To be written into the rulebook
     - (h) Media privacy: media URLs are public and protected only by unguessable keys, so a forwarded URL shows an
       event photo of real people. Acceptable, or should the admin page warn? Either way the privacy texts
       (`frontend/messages/privacy.*.json`) need a line on where bank media is kept, since this changes what is
       stored and where
-    - (i) English questions: once banks exist, language can be a property of a bank and the lobby lists banks by
-      it, which would settle "English quiz questions" under Interface
+    - (i) English questions and prompts: once banks exist, language can be a property of a bank and the lobby
+      lists banks by it, which would settle "English quiz questions" under Interface and English prompts for
+      Quack & Cluck
+    - (j) Banks for Quack & Cluck too: (a) to (h) were written for quiz before Quack & Cluck existed, and its
+      prompts would be one more kind of bank. Its deck carries over between matches as prompt positions in the
+      pool, checked only by the pool's length, so with (e)'s swap on publish an edit that keeps the length would
+      point the deck at other prompts. If banks cover both games, the deck must match the bank by ID and
+      version or by prompt text. Decide whether step 1 covers both games or quiz only
 
 Settled: no license for now (all rights reserved); the rest are recorded in CLAUDE.md decisions 9 to 11 and the rulebooks.
 
@@ -91,7 +101,9 @@ Settled: no license for now (all rights reserved); the rest are recorded in CLAU
   close) and a directory of which machine holds each room; recovering from a crash needs step 5
 - [ ] 3. Flag memory, as a check of the game interface. Done when it needs no change in `room`.
   Built before step 2 (maintainer's choice, 2026-11-29): the game design is played first
-- [ ] 4. Login, custom questions, moderator mode, results (PostgreSQL)
+- [ ] 4. Login, moderator mode, results (PostgreSQL). Custom questions no longer wait for this step: they follow
+  "Question banks" under Open questions, stored without PostgreSQL; they come back here only if that direction
+  is dropped
 - [ ] 5. Event log, replay, crash recovery
 
 - [ ] Load test (step 2): estimates to confirm. One view carries the whole member list, about 5 KB with 50
@@ -148,8 +160,8 @@ Settled: no license for now (all rights reserved); the rest are recorded in CLAU
 - Traps met building Quack & Cluck: archtest refuses non-ASCII in every file outside `backend/internal/content/`
   and `frontend/messages/`, documents included, and `golangci-lint fmt` (gofumpt) turns `\u` escapes in Go
   strings back into the characters, so tests build such strings from code points (`u()` in `quackcluck_test.go`)
-- [ ] Still open in the rulebook: choosing a question bank (waits for question banks above; prompts would become
-  one more kind of bank), English prompts
+- [ ] Still open in the rulebook: choosing a prompt bank and English prompts, both under "Question banks" above,
+  (i) and (j)
 
 ## Later
 
