@@ -1,6 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { t } from "../lib/i18n";
-import { createRoom, fillProfile, newPhone, twoPhonesInARoom } from "./phones";
+import { expect, test, createRoom, fillProfile, newPhone, twoPhonesInARoom } from "./phones";
 
 // Tags are the sub-feature IDs in .claude/skills/verify/features/room.md. Creating a room, joining by the QR link
 // and the lobby (R1, R2, R6) are driven at the start of quiz.spec.ts.

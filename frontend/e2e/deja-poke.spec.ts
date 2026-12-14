@@ -1,6 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { t } from "../lib/i18n";
-import { expectFitsScreen, newPhone, twoPhonesInARoom } from "./phones";
+import { expect, test, expectFitsScreen, newPhone, twoPhonesInARoom } from "./phones";
 
 // Tags are the sub-feature IDs in .claude/skills/verify/features/deja-poke.md.
 

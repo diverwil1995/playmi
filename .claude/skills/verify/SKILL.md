@@ -27,7 +27,8 @@ The iphone project (WebKit) runs only in CI for now (`docs/todo.md`, To verify),
 ## Drive
 
 - Specs are `frontend/e2e/<feature>.spec.ts`, one per feature file; shared phone helpers are in `e2e/phones.ts`
-  (`newPhone`, `createRoom`, `joinByQR`, `twoPhonesInARoom`, `fillProfile`, `expectFitsScreen`)
+  (`test`, `newPhone`, `createRoom`, `joinByQR`, `twoPhonesInARoom`, `fillProfile`,
+  `expectFitsScreen`)
 - Every test carries the sub-feature IDs it drives as Playwright tags (`{ tag: ["@F3", "@F4"] }`).
   `scripts/check-features.sh` (part of `scripts/check.sh`) fails when an ID in features/ has no test, or a tag
   names no ID

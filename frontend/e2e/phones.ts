@@ -1,5 +1,20 @@
-import { expect, type Browser, type Page, type TestInfo } from "@playwright/test";
+import { test as base, expect, type Browser, type Page, type TestInfo } from "@playwright/test";
 import { t } from "../lib/i18n";
+
+export { expect };
+
+/** test is Playwright's test that closes every phone when it ends. Phones are contexts of the browser, which
+ * outlives each test: left open, earlier tests' phones kept their pages and WebSockets running, and WebKit slowed
+ * down until opening a new page hung, failing whichever test came later. */
+export const test = base.extend<{ closePhones: void }>({
+  closePhones: [
+    async ({ browser }, use) => {
+      await use();
+      await Promise.all(browser.contexts().map((context) => context.close()));
+    },
+    { auto: true },
+  ],
+});
 
 // Each phone is its own browser context, so it has its own cookies, like separate phones at a party. Text is
 // looked up through the translation file, so the tests do not repeat user-facing strings.

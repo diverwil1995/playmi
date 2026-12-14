@@ -1,7 +1,6 @@
-import { expect, test } from "@playwright/test";
 import privacyEn from "../messages/privacy.en.json" with { type: "json" };
 import { t, translate } from "../lib/i18n";
-import { newPhone } from "./phones";
+import { expect, test, newPhone } from "./phones";
 
 // Tags are the sub-feature IDs in .claude/skills/verify/features/site.md.
 

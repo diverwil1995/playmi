@@ -1,6 +1,6 @@
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { t } from "../lib/i18n";
-import { expectFitsScreen, twoPhonesInARoom } from "./phones";
+import { expect, test, expectFitsScreen, twoPhonesInARoom } from "./phones";
 
 // Tags are the sub-feature IDs in .claude/skills/verify/features/quiz.md and room.md.
 
