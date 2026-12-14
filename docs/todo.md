@@ -114,10 +114,13 @@ Settled: no license for now (all rights reserved); the rest are recorded in CLAU
 - [ ] The timer bar seam check (frontend/e2e/quiz.spec.ts) has not been seen to fail: the seam appeared only on
   iPhone (WebKit), and Chromium draws both earlier layered bars without it. Confirm in CI that the iphone project
   fails with a layered fill
-- [ ] Browser tests on WebKit: the Playwright WebKit build for macOS 14 does not run with Playwright 1.65, so the
-  iphone project runs only in CI (Linux) until then; real iPhones are part of the step 1 check anyway
+- [ ] Browser tests on WebKit: the Playwright WebKit build for macOS 14 does not run with Playwright 1.65, so on
+  a macOS 14 laptop the iphone project runs only in CI (Linux); newer macOS (26.6 checked) runs it locally. Real
+  iPhones are part of the step 1 check anyway
 - [ ] Flaky browser test: iphone `frontend/e2e/flag-memory.spec.ts:48` (after `bob.reload()`, `tile-3` is not
-  found within 5 s) failed once in CI run 48455756551 on 2026-12-10 and passed on the rerun. Reproduce it first
+  found within 5 s) failed once in CI run 48455756551 on 2026-12-10 and passed on the rerun. Possibly the same
+  cause as the random iPhone failures fixed on 2026-12-14 (phones of earlier tests never closed, slowing WebKit);
+  close this if CI stays green. Reproduce it first
   with `--repeat-each` on that test; find the cause and fix the app or the test's waiting, never loosen the test
   to make it pass
 - [ ] Availability of the `playmi` app name and the Deja Poke and Quack & Cluck game names, and conflicts with

@@ -21,8 +21,8 @@ Nothing needs to run first: `frontend/playwright.config.ts` starts `next dev` on
 and stops them afterwards. A dev setup on 3000 and 8080 does not interfere. The first run needs the browsers:
 `cd frontend && npx playwright install chromium webkit`.
 
-The iphone project (WebKit) runs only in CI for now (`docs/todo.md`, To verify), so locally pass
-`--project=android`. Say so when reporting.
+The iphone project (WebKit) does not run on macOS 14 (`docs/todo.md`, To verify): there, pass
+`--project=android` and say so when reporting. Newer macOS runs both projects.
 
 ## Drive
 
