@@ -6,7 +6,7 @@ little. The highest total after a fixed number of rounds wins.
 
 | Topic | Rule | Status |
 |---|---|---|
-| Name | Quack & Cluck in English; the Traditional Chinese name is in the translation files. Game ID `quackcluck` | Decided |
+| Name | Quack & Cluck in English; the Traditional Chinese name, the idiom for two people talking past each other, is `game.quackcluck` in the translation files. Game ID `quackcluck` | Decided |
 | Moderator | Not needed; the system draws the prompts and the owner may play | Decided |
 | Players | 3 to 8 | Default |
 | Too many players | With more online members than the maximum, spectators included, the match cannot start and the lobby says why; the owner removes someone or the group opens a second room. No tables or splitting | Decided |
@@ -69,7 +69,7 @@ are listed in `docs/design.md`.
 
 | Pose | Screen | Status |
 |---|---|---|
-| Duck and chick turned away from each other, each talking with a different icon in a speech bubble | Home page card, rules screen (`pair-talk.png`) | Default |
+| Duck and chick turned away from each other, each talking with a different icon in a speech bubble | Rules screen (`pair-talk.png`) | Default |
 | Duck peeking from behind a blank card showing only an underline; chick thinking | Answer phase (`pair-peek.png`) | Default |
 | Duck and chick jumping into a high five | Reveal, viewer matched exactly one other (`pair-cheer.png`) | Default |
 | Three bored ducks squeezed together under a "..." | Reveal, viewer in a group of 3 or more (`pair-crowd.png`) | Default |

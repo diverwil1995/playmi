@@ -137,6 +137,7 @@
   "flagmemory.rules.ranking.stuck": "連續 3 輪沒有人被淘汰，留下的人並列冠軍。",
   "flagmemory.rules.ranking.out": "被淘汰的人留在房間觀戰，下一場遊戲再一起比。",
   "game.dejapoke": "既視王牌",
+  "game.quackcluck": "雞同鴨講",
   "dejapoke.settings.memorise": "記牌時間",
   "dejapoke.settings.pick": "選牌時間",
   "dejapoke.settings.bestOf": "賽制",

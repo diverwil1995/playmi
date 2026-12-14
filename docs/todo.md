@@ -146,8 +146,7 @@ Settled: no license for now (all rights reserved); the rest are recorded in CLAU
     included) with the prompts embedded as `content.QuackCluck`. Not registered in `cmd/server` yet, so the lobby
     does not offer a game without a screen
   - Next, one commit (step 5), the frontend and the registration together:
-    1. Ask the maintainer first: the Traditional Chinese name (`game.quackcluck` in `frontend/messages/zh-TW.json`;
-       English is "Quack & Cluck")
+    1. The name is settled and already in both `frontend/messages/*.json` as `game.quackcluck`
     2. `cmd/server/main.go`: `quackcluck.LoadPrompts(content.QuackCluck)` and `quackcluck.Game{Pool: ...}` in
        `room.NewRegistry`; `frontend/games/registry.tsx`: Screen, Settings and Rules
     3. `frontend/games/quackcluck/views.ts` mirroring `backend/internal/game/quackcluck/view.go` by hand. Actions
@@ -160,8 +159,7 @@ Settled: no license for now (all rights reserved); the rest are recorded in CLAU
        viewer's group outlined, colors sun/mint/silver/muted, points and totals, "3 / 10", "Done reading"); the
        end screen (standings, best partners). `Mascot` in `frontend/app/ui.tsx` only draws `duck-<pose>.png`:
        extend it for the `pair-*.png` poses, which are all 360px wide (heights: talk 264, peek 245, cheer 305,
-       crowd 227, dizzy 239, hug 291). The home page has no game cards, so the rulebook's "home page card" for
-       `pair-talk.png` means the rules screen only, unless the maintainer wants more
+       crowd 227, dizzy 239, hug 291)
     6. `Rules.tsx` per the rulebook's Rules screen row, like `games/flagmemory/Rules.tsx`
     7. Every string in both `frontend/messages/*.json`; a changelog line in both `changelog.*.json`; the room's
        "too many players" message from `MaxPlayers` becomes visible with this game
@@ -169,9 +167,9 @@ Settled: no license for now (all rights reserved); the rest are recorded in CLAU
        tagged with them; the game needs 3 phones, and `e2e/phones.ts` has only `twoPhonesInARoom`
     9. CLAUDE.md: add Quack & Cluck to the Games product rule; then `scripts/check.sh`, doc-sync and the verify
        skill
-  - Traps met so far: archtest refuses non-ASCII in Go files outside `content/`, and `golangci-lint fmt`
-    (gofumpt) turns `\u` escapes in strings back into the characters, so tests build such strings from code
-    points (`u()` in `quackcluck_test.go`)
+  - Traps met so far: archtest refuses non-ASCII in every file outside `backend/internal/content/` and
+    `frontend/messages/`, documents included, and `golangci-lint fmt` (gofumpt) turns `\u` escapes in Go strings
+    back into the characters, so tests build such strings from code points (`u()` in `quackcluck_test.go`)
   - Still open in the rulebook: choosing a question bank (waits for question banks above; prompts would become
     one more kind of bank), English prompts
 

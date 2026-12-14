@@ -137,6 +137,7 @@
   "flagmemory.rules.ranking.stuck": "After 3 rounds in a row with nobody out, the remaining players share the win.",
   "flagmemory.rules.ranking.out": "Players who are out stay in the room as spectators and play again in the next game.",
   "game.dejapoke": "Deja Poke",
+  "game.quackcluck": "Quack & Cluck",
   "dejapoke.settings.memorise": "Memorise time",
   "dejapoke.settings.pick": "Pick time",
   "dejapoke.settings.bestOf": "Match length",
