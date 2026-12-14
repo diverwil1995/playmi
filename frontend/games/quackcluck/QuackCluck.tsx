@@ -173,7 +173,7 @@ function Reveal({ view, you, avatars, send }: { view: QuackCluckView; you: strin
       )}
       <ul className="flex flex-col gap-3" data-testid="groups">
         {groups.map((g, i) => (
-          <GroupCard key={i} group={g} you={you} avatars={avatars} style={delay(i)} />
+          <GroupCard key={i} group={g} prompt={view.prompt ?? { before: "", after: "" }} you={you} avatars={avatars} style={delay(i)} />
         ))}
         {missing.length > 0 && (
           <li
@@ -221,8 +221,21 @@ function Outcome({ group, you }: { group: Group | undefined; you: string }) {
   );
 }
 
-/** A group's color says how it scored: exactly two in sun, three or more in mint, a lone answer in silver. */
-function GroupCard({ group, you, avatars, style }: { group: Group; you: string; avatars: Record<string, string>; style: React.CSSProperties }) {
+/** A group's color says how it scored: exactly two in sun, three or more in mint, a lone answer in silver. The answer
+ * is shown inside the prompt, in a quieter color, so the whole word reads at a glance. */
+function GroupCard({
+  group,
+  prompt,
+  you,
+  avatars,
+  style,
+}: {
+  group: Group;
+  prompt: Prompt;
+  you: string;
+  avatars: Record<string, string>;
+  style: React.CSSProperties;
+}) {
   const mine = group.players.some((p) => p.player === you);
   const color = group.players.length === 2 ? "bg-sun" : group.players.length > 2 ? "bg-mint" : "bg-silver";
   return (
@@ -236,7 +249,11 @@ function GroupCard({ group, you, avatars, style }: { group: Group; you: string; 
       data-mine={mine}
     >
       <div className="flex items-center gap-3">
-        <span className="min-w-0 flex-1 truncate font-display text-2xl font-bold">{group.answer}</span>
+        <span className="min-w-0 flex-1 font-display text-2xl font-bold break-words" data-testid="group-word">
+          {prompt.before && <span className="text-muted">{prompt.before}</span>}
+          {group.answer}
+          {prompt.after && <span className="text-muted">{prompt.after}</span>}
+        </span>
         <span className="shrink-0 rounded-full border-[3px] border-ink bg-card px-2.5 py-0.5 text-sm font-bold tabular-nums">
           {t("quackcluck.points", { n: group.points })}
         </span>

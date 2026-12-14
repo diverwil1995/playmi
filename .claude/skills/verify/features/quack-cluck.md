@@ -10,7 +10,7 @@ together. Matching exactly one other player scores best. Rules, scoring and fair
 - C2 Answer: the prompt with its blank as the input box; submit stays disabled until 1 to 12 characters remain after trimming and something besides punctuation
 - C3 Draft: the text typed but not submitted stays on the phone through a reload
 - C4 Submitted: the count and names of who has submitted, never their answers
-- C5 Reveal: groups appear one by one, pairs in sun, three or more in mint, lone answers in silver, the viewer's group outlined; the viewer's outcome with its picture; points and totals; the round number
+- C5 Reveal: groups appear one by one, pairs in sun, three or more in mint, lone answers in silver, the viewer's group outlined, each answer shown inside the prompt; the viewer's outcome with its picture; points and totals; the round number
 - C6 Reading the reveal: "Done reading" ends the reveal early once every online player has tapped it
 - C7 End: final ranking with shared places, the viewer's place and the best partners
 - C8 Rules: "How to play" in the lobby and after a match opens the rules over the room, never during a match; the rules page
@@ -34,7 +34,7 @@ Preconditions: `threePhonesInARoom` (Alice owns the room; Bob and Carol joined).
 - C4: Alice submits -> her `sent`; Bob's `submitted-count` is `t("quackcluck.submitted", { n: 1, online: 3 })`,
   `submitted` names Alice, and her answer appears nowhere on Bob's page
 - C5: Bob submits `mallard!` and Carol `Chick` -> `quackcluck-reveal` on every phone; Alice's first `group` has
-  `data-size=2`, `data-mine=true` and her spelling `Mallard`; her `outcome` is the pair line naming Bob; Carol's
+  `data-size=2`, `data-mine=true` and her spelling `Mallard`, its `group-word` the prompt with it in the blank; her `outcome` is the pair line naming Bob; Carol's
   `outcome` is `t("quackcluck.outcome.lone")`; `standings` has 3 items
 - C6: Alice taps `read` -> Bob's `read-count` is `t("reveal.readCount", { read: 1, online: 3 })`; Bob and Carol tap
   `read` -> the reveal ends at once

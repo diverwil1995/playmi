@@ -75,6 +75,8 @@ test("three phones play a match of Quack & Cluck", { tag: ["@C1", "@C2", "@C3", 
   await expect(pair).toHaveAttribute("data-size", "2");
   await expect(pair).toHaveAttribute("data-mine", "true");
   await expect(pair).toContainText("Mallard");
+  // The answer is shown inside the prompt, as on Alice's own prompt card.
+  await expect(pair.getByTestId("group-word")).toHaveText((await alice.getByTestId("prompt").textContent()) ?? "");
   await expect(alice.getByTestId("outcome")).toHaveText(t("quackcluck.outcome.pair", { name: "Bob", points: 3 }));
   await expect(carol.getByTestId("outcome")).toHaveText(t("quackcluck.outcome.lone"));
   await expect(carol.getByTestId("group").last()).toHaveAttribute("data-mine", "true");
