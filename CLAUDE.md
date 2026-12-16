@@ -136,6 +136,7 @@ frontend/                 Next.js app: app/ pages, games/<name>/, lib/, messages
 .claude/skills/verify/    how to verify a change in the browsers; features/ maps what players see to tests
 .claude/skills/doc-sync/  before a commit: which documents, comments and player-facing texts the change affects
 .claude/skills/maintain-verify/  on request: checks the feature map against the app and the browser tests
+.claude/skills/mascot-assets/  turning the maintainer's Gemini mascot pictures into served files
 docs/
   games/                  rulebooks
   todo.md                 open questions and roadmap
@@ -255,5 +256,6 @@ After cloning, enable the pre-commit hook that blocks secrets: `git config core.
 | `docs/games/deja-poke.md` | Deja Poke rulebook | Working on Deja Poke |
 | `docs/games/quack-cluck.md` | Quack & Cluck rulebook (word matching) | Working on Quack & Cluck |
 | `docs/design.md` | Visual design: style, tokens, type, mascot | Working on the frontend's look |
+| `docs/mascot-prompts.md` | Gemini prompts for new animal mascots and avatars | Drawing a new animal |
 | `docs/todo.md` | Open questions, roadmap | Planning the next step |
 | `.claude/skills/verify/features/README.md` | Feature map: what players see, how to reach and test it | Verifying a change players can see; finding a feature by what is on screen |

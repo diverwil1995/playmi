@@ -121,6 +121,34 @@ Settled: no license for now (all rights reserved); the rest are recorded in CLAU
 - [ ] English quiz questions: in English the interface is English but quiz questions are still Chinese; add an
   English question pool and pick by the phone's language, or choose the pool in the lobby
 
+## Mascots and avatars
+
+More animals beside the duck, drawn in Gemini with `docs/mascot-prompts.md` and processed with the `mascot-assets`
+skill (`scripts/make-mascot.py`). Ready so far, outside the repository: bearded dragon (six poses, avatar, four
+cards) and leopard gecko (six poses, avatar). Neither has pair pictures yet. In this order, one change each:
+
+- [ ] 1. Animal avatars replace the eight shapes. Draw a duck and a chick avatar too, so every mascot has one. In
+  `frontend/app/avatar.tsx` each id (`duck`, `chick`, `bearded-dragon`, ...) shows its 96px picture on a colored
+  circle, one token color per animal (Default); the default avatar is `duck`, and ids from older phones such as
+  `shape-3` already fall back to it. Names for screen readers in both `frontend/messages/` files. The server only
+  checks the id's form, so `backend/` does not change. Update the browser tests and the feature map that pick
+  shapes, and the changelog
+- [ ] 2. One folder per animal: `frontend/public/mascot/<animal>/<name>.webp` (cards stay PNG), the duck's
+  pictures moved there under the same names, and one list in the frontend of each animal with the pictures it has
+  and their sizes, replacing the sizes written into `Mascot` (`frontend/app/ui.tsx`) and the paths in
+  `frontend/games/dejapoke/cards.tsx`. A picture an animal lacks falls back to the duck's, so an animal can ship
+  without pairs or cards. No visible change yet
+- [ ] 3. Mascot theme, chosen on each phone: a picker in the footer next to the language, kept on the phone like
+  the language and the profile, the duck by default. Every `Mascot` and the Deja Poke cards follow it. Both
+  `frontend/messages/privacy.*.json` list what the phone keeps ("The language you chose is kept the same way"),
+  so add the theme there. Changelog
+- [ ] 4. `docs/design.md`: the Mascot rule becomes "the duck by default, more animals by theme, drawn with
+  `docs/mascot-prompts.md`"; the pose tables list names instead of duck files; a section on avatars
+- Every animal is both an avatar and a theme (Decided). A theme ships with whatever pictures are ready, the
+  avatar at least, and gains the rest over time; step 2's fallback shows the duck's meanwhile
+- Quack & Cluck's pairs for another theme need a partner animal, as the duck has the chick; until a theme has its
+  pairs, the duck and chick pairs show (Default)
+
 ## To verify
 
 - [ ] The timer bar seam check (frontend/e2e/quiz.spec.ts) has not been seen to fail: the seam appeared only on
@@ -165,5 +193,7 @@ Settled: no license for now (all rights reserved); the rest are recorded in CLAU
 
 ## Later
 
-Redis, multiple machines, a big screen page, hidden role games. Quiz waits for every phone to load question
-images (decision 3) once questions have images
+Redis, multiple machines, a big screen page, hidden role games. Moving mascots (waving, running): cut a picture
+into parts and move them with CSS or Lottie for small motions, or draw key frames with the theme's prompts for a
+run cycle; `docs/design.md` keeps motion to what explains a change, so decide where first. Quiz waits for every
+phone to load question images (decision 3) once questions have images
