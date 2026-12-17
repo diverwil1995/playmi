@@ -36,7 +36,8 @@ header lists what it does to each kind of picture.
 
 Read `<animal>-preview.png`: each duck picture sits above the new one, on lilac so holes in a white character show. Look for
 holes or leftover white around the outline, a line left at a card's seam, a card cut so high that its costume is
-gone (rerun that card as `jack:1.2=<file>`), and an avatar that cannot be told apart at 36px.
+gone (rerun that card as `jack:1.2=<file>`), an avatar not cut at the chest like the bearded dragon's or whose chest
+shows the circle through it, and an avatar that cannot be told apart at 36px.
 
 - What the picture shows is wrong (colors, features, pose): the maintainer asks Gemini again; do not repaint it
 - The script stops with a message: pass the message on, it says what to ask Gemini for

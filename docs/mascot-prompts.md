@@ -132,14 +132,20 @@ A light lilac oval shadow under the feet, plain white background, only this one 
 @playmi_sticker Draw a player avatar of the character from the sheet we settled on, keeping its colors and features
 exactly the same:
 
-Only the head and a little of the shoulders, facing the viewer, a happy expression.
-The head centered, filling about 80% of the picture, with even space around it.
+Framed like the attached avatar, a portrait photo: the head, the neck, the shoulders and the top of the chest,
+facing the viewer, a happy expression.
+The body ends across the chest in one gently rounded edge drawn with the same dark outline, so the bust is closed.
+The whole character inside the picture, nothing touching any edge, with white space all around and below the chest.
 No ground shadow, no emotion marks, no accessories.
 A simple, clear silhouette that is still recognizable as this animal when shrunk to about 36px.
 Square picture, plain white background.
 ```
 
-The background stays white because `frontend/app/avatar.tsx` can draw a colored circle behind each animal.
+Attach `frontend/public/mascot/bearded-dragon/avatar.webp` with the prompt: its framing is the one every avatar
+follows, so the bust is cut at the same place on every animal. The outline along the chest keeps a white chest from
+being removed with the background. The background stays white because `frontend/app/avatar.tsx` draws a colored
+circle behind each animal; `scripts/make-mascot.py` fits the whole bust inside that circle and stops when the
+character touches the picture's edge.
 
 ## After downloading
 

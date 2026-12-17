@@ -13,15 +13,16 @@ NAME is what the picture is, as in the prompts: a pose (wave, stand, peek, cheer
 
 - Poses and pairs: the white background becomes transparent, the picture is trimmed and scaled to fit 360px
   (docs/design.md: at most twice the size on screen), saved as <name>.webp
-- Avatar: the same, centered on a 96px square, saved as avatar.webp
+- Avatar: the same, the whole bust scaled to fit inside the 96px circle that frontend/app/avatar.tsx crops it to,
+  saved as avatar.webp; a character touching the picture's edge is cut off there, so the script stops
 - Cards: Gemini draws a chest-up half above a straight line; the line is cut off and the half is joined with a copy
   turned 180 degrees, 240px tall and 256 colors like the duck cards, saved as card-<name>.png. When the half
   is long, it is cut at the chest so the card is as stout as the duck's; NAME:RATIO=FILE sets that cut for one card
   (half height over width, default 1.0, larger keeps more of the costume)
 
 The pictures go to OUT_DIR/ANIMAL/, laid out like frontend/public/mascot, and OUT_DIR/ANIMAL-preview.png shows each
-duck picture above the new one, on a colored background so holes in the character show. Check it before using the
-pictures.
+duck picture above the new one, on a colored background so holes in the character show, and the avatars on a circle
+as players see them. Check it before using the pictures.
 """
 
 import sys
@@ -72,11 +73,28 @@ def fit(img, box):
 
 
 def avatar(img):
-    img = img.crop(img.getbbox())
-    side = max(img.size)
+    l, t, r, b = img.getbbox()
+    if min(l, t, img.width - r, img.height - b) < 8:
+        raise Unexpected("the character touches the picture's edge; ask Gemini again with the whole bust inside the picture")
+    img = img.crop((l, t, r, b))
+    ys, xs = np.nonzero(np.asarray(img)[:, :, 3] > 128)
+    # The radius around the box's center that holds the whole bust; the circle leaves a pixel of margin.
+    radius = np.hypot(xs + 0.5 - img.width / 2, ys + 0.5 - img.height / 2).max()
+    side = round(2 * radius * AVATAR / (AVATAR - 2))
     square = Image.new("RGBA", (side, side))
     square.paste(img, ((side - img.width) // 2, (side - img.height) // 2))
     return scale(square, AVATAR, AVATAR)
+
+
+def in_circle(img):
+    """The avatar as avatar.tsx draws it, on a circle of a color that is no animal's own."""
+    big = 4 * img.width
+    mask = Image.new("L", (big, big))
+    ImageDraw.Draw(mask).ellipse((0, 0, big - 1, big - 1), 255)
+    out = Image.new("RGBA", img.size, "#8E7BD6")
+    out.alpha_composite(img.convert("RGBA"))
+    out.putalpha(mask.resize(img.size, Image.LANCZOS))
+    return out
 
 
 def cut_at_line(img):
@@ -126,9 +144,14 @@ def preview(made, path):
     gap = 16
     cells = []
     for name, im in made:
-        new = [im, im.resize((36, 36), Image.LANCZOS)] if name == "avatar" else [im]
-        cells.append((name, duck(name), new))
-    cw = max(max(i.width for i in new) + (40 if len(new) > 1 else 0) for _, _, new in cells) + 2 * gap
+        d = duck(name)
+        if name == "avatar":
+            new = [in_circle(im), in_circle(im.resize((36, 36), Image.LANCZOS))]
+            d = in_circle(d) if d else None
+        else:
+            new = [im]
+        cells.append((name, d, new))
+    cw = max(sum(i.width for i in new) + 40 * (len(new) - 1) for _, _, new in cells) + 2 * gap
     cw = max(cw, max((d.width for _, d, _ in cells if d), default=0) + 2 * gap)
     top = max((d.height for _, d, _ in cells if d), default=0)
     ch = 20 + top + gap + max(n[0].height for _, _, n in cells) + 2 * gap
