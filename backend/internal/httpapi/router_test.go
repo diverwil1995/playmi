@@ -92,7 +92,7 @@ func createRoom(t *testing.T, srv *httptest.Server) string {
 }
 
 func joinBody(name string) string {
-	return joinBodyWith(name, "shape-1")
+	return joinBodyWith(name, "duck")
 }
 
 func joinBodyWith(name, avatar string) string {

@@ -102,7 +102,7 @@ export interface components {
         JoinRequest: {
             /** @description The nickname: 1 to 12 characters after trimming surrounding spaces, unique within the room ignoring case. The room checks it; this description is for readers. */
             name: string;
-            /** @description The name of one of the page's avatar pictures, such as shape-3: 1 to 32 lowercase letters, digits and hyphens. The server checks only the form, so new pictures need no server change. */
+            /** @description The name of one of the page's avatar pictures, such as duck: 1 to 32 lowercase letters, digits and hyphens. The server checks only the form, so new pictures need no server change. */
             avatar: string;
         };
         Error: {

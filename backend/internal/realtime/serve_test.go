@@ -81,7 +81,7 @@ func testContext(t *testing.T) context.Context {
 
 func join(t *testing.T, rm *room.Room, name string) string {
 	t.Helper()
-	token, err := rm.Join(name, "shape-1")
+	token, err := rm.Join(name, "duck")
 	if err != nil {
 		t.Fatal(err)
 	}

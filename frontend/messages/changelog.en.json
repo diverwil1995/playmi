@@ -1,5 +1,12 @@
 [
   {
+    "version": "v0.13",
+    "date": "2026-12-17",
+    "items": [
+      "Avatars are now animals instead of shapes: the duck, the chick, the bearded dragon and the leopard gecko"
+    ]
+  },
+  {
     "version": "v0.12",
     "date": "2026-12-14",
     "items": [

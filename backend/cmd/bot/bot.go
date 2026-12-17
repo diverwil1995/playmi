@@ -10,7 +10,6 @@ import (
 	"net/http"
 	"net/http/cookiejar"
 	"slices"
-	"strconv"
 	"sync"
 	"time"
 
@@ -20,6 +19,9 @@ import (
 
 // statusRoomClosed is internal/realtime's close code for a room the owner closed, the normal end of a run.
 const statusRoomClosed websocket.StatusCode = 4005
+
+// avatars are the names frontend/app/avatar.tsx draws; the server checks only their form.
+var avatars = []string{"duck", "chick", "bearded-dragon", "leopard-gecko"}
 
 // result is what one bot measured.
 type result struct {
@@ -163,7 +165,7 @@ func (b *bot) play(ctx context.Context, code string, delay time.Duration) *resul
 		res.err = ctx.Err()
 		return res
 	}
-	body := map[string]string{"name": b.name, "avatar": "shape-" + strconv.Itoa(rand.IntN(8)+1)}
+	body := map[string]string{"name": b.name, "avatar": avatars[rand.IntN(len(avatars))]}
 	if err := b.post(ctx, "/rooms/"+code+"/players", body, http.StatusNoContent, nil); err != nil {
 		res.err = fmt.Errorf("join: %w", err)
 		return res

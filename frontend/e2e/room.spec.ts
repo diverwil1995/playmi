@@ -23,7 +23,7 @@ test("the next room remembers the nickname and avatar", { tag: "@R4" }, async ({
   await alice.goto("/");
   await alice.getByTestId("create").click();
   await expect(alice.getByTestId("name")).toHaveValue("Alice");
-  await expect(alice.getByTestId("avatar-shape-5")).toHaveAttribute("aria-pressed", "true");
+  await expect(alice.getByTestId("avatar-bearded-dragon")).toHaveAttribute("aria-pressed", "true");
 });
 
 test("a taken nickname is explained", { tag: "@R5" }, async ({ browser }, info) => {

@@ -36,10 +36,10 @@ reload or a dropped connection, and the room outlives any match.
 
 Preconditions: none for R1 to R5 and R12; the rest need `twoPhonesInARoom` (Alice owns, Bob joined).
 
-- R1: `create` -> URL `/play?code=dddd` -> `join-title`; fill `name`, pick `avatar-shape-N`, `join` -> `room-code`, `qr`
+- R1: `create` -> URL `/play?code=dddd` -> `join-title`; fill `name`, pick `avatar-<animal>` (such as `avatar-chick`), `join` -> `room-code`, `qr`
 - R2: open `/play?code=<code>` -> same join form -> owner sees `t("room.members", { online: 2 })`
 - R3: `code` filled, `enter` -> `join-title` -> as R1
-- R4: after R1, home `create` again -> `name` already filled, the same `avatar-shape-N` has `aria-pressed=true`
+- R4: after R1, home `create` again -> `name` already filled, the same `avatar-<animal>` has `aria-pressed=true`
 - R5: join with "ALICE" when Alice is in -> `error` is `t("error.name_taken")`
 - R6: owner has `game-<id>` buttons (`aria-pressed` on the chosen one), `start`, `close-room`; others see
   `selected-game`, `t("room.waitOwner")` and none of those controls. On localhost the owner sees `localhost-warning`

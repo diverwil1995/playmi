@@ -36,7 +36,7 @@ export async function expectFitsScreen(phone: Page) {
 }
 
 /** fillProfile completes the join form that a phone sees on entering a room it is not a member of. */
-export async function fillProfile(phone: Page, name: string, avatar = "shape-3") {
+export async function fillProfile(phone: Page, name: string, avatar = "chick") {
   await expect(phone.getByTestId("join-title")).toBeVisible();
   await phone.getByTestId("name").fill(name);
   await phone.getByTestId(`avatar-${avatar}`).click();
@@ -48,7 +48,7 @@ export async function createRoom(phone: Page, name: string): Promise<string> {
   await phone.goto("/");
   await phone.getByTestId("create").click();
   await expect(phone).toHaveURL(/\/play\?code=\d{4}$/);
-  await fillProfile(phone, name, "shape-5");
+  await fillProfile(phone, name, "bearded-dragon");
   return new URL(phone.url()).searchParams.get("code") ?? "";
 }
 

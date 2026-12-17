@@ -34,7 +34,7 @@ func waitClosed(t *testing.T, rm *Room, within time.Duration) {
 
 func joinAndConnect(t *testing.T, rm *Room, name string) *Session {
 	t.Helper()
-	token, err := rm.Join(name, "shape-1")
+	token, err := rm.Join(name, "duck")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -71,7 +71,7 @@ func TestEmptyRoomCloses(t *testing.T) {
 	if _, ok := rg.Get(rm.Code()); ok {
 		t.Fatal("a closed room can still be found by its code")
 	}
-	if _, err := rm.Join("late", "shape-1"); !errors.Is(err, ErrClosed) {
+	if _, err := rm.Join("late", "duck"); !errors.Is(err, ErrClosed) {
 		t.Fatalf("join after close: err = %v, want ErrClosed", err)
 	}
 }

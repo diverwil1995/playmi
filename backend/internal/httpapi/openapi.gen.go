@@ -69,7 +69,7 @@ type ErrorError string
 
 // JoinRequest defines model for JoinRequest.
 type JoinRequest struct {
-	// Avatar The name of one of the page's avatar pictures, such as shape-3: 1 to 32 lowercase letters, digits and hyphens. The server checks only the form, so new pictures need no server change.
+	// Avatar The name of one of the page's avatar pictures, such as duck: 1 to 32 lowercase letters, digits and hyphens. The server checks only the form, so new pictures need no server change.
 	Avatar string `json:"avatar"`
 
 	// Name The nickname: 1 to 12 characters after trimming surrounding spaces, unique within the room ignoring case. The room checks it; this description is for readers.

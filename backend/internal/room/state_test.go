@@ -24,7 +24,7 @@ const grace = time.Minute
 func join(t *testing.T, st *state, name string) string {
 	t.Helper()
 	reply := make(chan joinReply, 1)
-	st.apply(joinReq{name: name, avatar: "shape-1", reply: reply}, time.Now())
+	st.apply(joinReq{name: name, avatar: "duck", reply: reply}, time.Now())
 	r := <-reply
 	if r.err != nil {
 		t.Fatalf("join %q: %v", name, r.err)
@@ -105,7 +105,7 @@ func TestJoinChecksNames(t *testing.T) {
 	st := newTestState(t)
 	for _, tt := range tests {
 		reply := make(chan joinReply, 1)
-		st.apply(joinReq{name: tt.name, avatar: "shape-1", reply: reply}, time.Now())
+		st.apply(joinReq{name: tt.name, avatar: "duck", reply: reply}, time.Now())
 		if err := (<-reply).err; !errors.Is(err, tt.want) {
 			t.Errorf("join %q: err = %v, want %v", tt.name, err, tt.want)
 		}
@@ -117,7 +117,7 @@ func TestJoinStopsAtMaxMembers(t *testing.T) {
 	join(t, st, "a")
 	join(t, st, "b")
 	reply := make(chan joinReply, 1)
-	st.apply(joinReq{name: "c", avatar: "shape-1", reply: reply}, time.Now())
+	st.apply(joinReq{name: "c", avatar: "duck", reply: reply}, time.Now())
 	if err := (<-reply).err; !errors.Is(err, ErrFull) {
 		t.Fatalf("err = %v, want ErrFull", err)
 	}

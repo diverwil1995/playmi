@@ -17,7 +17,7 @@ import (
 // an English one.
 const maxNameLen = 12
 
-// maxAvatarLen is the longest avatar name; avatars are names like "shape-3", not pictures.
+// maxAvatarLen is the longest avatar name; avatars are names like "duck", not pictures.
 const maxAvatarLen = 32
 
 // member is a player or spectator. Members stay in the room after going offline, so they can return; only
@@ -248,7 +248,7 @@ func cleanName(name string) (string, error) {
 	return name, nil
 }
 
-// validAvatar accepts names like "shape-3": 1 to maxAvatarLen lowercase letters, digits and hyphens.
+// validAvatar accepts names like "bearded-dragon": 1 to maxAvatarLen lowercase letters, digits and hyphens.
 func validAvatar(avatar string) bool {
 	if avatar == "" || len(avatar) > maxAvatarLen {
 		return false

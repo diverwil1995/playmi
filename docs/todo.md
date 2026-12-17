@@ -124,15 +124,10 @@ Settled: no license for now (all rights reserved); the rest are recorded in CLAU
 ## Mascots and avatars
 
 More animals beside the duck, drawn in Gemini with `docs/mascot-prompts.md` and processed with the `mascot-assets`
-skill (`scripts/make-mascot.py`). Ready so far, outside the repository: bearded dragon (six poses, avatar, four
-cards) and leopard gecko (six poses, avatar). Neither has pair pictures yet. In this order, one change each:
+skill (`scripts/make-mascot.py`). The four avatars (duck, chick, bearded dragon, leopard gecko) are in the
+repository. Ready so far, outside it: the bearded dragon's six poses and four cards and the leopard gecko's six
+poses. Neither has pair pictures yet. In this order, one change each:
 
-- [ ] 1. Animal avatars replace the eight shapes. Draw a duck and a chick avatar too, so every mascot has one. In
-  `frontend/app/avatar.tsx` each id (`duck`, `chick`, `bearded-dragon`, ...) shows its 96px picture on a colored
-  circle, one token color per animal (Default); the default avatar is `duck`, and ids from older phones such as
-  `shape-3` already fall back to it. Names for screen readers in both `frontend/messages/` files. The server only
-  checks the id's form, so `backend/` does not change. Update the browser tests and the feature map that pick
-  shapes, and the changelog
 - [ ] 2. One folder per animal: `frontend/public/mascot/<animal>/<name>.webp` (cards stay PNG), the duck's
   pictures moved there under the same names, and one list in the frontend of each animal with the pictures it has
   and their sizes, replacing the sizes written into `Mascot` (`frontend/app/ui.tsx`) and the paths in

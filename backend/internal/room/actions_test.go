@@ -34,7 +34,7 @@ func memberNames(st *state) []string {
 func TestJoinChecksAvatar(t *testing.T) {
 	st := newTestState(t)
 	for avatar, want := range map[string]error{
-		"shape-8":                            nil,
+		"leopard-gecko":                      nil,
 		"":                                   ErrBadAvatar,
 		"Shape-1":                            ErrBadAvatar,
 		"shape 1":                            ErrBadAvatar,
@@ -47,7 +47,7 @@ func TestJoinChecksAvatar(t *testing.T) {
 			t.Errorf("avatar %q: err = %v, want %v", avatar, err, want)
 		}
 	}
-	if v := st.viewFor(st.members[0], time.Now()); v.Members[0].Avatar != "shape-8" {
+	if v := st.viewFor(st.members[0], time.Now()); v.Members[0].Avatar != "leopard-gecko" {
 		t.Fatalf("members = %+v, want the avatar in the view", v.Members)
 	}
 }
