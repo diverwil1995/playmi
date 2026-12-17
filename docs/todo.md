@@ -125,20 +125,37 @@ Settled: no license for now (all rights reserved); the rest are recorded in CLAU
 
 More animals beside the duck, drawn in Gemini with `docs/mascot-prompts.md` and processed with the `mascot-assets`
 skill (`scripts/make-mascot.py`). The pictures are in `frontend/public/mascot/<animal>/`, listed with their
-sizes in `frontend/app/mascots.ts`; a picture an animal lacks is the duck's. The bearded dragon has every picture,
-with the leopard gecko as its partner in the pairs; the leopard gecko has its six poses and avatar, its cards come
-later; the chick has only its avatar. In this order, one change each:
+sizes in `frontend/app/mascots.ts`; a picture an animal lacks is the duck's.
 
+- Every animal is an avatar. A theme is a main animal and its partner (Decided): the duck with the chick, the
+  default, and the bearded dragon with the leopard gecko. A theme's poses and Deja Poke cards show its main animal,
+  and its Quack & Cluck pairs show both, so the leopard gecko's poses in the repository belong to no theme yet. A
+  theme ships with whatever pictures are ready and gains the rest over time; the duck's show meanwhile. The
+  bearded dragon theme has every picture
 - [ ] 3. Mascot theme, chosen on each phone: a picker in the footer next to the language, kept on the phone like
-  the language and the profile, the duck by default. Every `Mascot` and the Deja Poke cards follow it. Both
+  the language and the profile, the duck theme by default. Every `Mascot` and the Deja Poke cards follow it. Both
   `frontend/messages/privacy.*.json` list what the phone keeps ("The language you chose is kept the same way"),
   so add the theme there. Changelog
 - [ ] 4. `docs/design.md`: the Mascot rule becomes "the duck by default, more animals by theme, drawn with
   `docs/mascot-prompts.md`"; a section on avatars
-- Every animal is both an avatar and a theme (Decided). A theme ships with whatever pictures are ready, the
-  avatar at least, and gains the rest over time; the duck's pictures show meanwhile
-- Quack & Cluck's pairs for another theme need a partner animal, as the duck has the chick; until a theme has its
-  pairs, the duck and chick pairs show (Default)
+- [ ] 5. Avatar accessories: over the chosen animal, the player adds extras such as eyelashes, a mustache, a top
+  hat, aviator sunglasses, a gold chain, or pixel sunglasses with a cigarette. The variety is in the accessories;
+  expressions are left out, since each would be a new picture for every animal. To decide before building:
+  - (a) Drawing: one picture per accessory placed on every animal by points recorded for each avatar in
+    `frontend/app/mascots.ts` (top of the head, eyes, mouth, neck), or one picture per accessory and animal.
+    Suggested: the points, so a new animal needs only its points, not every accessory again
+  - (b) Combining: one accessory per slot (head, eyes, face, neck), freely combined, or one accessory in all.
+    Suggested: one per slot, at most four
+  - (c) Storage: the avatar name the server keeps is 1 to 32 lowercase letters, digits and hyphens, and
+    `bearded-dragon` alone takes 14. Short codes per accessory (such as `bearded-dragon-h2-e1`) fit if there are
+    few slots; otherwise the limit grows, which changes `backend/` and `api/openapi.yaml`. A phone that does not
+    know an accessory leaves it off, as it does with an unknown animal
+  - (d) Size: avatars show at 22 to 48px, so an accessory must still read at 22px; thin ones such as eyelashes may
+    show only at the larger sizes
+  - (e) Picker: after the four animals on the join form, the accessories for the chosen one, previewed at full
+    size and kept on the phone with the profile
+  - (f) Prompts in `docs/mascot-prompts.md` for accessories alone on a plain white background, matching the
+    sticker outline
 
 ## To verify
 
