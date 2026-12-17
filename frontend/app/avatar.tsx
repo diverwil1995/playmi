@@ -1,7 +1,9 @@
 import { isMessageKey, t } from "@/lib/i18n";
+import { picture } from "./mascots";
 
 // Avatars: one mascot animal each, its 96px picture on a circle of the animal's token color. The server stores only
-// the name, such as "duck", so adding an animal changes this file, its picture and its names in messages/.
+// the name, such as "duck", so adding an animal changes this file, mascots.ts, its pictures and its names in
+// messages/.
 
 const COLORS: Record<string, string> = {
   duck: "bg-sky",
@@ -29,7 +31,7 @@ export function Avatar({ id, size = 36 }: { id: string; size?: number }) {
       style={{ width: size, height: size }}
     >
       {/* A plain img: the static export has no image optimizer, and the pictures are already small. */}
-      <img src={`/mascot/${known}-avatar.webp`} alt="" width={size} height={size} draggable={false} />
+      <img src={picture(known, "avatar").src} alt="" width={size} height={size} draggable={false} />
     </span>
   );
 }

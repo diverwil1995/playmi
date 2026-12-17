@@ -67,17 +67,18 @@ they sit in a 2 by 2 grid in the lower half, within reach of a thumb.
 
 ## Mascot poses
 
-Pictures live in `frontend/public/mascot/`, cut from the supplied sheet with a transparent background. They are
-raster images: keep them at or below about twice their pixel size on screen.
+Pictures live in `frontend/public/mascot/<animal>/` (`frontend/app/mascots.ts` lists what each animal has), cut
+from the supplied sheet with a transparent background. They are raster images: keep them at or below about twice
+their pixel size on screen.
 
 | Picture | Screen |
 |---|---|
-| `duck-wave.png` | Home page and lobby, above the logo |
-| `duck-stand.png` | Question announcement |
-| `duck-peek.png` | Answer phase, peeking over the question card |
-| `duck-cheer.png` | Reveal, correct answer |
-| `duck-dizzy.png` | Reveal, wrong or no answer; ended screens |
-| `duck-crown.png` | Final results, above first place |
+| `wave` | Home page and lobby, above the logo |
+| `stand` | Question announcement |
+| `peek` | Answer phase, peeking over the question card |
+| `cheer` | Reveal, correct answer |
+| `dizzy` | Reveal, wrong or no answer; ended screens |
+| `crown` | Final results, above first place |
 
 Quack & Cluck's duck and chick come from a second sheet of six poses, cut the same way and scaled to 360px wide
 for about 180px on screen. The fill started outside the outlines, so the white duck and the speech bubbles keep
@@ -85,12 +86,12 @@ their white.
 
 | Picture | Screen |
 |---|---|
-| `pair-talk.png` | Rules screen: turned away from each other, each with a different speech bubble |
-| `pair-peek.png` | Answer phase: the duck peeks from behind a blank card, the chick thinks |
-| `pair-cheer.png` | Reveal, the viewer matched exactly one other: a high five |
-| `pair-crowd.png` | Reveal, the viewer is in a group of 3 or more: three bored ducks |
-| `pair-dizzy.png` | Reveal, lone or no answer: the chick squawks, the duck is baffled |
-| `pair-hug.png` | End screen, best partners: cheek to cheek under a heart |
+| `pair-talk` | Rules screen: turned away from each other, each with a different speech bubble |
+| `pair-peek` | Answer phase: the duck peeks from behind a blank card, the chick thinks |
+| `pair-cheer` | Reveal, the viewer matched exactly one other: a high five |
+| `pair-crowd` | Reveal, the viewer is in a group of 3 or more: three bored ducks |
+| `pair-dizzy` | Reveal, lone or no answer: the chick squawks, the duck is baffled |
+| `pair-hug` | End screen, best partners: cheek to cheek under a heart |
 
 ## Card pictures
 
@@ -100,10 +101,10 @@ Each is 240px tall, quantized to 256 colors, for a card about 80px tall on scree
 
 | Picture | Card |
 |---|---|
-| `card-jack.png` | Every jack: a page duck with a feathered cap |
-| `card-queen.png` | Every queen: a duck with a flower crown |
-| `card-king.png` | Every king: a duck with a crown and ermine cape |
-| `card-ace-spades.png` | The ace of spades only: a black knight duck with a sword |
+| `card-jack` | Every jack: a page duck with a feathered cap |
+| `card-queen` | Every queen: a duck with a flower crown |
+| `card-king` | Every king: a duck with a crown and ermine cape |
+| `card-ace-spades` | The ace of spades only: a black knight duck with a sword |
 
 ## Motion
 

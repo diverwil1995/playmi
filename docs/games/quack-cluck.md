@@ -41,7 +41,7 @@ little. The highest total after a fixed number of rounds wins.
 | Offline | A submitted answer counts; a player who returns before time runs out may still answer; offline players do not hold up the early end. A member who leaves or is removed counts as offline for the rest of the match and keeps their points (CLAUDE.md, decision 13) | Decided |
 | Too few online | When fewer than 2 players are online as a round would start, the match ends with the current totals | Default |
 | Joining mid-match | As a spectator (CLAUDE.md, decision 10), who sees the prompt and the reveal | Decided |
-| Rules screen | Like the other games' "How to play", with `pair-talk.png` and three points: read the prompt and secretly fill in one word; matching exactly one other player scores 3, three or more score 1 each; no talking | Default |
+| Rules screen | Like the other games' "How to play", with `pair-talk` and three points: read the prompt and secretly fill in one word; matching exactly one other player scores 3, three or more score 1 each; no talking | Default |
 
 ## Length
 
@@ -69,12 +69,12 @@ are listed in `docs/design.md`.
 
 | Pose | Screen | Status |
 |---|---|---|
-| Duck and chick turned away from each other, each talking with a different icon in a speech bubble | Rules screen (`pair-talk.png`) | Default |
-| Duck peeking from behind a blank card showing only an underline; chick thinking | Answer phase (`pair-peek.png`) | Default |
-| Duck and chick jumping into a high five | Reveal, viewer matched exactly one other (`pair-cheer.png`) | Default |
-| Three bored ducks squeezed together under a "..." | Reveal, viewer in a group of 3 or more (`pair-crowd.png`) | Default |
-| Chick squawking, duck baffled under a purple swirl | Reveal, lone or no answer (`pair-dizzy.png`) | Default |
-| Duck with a wing round the chick, cheek to cheek, a heart above | End screen, best partners (`pair-hug.png`) | Default |
+| Duck and chick turned away from each other, each talking with a different icon in a speech bubble | Rules screen (`pair-talk`) | Default |
+| Duck peeking from behind a blank card showing only an underline; chick thinking | Answer phase (`pair-peek`) | Default |
+| Duck and chick jumping into a high five | Reveal, viewer matched exactly one other (`pair-cheer`) | Default |
+| Three bored ducks squeezed together under a "..." | Reveal, viewer in a group of 3 or more (`pair-crowd`) | Default |
+| Chick squawking, duck baffled under a purple swirl | Reveal, lone or no answer (`pair-dizzy`) | Default |
+| Duck with a wing round the chick, cheek to cheek, a heart above | End screen, best partners (`pair-hug`) | Default |
 
 Colors use the existing tokens: groups of exactly 2 in sun, 3 or more in mint, lone answers in silver, no answer in
 muted; the blank in the prompt is drawn like an input box.

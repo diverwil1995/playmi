@@ -5,7 +5,7 @@ so every animal matches the duck. The poses mirror the duck pictures in `docs/de
 
 ## Creating the style (once, done)
 
-In a new chat, upload the six `duck-*.png` pictures from `frontend/public/mascot/` and paste:
+In a new chat, upload the duck's six pose pictures (`wave.webp` and the others in `frontend/public/mascot/duck/`) and paste:
 
 ```
 Create an illustration style from these images and name it playmi_sticker.
@@ -262,8 +262,8 @@ A pink heart above them, between their heads, and a few yellow four-pointed star
 A light lilac oval shadow under them, plain white background, only these two characters.
 ```
 
-Scale the pairs to 360px wide like the duck and chick pictures, and name them `<animal>-pair-talk.webp` and so on,
-after the main animal.
+Scale the pairs to 360px wide like the duck and chick pictures, and name them `pair-talk.webp` and so on, in the main
+animal's folder.
 
 ## Deja Poke cards
 
@@ -325,7 +325,7 @@ No frame, no letters, no card suits, no ground shadow, plain white background, o
 
 Download the four halves as they are, line included, and run the script; its header says how. It cuts off the line,
 removes the white background, joins each half with a copy turned 180 degrees, and writes 240px tall, 256-color
-pictures named `<animal>-card-jack.png` and so on, plus `preview.png` with the duck cards above the new ones. Check
+pictures named `card-jack.png` and so on, plus a preview with the duck cards above the new ones. Check
 the preview before using the pictures: the script stops or warns when a picture is not what it expects, but only
 the preview shows whether the character looks right.
 

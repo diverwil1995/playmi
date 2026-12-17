@@ -12,15 +12,16 @@ NAME is what the picture is, as in the prompts: a pose (wave, stand, peek, cheer
 (pair-talk, pair-peek, pair-cheer, pair-crowd, pair-dizzy, pair-hug) or a card (jack, queen, king, ace-spades).
 
 - Poses and pairs: the white background becomes transparent, the picture is trimmed and scaled to fit 360px
-  (docs/design.md: at most twice the size on screen), saved as <animal>-<name>.webp
-- Avatar: the same, centered on a 96px square, saved as <animal>-avatar.webp
+  (docs/design.md: at most twice the size on screen), saved as <name>.webp
+- Avatar: the same, centered on a 96px square, saved as avatar.webp
 - Cards: Gemini draws a chest-up half above a straight line; the line is cut off and the half is joined with a copy
-  turned 180 degrees, 240px tall and 256 colors like the duck cards, saved as <animal>-card-<name>.png. When the half
+  turned 180 degrees, 240px tall and 256 colors like the duck cards, saved as card-<name>.png. When the half
   is long, it is cut at the chest so the card is as stout as the duck's; NAME:RATIO=FILE sets that cut for one card
   (half height over width, default 1.0, larger keeps more of the costume)
 
-OUT_DIR also gets preview.png: each duck picture above the new one, on a colored background so holes in the
-character show. Check it before using the pictures.
+The pictures go to OUT_DIR/ANIMAL/, laid out like frontend/public/mascot, and OUT_DIR/ANIMAL-preview.png shows each
+duck picture above the new one, on a colored background so holes in the character show. Check it before using the
+pictures.
 """
 
 import sys
@@ -117,8 +118,8 @@ def make(name, src, ratio):
 
 
 def duck(name):
-    path = {**{n: f"duck-{n}.png" for n in POSES}, **{n: f"{n}.png" for n in PAIRS}, **{n: f"card-{n}.png" for n in CARDS}}
-    return Image.open(MASCOT / path[name]) if name in path else None
+    path = MASCOT / "duck" / (f"card-{name}.png" if name in CARDS else f"{name}.webp")
+    return Image.open(path) if path.exists() else None
 
 
 def preview(made, path):
@@ -152,7 +153,8 @@ def main():
     if len(sys.argv) < 4:
         sys.exit(__doc__)
     out, animal = Path(sys.argv[1]), sys.argv[2]
-    out.mkdir(parents=True, exist_ok=True)
+    folder = out / animal
+    folder.mkdir(parents=True, exist_ok=True)
     made, failed = [], False
     for arg in sys.argv[3:]:
         name, _, src = arg.partition("=")
@@ -165,7 +167,7 @@ def main():
             print(f"{name}: {e}", file=sys.stderr)
             failed = True
             continue
-        dest = out / f"{animal}-{suffix}"
+        dest = folder / suffix
         if dest.suffix == ".webp":
             im.save(dest, quality=85, method=6)
         else:
@@ -173,8 +175,8 @@ def main():
         made.append((name, im))
         print(f"{dest}  {im.width}x{im.height}  {dest.stat().st_size // 1024} KB")
     if made:
-        preview(made, out / "preview.png")
-        print(f"{out / 'preview.png'}: check it before using the pictures")
+        preview(made, out / f"{animal}-preview.png")
+        print(f"{out / f'{animal}-preview.png'}: check it before using the pictures")
     sys.exit(1 if failed else 0)
 
 

@@ -124,23 +124,19 @@ Settled: no license for now (all rights reserved); the rest are recorded in CLAU
 ## Mascots and avatars
 
 More animals beside the duck, drawn in Gemini with `docs/mascot-prompts.md` and processed with the `mascot-assets`
-skill (`scripts/make-mascot.py`). The four avatars (duck, chick, bearded dragon, leopard gecko) are in the
-repository. Ready so far, outside it: the bearded dragon's six poses and four cards and the leopard gecko's six
-poses. Neither has pair pictures yet. In this order, one change each:
+skill (`scripts/make-mascot.py`). The pictures are in `frontend/public/mascot/<animal>/`, listed with their
+sizes in `frontend/app/mascots.ts`; a picture an animal lacks is the duck's. The bearded dragon has every picture,
+with the leopard gecko as its partner in the pairs; the leopard gecko has its six poses and avatar, its cards come
+later; the chick has only its avatar. In this order, one change each:
 
-- [ ] 2. One folder per animal: `frontend/public/mascot/<animal>/<name>.webp` (cards stay PNG), the duck's
-  pictures moved there under the same names, and one list in the frontend of each animal with the pictures it has
-  and their sizes, replacing the sizes written into `Mascot` (`frontend/app/ui.tsx`) and the paths in
-  `frontend/games/dejapoke/cards.tsx`. A picture an animal lacks falls back to the duck's, so an animal can ship
-  without pairs or cards. No visible change yet
 - [ ] 3. Mascot theme, chosen on each phone: a picker in the footer next to the language, kept on the phone like
   the language and the profile, the duck by default. Every `Mascot` and the Deja Poke cards follow it. Both
   `frontend/messages/privacy.*.json` list what the phone keeps ("The language you chose is kept the same way"),
   so add the theme there. Changelog
 - [ ] 4. `docs/design.md`: the Mascot rule becomes "the duck by default, more animals by theme, drawn with
-  `docs/mascot-prompts.md`"; the pose tables list names instead of duck files; a section on avatars
+  `docs/mascot-prompts.md`"; a section on avatars
 - Every animal is both an avatar and a theme (Decided). A theme ships with whatever pictures are ready, the
-  avatar at least, and gains the rest over time; step 2's fallback shows the duck's meanwhile
+  avatar at least, and gains the rest over time; the duck's pictures show meanwhile
 - Quack & Cluck's pairs for another theme need a partner animal, as the duck has the chick; until a theme has its
   pairs, the duck and chick pairs show (Default)
 

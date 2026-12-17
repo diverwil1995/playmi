@@ -1,3 +1,4 @@
+import { picture } from "@/app/mascots";
 import type { Card } from "./views";
 
 // Number cards are drawn here rather than taken from any card artwork. Rank marks are the same in every language,
@@ -6,13 +7,13 @@ export const RANKS = ["", "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J"
 
 // The duck cards are the maintainer's pictures: one per court rank, shared by all four suits, and the ace of spades.
 export const PICTURES = {
-  jack: "/mascot/card-jack.png",
-  queen: "/mascot/card-queen.png",
-  king: "/mascot/card-king.png",
-  aceOfSpades: "/mascot/card-ace-spades.png",
+  jack: picture("duck", "card-jack").src,
+  queen: picture("duck", "card-queen").src,
+  king: picture("duck", "card-king").src,
+  aceOfSpades: picture("duck", "card-ace-spades").src,
 };
 
-function picture(card: Card): string | null {
+function cardPicture(card: Card): string | null {
   if (card.rank === 11) return PICTURES.jack;
   if (card.rank === 12) return PICTURES.queen;
   if (card.rank === 13) return PICTURES.king;
@@ -36,7 +37,7 @@ export function Face({ card, small = false }: { card: Card; small?: boolean }) {
       </div>
     );
   }
-  const src = picture(card);
+  const src = cardPicture(card);
   return (
     <div
       className="relative aspect-[5/7] w-full overflow-hidden rounded-lg border-[3px] border-ink bg-card"

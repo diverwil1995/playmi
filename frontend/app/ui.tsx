@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { chooseLanguage, language, t } from "@/lib/i18n";
 import { useHasUnseenChangelog } from "@/lib/changelog";
+import { picture, type Pose } from "./mascots";
 
 // Small building blocks shared by the pages, in the sticker style of docs/design.md. Not a route: Next.js only
 // treats page.tsx and layout.tsx as routes.
@@ -118,49 +119,17 @@ export function SectionLabel({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** The duck alone is duck-<pose>.png; the poses starting with "pair-" are the duck and the chick together, in
- * <pose>.png. */
-export type Pose =
-  | "wave"
-  | "stand"
-  | "peek"
-  | "cheer"
-  | "dizzy"
-  | "crown"
-  | "pair-talk"
-  | "pair-peek"
-  | "pair-cheer"
-  | "pair-crowd"
-  | "pair-dizzy"
-  | "pair-hug";
-
-// Pixel sizes of the pictures in public/mascot, so the browser reserves the space before they load.
-const POSES: Record<Pose, [number, number]> = {
-  wave: [398, 380],
-  stand: [260, 248],
-  peek: [252, 208],
-  cheer: [268, 247],
-  dizzy: [284, 224],
-  crown: [262, 269],
-  "pair-talk": [360, 264],
-  "pair-peek": [360, 245],
-  "pair-cheer": [360, 305],
-  "pair-crowd": [360, 227],
-  "pair-dizzy": [360, 239],
-  "pair-hug": [360, 291],
-};
-
 /** Mascot draws the duck, or the duck and the chick, in one of their poses at the given width; it is decoration,
  * so screen readers skip it. */
 export function Mascot({ pose, width, className = "" }: { pose: Pose; width: number; className?: string }) {
-  const [w, h] = POSES[pose];
+  const p = picture("duck", pose);
   return (
     // A plain img: the static export has no image optimizer, and the pictures are already small.
     <img
-      src={pose.startsWith("pair-") ? `/mascot/${pose}.png` : `/mascot/duck-${pose}.png`}
+      src={p.src}
       alt=""
       width={width}
-      height={Math.round((width * h) / w)}
+      height={Math.round((width * p.height) / p.width)}
       className={`pointer-events-none select-none ${className}`}
       draggable={false}
     />

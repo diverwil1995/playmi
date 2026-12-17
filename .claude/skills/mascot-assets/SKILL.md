@@ -26,7 +26,7 @@ choosing. Animal names in file names are lowercase English with hyphens, such as
 One run per animal, into a folder in the scratchpad, never straight into `frontend/public/`:
 
 ```bash
-uv run scripts/make-mascot.py <scratch>/<animal> <animal> wave=<file> stand=<file> ... jack=<file>
+uv run scripts/make-mascot.py <scratch> <animal> wave=<file> stand=<file> ... jack=<file>
 ```
 
 Quote arguments whose file names have spaces, such as `"cheer=Gemini_Generated_Image_x (1).jpeg"`. The script's
@@ -34,7 +34,7 @@ header lists what it does to each kind of picture.
 
 ## 3. Check
 
-Read `preview.png`: each duck picture sits above the new one, on lilac so holes in a white character show. Look for
+Read `<animal>-preview.png`: each duck picture sits above the new one, on lilac so holes in a white character show. Look for
 holes or leftover white around the outline, a line left at a card's seam, a card cut so high that its costume is
 gone (rerun that card as `jack:1.2=<file>`), and an avatar that cannot be told apart at 36px.
 
@@ -44,5 +44,5 @@ gone (rerun that card as `jack:1.2=<file>`), and an avatar that cannot be told a
 
 ## 4. Report
 
-Show the preview and list each output file with its size. Copying the files into `frontend/public/mascot/` and
+Show the preview and list each output file with its size. Copying the files into `frontend/public/mascot/<animal>/`, with their sizes in `frontend/app/mascots.ts`, and
 wiring them into the games is a separate change; ask before doing it.

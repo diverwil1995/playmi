@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { Avatar } from "@/app/avatar";
-import { Button, Mascot, Notice, SectionLabel, type Pose } from "@/app/ui";
+import type { Pose } from "@/app/mascots";
+import { Button, Mascot, Notice, SectionLabel } from "@/app/ui";
 import { ChoiceSettings } from "@/games/ChoiceSettings";
 import { RankLine } from "@/games/RankLine";
 import { ReadButton } from "@/games/ReadButton";
