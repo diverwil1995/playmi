@@ -1,32 +1,38 @@
 import { picture } from "@/app/mascots";
+import { useTheme, type Theme } from "@/lib/theme";
 import type { Card } from "./views";
 
 // Number cards are drawn here rather than taken from any card artwork. Rank marks are the same in every language,
 // so they are not translated.
 export const RANKS = ["", "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
 
-// The duck cards are the maintainer's pictures: one per court rank, shared by all four suits, and the ace of spades.
-export const PICTURES = {
-  jack: picture("duck", "card-jack").src,
-  queen: picture("duck", "card-queen").src,
-  king: picture("duck", "card-king").src,
-  aceOfSpades: picture("duck", "card-ace-spades").src,
-};
+/** cardPictures are the theme animal's cards, the maintainer's pictures: one per court rank, shared by all four
+ * suits, and the ace of spades. */
+export function cardPictures(theme: Theme) {
+  return {
+    jack: picture(theme, "card-jack").src,
+    queen: picture(theme, "card-queen").src,
+    king: picture(theme, "card-king").src,
+    aceOfSpades: picture(theme, "card-ace-spades").src,
+  };
+}
 
-function cardPicture(card: Card): string | null {
-  if (card.rank === 11) return PICTURES.jack;
-  if (card.rank === 12) return PICTURES.queen;
-  if (card.rank === 13) return PICTURES.king;
-  if (card.rank === 1 && card.suit === "spades") return PICTURES.aceOfSpades;
+function cardPicture(card: Card, theme: Theme): string | null {
+  const pictures = cardPictures(theme);
+  if (card.rank === 11) return pictures.jack;
+  if (card.rank === 12) return pictures.queen;
+  if (card.rank === 13) return pictures.king;
+  if (card.rank === 1 && card.suit === "spades") return pictures.aceOfSpades;
   return null;
 }
 
 /** Face is a face-up card. A large card is laid out like a printed one: the rank with its suit under it in the top
- * left corner, the same index turned upside down in the bottom right, and in the middle the duck picture, one big
+ * left corner, the same index turned upside down in the bottom right, and in the middle the theme's picture, one big
  * suit for an ace, or as many suit pips as the rank in the usual pattern, so the rank and suit read at a glance.
  * Faces carry no grid letter: the letters label the face-down cards, and a face is recognised by the card itself.
  * Small cards are too small for a second index or a picture, so they show the rank and the suit only. */
 export function Face({ card, small = false }: { card: Card; small?: boolean }) {
+  const theme = useTheme();
   const red = card.suit === "hearts" || card.suit === "diamonds";
   const color = { color: red ? "var(--color-bad)" : "var(--color-ink)" };
   if (small) {
@@ -37,7 +43,7 @@ export function Face({ card, small = false }: { card: Card; small?: boolean }) {
       </div>
     );
   }
-  const src = cardPicture(card);
+  const src = cardPicture(card, theme);
   return (
     <div
       className="relative aspect-[5/7] w-full overflow-hidden rounded-lg border-[3px] border-ink bg-card"

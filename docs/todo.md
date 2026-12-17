@@ -132,10 +132,6 @@ sizes in `frontend/app/mascots.ts`; a picture an animal lacks is the duck's.
   and its Quack & Cluck pairs show both, so the leopard gecko's poses in the repository belong to no theme yet. A
   theme ships with whatever pictures are ready and gains the rest over time; the duck's show meanwhile. The
   bearded dragon theme has every picture
-- [ ] 3. Mascot theme, chosen on each phone: a picker in the footer next to the language, kept on the phone like
-  the language and the profile, the duck theme by default. Every `Mascot` and the Deja Poke cards follow it. Both
-  `frontend/messages/privacy.*.json` list what the phone keeps ("The language you chose is kept the same way"),
-  so add the theme there. Changelog
 - [ ] 4. `docs/design.md`: the Mascot rule becomes "the duck by default, more animals by theme, drawn with
   `docs/mascot-prompts.md`"; a section on avatars
 - [ ] 5. Avatar accessories: over the chosen animal, the player adds extras such as eyelashes, a mustache, a top

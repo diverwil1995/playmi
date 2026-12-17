@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14",
+  "updated": "2026-12-17",
   "title": "Privacy Policy",
   "intro": "playmi is a non-profit service built by one person for friends to play mini games together on their phones. This page explains what data it handles and how.",
   "sections": [
@@ -42,7 +42,7 @@
       "title": "On your device",
       "items": [
         "To save you time next visit, your browser keeps the nickname and avatar you last used. It is never sent to anyone else, and clearing this site's data in your browser deletes it.",
-        "The language you chose is kept the same way.",
+        "The language and the mascot you chose are kept the same way.",
         "In Quack & Cluck, the answer you are typing is kept the same way until you submit it, so reloading the page does not lose it. An answer never submitted is never sent."
       ]
     },

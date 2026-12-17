@@ -8,8 +8,9 @@ import { RankLine } from "@/games/RankLine";
 import { ReadButton } from "@/games/ReadButton";
 import type { ScreenProps, SettingsProps } from "@/games/registry";
 import { t, type MessageKey } from "@/lib/i18n";
+import { useTheme } from "@/lib/theme";
 import { useRemainingMs } from "@/lib/useCountdown";
-import { Back, Face, PICTURES } from "./cards";
+import { Back, cardPictures, Face } from "./cards";
 import { reasonText } from "./reason";
 import { CHOICES, PICKS, letter, type Card, type Category, type DejaPokeView, type Pairing } from "./views";
 
@@ -35,11 +36,12 @@ export function DejaPokeSettings(props: SettingsProps) {
 /** DejaPokeScreen is Deja Poke as the room page shows it: everything comes from the server's view. */
 export function DejaPokeScreen({ view, you, avatars, deadline, send }: ScreenProps) {
   const v = view as DejaPokeView;
-  // Fetch the duck cards while the pairing shows, so they are cached before the first faces appear. A card whose
+  // Fetch the theme's cards while the pairing shows, so they are cached before the first faces appear. A card whose
   // picture is late still shows its rank and suit, so nothing waits for it.
+  const theme = useTheme();
   useEffect(() => {
-    for (const src of Object.values(PICTURES)) new Image().src = src;
-  }, []);
+    for (const src of Object.values(cardPictures(theme))) new Image().src = src;
+  }, [theme]);
   if (v.phase === "finished") return <Final view={v} you={you} avatars={avatars} />;
   // Each phase of each hand mounts afresh, so local state such as the selection starts from the view.
   const key = `${v.round}-${v.hand}-${v.phase}`;

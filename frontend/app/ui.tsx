@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { chooseLanguage, language, t } from "@/lib/i18n";
 import { useHasUnseenChangelog } from "@/lib/changelog";
+import { chooseTheme, THEMES, useTheme } from "@/lib/theme";
+import { Avatar } from "./avatar";
 import { picture, type Pose } from "./mascots";
 
 // Small building blocks shared by the pages, in the sticker style of docs/design.md. Not a route: Next.js only
@@ -119,10 +121,10 @@ export function SectionLabel({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** Mascot draws the duck, or the duck and the chick, in one of their poses at the given width; it is decoration,
- * so screen readers skip it. */
+/** Mascot draws the phone's theme animal, or it with its partner, in one of their poses at the given width; it is
+ * decoration, so screen readers skip it. */
 export function Mascot({ pose, width, className = "" }: { pose: Pose; width: number; className?: string }) {
-  const p = picture("duck", pose);
+  const p = picture(useTheme(), pose);
   return (
     // A plain img: the static export has no image optimizer, and the pictures are already small.
     <img
@@ -159,12 +161,15 @@ export function Star({ className = "" }: { className?: string }) {
   );
 }
 
-/** Footer links to the changelog, the privacy policy and the game rules, and switches the language; a dot marks a version the
- * phone has not seen. The switch is named in the language it switches to. */
+/** Footer links to the changelog, the privacy policy and the game rules, and switches the language and the mascot
+ * theme; a dot marks a version the phone has not seen. Like the language switch, which is named in the language it
+ * switches to, the theme switch shows the animal it switches to. */
 export function Footer() {
   const unseen = useHasUnseenChangelog();
+  const theme = useTheme();
+  const nextTheme = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length]!;
   return (
-    <footer className="mt-auto flex justify-center gap-6 pt-6 text-sm font-bold text-muted">
+    <footer className="mt-auto flex flex-wrap items-center justify-center gap-x-5 gap-y-2 pt-6 text-sm font-bold text-muted">
       <Link href="/changelog" className="flex items-center gap-1.5 underline-offset-4 hover:underline" data-testid="changelog-link">
         {t("footer.changelog")}
         {unseen && (
@@ -187,6 +192,16 @@ export function Footer() {
         data-testid="language"
       >
         {t("footer.language")}
+      </button>
+      <button
+        type="button"
+        onClick={() => chooseTheme(nextTheme)}
+        aria-label={t(`footer.theme.${nextTheme}`)}
+        className="-m-2 p-2 transition active:translate-y-0.5"
+        data-testid="theme"
+        data-theme={nextTheme}
+      >
+        <Avatar id={nextTheme} size={24} />
       </button>
     </footer>
   );

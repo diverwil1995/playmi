@@ -258,5 +258,7 @@
   "dejapoke.rules.knockout.tie": "A tied hand is dealt again and does not count; after 3 ties in a row, whoever locked their picks first goes through.",
   "dejapoke.rules.knockout.incomplete": "Picking fewer than 3 cards before time runs out loses the hand.",
   "dejapoke.rules.knockout.out": "Whoever loses becomes a spectator and can watch the other pairings; the last player left wins.",
-  "footer.language": "中文"
+  "footer.language": "中文",
+  "footer.theme.duck": "Switch the mascot to the duck",
+  "footer.theme.bearded-dragon": "Switch the mascot to the bearded dragon"
 }

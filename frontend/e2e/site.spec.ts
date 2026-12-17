@@ -42,3 +42,21 @@ test("the interface is Chinese by default and the footer switches it to English 
   await phone.getByTestId("language").click();
   await expect(phone.getByTestId("create")).toHaveText(t("home.create.button"));
 });
+
+test("the mascot is the duck by default and the footer switches it to the bearded dragon for good", { tag: "@S4" }, async ({ browser }, info) => {
+  const phone = await newPhone(browser, info);
+  await phone.goto("/");
+  const mascot = phone.locator('img[src$="/wave.webp"]');
+  await expect(mascot).toHaveAttribute("src", "/mascot/duck/wave.webp");
+  await expect(phone.getByTestId("theme")).toHaveAccessibleName(t("footer.theme.bearded-dragon"));
+
+  await phone.getByTestId("theme").click();
+  await expect(mascot).toHaveAttribute("src", "/mascot/bearded-dragon/wave.webp");
+  await expect(phone.getByTestId("theme")).toHaveAccessibleName(t("footer.theme.duck"));
+  await phone.screenshot({ path: info.outputPath("home-bearded-dragon.png"), fullPage: true });
+
+  await phone.reload(); // the phone remembers the choice
+  await expect(mascot).toHaveAttribute("src", "/mascot/bearded-dragon/wave.webp");
+  await phone.getByTestId("theme").click();
+  await expect(mascot).toHaveAttribute("src", "/mascot/duck/wave.webp");
+});

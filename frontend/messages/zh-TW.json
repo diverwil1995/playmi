@@ -258,5 +258,7 @@
   "dejapoke.rules.knockout.tie": "平手的那局重發、不計勝場；連續 3 局平手，先鎖定選牌的人晉級。",
   "dejapoke.rules.knockout.incomplete": "時間到還沒選滿 3 張，這局就輸了。",
   "dejapoke.rules.knockout.out": "輸掉的人變成觀眾，可以繼續看其他組；最後留下的人就是冠軍。",
-  "footer.language": "English"
+  "footer.language": "English",
+  "footer.theme.duck": "吉祥物換成鴨子",
+  "footer.theme.bearded-dragon": "吉祥物換成鬆獅蜥"
 }
